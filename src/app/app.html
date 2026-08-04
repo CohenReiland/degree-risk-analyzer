@@ -4,6 +4,20 @@
   <app-offering-editor />
   <div class="main-columns">
     <app-keystone-list />
-    <app-course-picker />
+    <div class="secondary">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" [class.active]="activeTab() === 'courses'" (click)="setTab('courses')">
+          Courses
+        </button>
+        <button type="button" role="tab" [class.active]="activeTab() === 'plan'" (click)="setTab('plan')">
+          Plan
+        </button>
+      </div>
+      @if (activeTab() === 'courses') {
+        <app-course-picker />
+      } @else {
+        <app-term-plan />
+      }
+    </div>
   </div>
 </div>

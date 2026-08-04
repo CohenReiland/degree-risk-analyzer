@@ -1,15 +1,24 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 
 import { RiskHeader } from './components/risk-header/risk-header';
 import { KeystoneList } from './components/keystone-list/keystone-list';
 import { PresetStudents } from './components/preset-students/preset-students';
 import { OfferingEditor } from './components/offering-editor/offering-editor';
 import { CoursePicker } from './components/course-picker/course-picker';
+import { TermPlan } from './components/term-plan/term-plan';
+
+type SecondaryTab = 'courses' | 'plan';
 
 @Component({
   selector: 'app-root',
-  imports: [RiskHeader, KeystoneList, PresetStudents, OfferingEditor, CoursePicker],
+  imports: [RiskHeader, KeystoneList, PresetStudents, OfferingEditor, CoursePicker, TermPlan],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {}
+export class App {
+  protected readonly activeTab = signal<SecondaryTab>('courses');
+
+  protected setTab(tab: SecondaryTab): void {
+    this.activeTab.set(tab);
+  }
+}
