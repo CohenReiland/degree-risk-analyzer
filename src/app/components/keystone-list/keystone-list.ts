@@ -58,6 +58,11 @@ export class KeystoneList {
     this.expandedId.set(this.expandedId() === id ? null : id);
   }
 
+  protected editOffering(event: Event, id: string): void {
+    event.stopPropagation();
+    this.store.selectCourse(id);
+  }
+
   protected toggleShowAll(): void {
     this.showAll.update((v) => !v);
   }

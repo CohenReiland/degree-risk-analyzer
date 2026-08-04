@@ -70,6 +70,21 @@ h2 {
   color: var(--muted, #8a929c);
 }
 
+.edit-offering {
+  margin-top: 0.5rem;
+  background: none;
+  border: 1px solid var(--border, #262b32);
+  color: var(--accent, #4a9eff);
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.edit-offering:hover {
+  border-color: var(--accent, #4a9eff);
+}
+
 .show-all {
   margin-top: 0.75rem;
   background: none;

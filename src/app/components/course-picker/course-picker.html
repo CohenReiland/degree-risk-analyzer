@@ -1,1 +1,29 @@
-<p>course-picker works!</p>
+<section class="course-picker">
+  <input
+    type="search"
+    class="search"
+    placeholder="Search courses…"
+    [value]="query()"
+    (input)="onQueryInput($event)"
+  />
+
+  @for (group of groups(); track group.level) {
+    <div class="group">
+      <div class="group-header">
+        <h3>{{ group.label }}</h3>
+        <button type="button" class="select-all" (click)="selectLevel(group.level)">select all</button>
+      </div>
+      <ul class="course-list">
+        @for (course of group.courses; track course.id) {
+          <li>
+            <label class="course-row">
+              <input type="checkbox" [checked]="isCompleted(course.id)" (change)="toggle(course.id)" />
+              <span class="course-id">{{ course.id }}</span>
+              <span class="course-title">{{ course.title }}</span>
+            </label>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</section>
