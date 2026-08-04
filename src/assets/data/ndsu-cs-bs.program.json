@@ -1,0 +1,83 @@
+{
+  "id": "ndsu-cs-bs",
+  "institution": "North Dakota State University",
+  "name": "Computer Science Major (B.S.)",
+  "catalogYear": "2025-2026",
+  "degreeType": "B.S.",
+  "minTotalCredits": 120,
+  "sourceUrl": "https://catalog.ndsu.edu/curriculum/undergraduate/computer-science-bs-major/",
+  "rules": [
+    { "kind": "MIN_GRADE", "value": "C", "appliesTo": "CSCI",
+      "note": "A grade of C or better is required for all CSCI prefix courses. Relevant to the fail-and-retake simulation: a D counts as a failure for CSCI." },
+    { "kind": "MIN_UPPER_DIVISION_CREDITS", "value": 36 },
+    { "kind": "MIN_GPA", "value": 2.0 }
+  ],
+  "requirements": [
+    { "kind": "ONE_OF", "label": "Intro programming sequence",
+      "options": [ ["CSCI 160"], ["CSCI 227", "CSCI 228"] ] },
+    { "kind": "COURSE", "course": "CSCI 161" },
+    { "kind": "COURSE", "course": "CSCI 213" },
+    { "kind": "COURSE", "course": "CSCI 222" },
+    { "kind": "COURSE", "course": "CSCI 313" },
+    { "kind": "COURSE", "course": "CSCI 336" },
+    { "kind": "COURSE", "course": "CSCI 366" },
+    { "kind": "COURSE", "course": "CSCI 372" },
+    { "kind": "COURSE", "course": "CSCI 374" },
+    { "kind": "COURSE", "course": "CSCI 445" },
+    { "kind": "COURSE", "course": "CSCI 455" },
+    { "kind": "COURSE", "course": "CSCI 467" },
+    { "kind": "COURSE", "course": "CSCI 474" },
+    { "kind": "COURSE", "course": "CSCI 489" },
+    { "kind": "COURSE", "course": "MATH 165" },
+    { "kind": "COURSE", "course": "MATH 166" },
+    { "kind": "COURSE", "course": "STAT 367" },
+    { "kind": "ONE_OF", "label": "Statistics requirement",
+      "options": [ ["STAT 368"], ["STAT 330", "STAT 331"] ] },
+    { "kind": "CREDIT_BUCKET", "label": "University General Education", "credits": 39,
+      "note": "Modeled as unconstrained filler. Gen eds are not prereq-gated and do not sit on the critical path." }
+  ],
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Standard Track",
+      "credits": 12,
+      "requirements": [
+        { "kind": "ONE_OF", "label": "Linear algebra or UNIX",
+          "options": [ ["MATH 129"], ["CSCI 277"] ] },
+        { "kind": "CHOOSE_CREDITS", "label": "CS Electives", "credits": 9,
+          "pool": { "pattern": { "subject": "CSCI", "minNumber": 300, "maxNumber": 499, "excludeCore": true } } }
+      ]
+    },
+    {
+      "id": "cybersecurity",
+      "name": "Cybersecurity Track",
+      "credits": 12,
+      "requirements": [
+        { "kind": "COURSE", "course": "CSCI 277" },
+        { "kind": "CHOOSE_CREDITS", "label": "Cybersecurity Electives", "credits": 9,
+          "pool": { "explicit": ["CSCI 305","CSCI 403","CSCI 404","CSCI 408","CSCI 409","CSCI 410","CSCI 411","CSCI 469","CSCI 473"] } }
+      ]
+    },
+    {
+      "id": "data-science",
+      "name": "Data Science Track",
+      "credits": 12,
+      "requirements": [
+        { "kind": "COURSE", "course": "MATH 129" },
+        { "kind": "CHOOSE_CREDITS", "label": "Data Science Electives", "credits": 9,
+          "pool": { "explicit": ["CSCI 411","CSCI 420","CSCI 422","CSCI 425","CSCI 426","CSCI 428","CSCI 436","CSCI 450","CSCI 479"] } }
+      ]
+    },
+    {
+      "id": "software-engineering",
+      "name": "Software Engineering Track",
+      "credits": 12,
+      "requirements": [
+        { "kind": "ONE_OF", "label": "Linear algebra or UNIX",
+          "options": [ ["MATH 129"], ["CSCI 277"] ] },
+        { "kind": "CHOOSE_CREDITS", "label": "SE Electives", "credits": 9,
+          "pool": { "explicit": ["CSCI 411","CSCI 412","CSCI 413","CSCI 416","CSCI 419","CSCI 422","CSCI 450","CSCI 473","CSCI 488"] } }
+      ]
+    }
+  ]
+}
