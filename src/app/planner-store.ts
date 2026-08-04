@@ -98,7 +98,10 @@ export class PlannerStore {
   }
 
   private loadFromUrl(): boolean {
-    const token = this.route.snapshot.queryParamMap.get('s');
+    // Read directly off window.location rather than ActivatedRoute.snapshot: the router's initial
+    // navigation has not necessarily resolved yet when this service is constructed, so the
+    // snapshot's query params can still be empty at this point even though the URL already has them.
+    const token = new URLSearchParams(window.location.search).get('s');
     if (!token) return false;
     const decoded = decodeState(token);
     if (!decoded) return false;
