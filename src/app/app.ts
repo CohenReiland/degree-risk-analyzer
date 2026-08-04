@@ -6,12 +6,13 @@ import { PresetStudents } from './components/preset-students/preset-students';
 import { OfferingEditor } from './components/offering-editor/offering-editor';
 import { CoursePicker } from './components/course-picker/course-picker';
 import { TermPlan } from './components/term-plan/term-plan';
+import { PrereqGraph } from './components/prereq-graph/prereq-graph';
 
-type SecondaryTab = 'courses' | 'plan';
+type SecondaryTab = 'graph' | 'courses' | 'plan';
 
 @Component({
   selector: 'app-root',
-  imports: [RiskHeader, KeystoneList, PresetStudents, OfferingEditor, CoursePicker, TermPlan],
+  imports: [RiskHeader, KeystoneList, PresetStudents, OfferingEditor, CoursePicker, TermPlan, PrereqGraph],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

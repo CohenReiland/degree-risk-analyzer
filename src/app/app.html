@@ -6,17 +6,26 @@
     <app-keystone-list />
     <div class="secondary">
       <div class="tabs" role="tablist">
-        <button type="button" role="tab" [class.active]="activeTab() === 'courses'" (click)="setTab('courses')">
-          Courses
+        <button type="button" role="tab" [class.active]="activeTab() === 'graph'" (click)="setTab('graph')">
+          Graph
         </button>
         <button type="button" role="tab" [class.active]="activeTab() === 'plan'" (click)="setTab('plan')">
           Plan
         </button>
+        <button type="button" role="tab" [class.active]="activeTab() === 'courses'" (click)="setTab('courses')">
+          Courses
+        </button>
       </div>
-      @if (activeTab() === 'courses') {
-        <app-course-picker />
-      } @else {
-        <app-term-plan />
+      @switch (activeTab()) {
+        @case ('graph') {
+          <app-prereq-graph />
+        }
+        @case ('plan') {
+          <app-term-plan />
+        }
+        @default {
+          <app-course-picker />
+        }
       }
     </div>
   </div>

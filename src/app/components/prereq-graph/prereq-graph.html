@@ -1,1 +1,9 @@
-<p>prereq-graph works!</p>
+<div class="prereq-graph">
+  <div class="graph-controls">
+    <label>
+      <input type="checkbox" [checked]="remainingOnly()" (change)="toggleRemainingOnly()" />
+      show only my remaining courses
+    </label>
+  </div>
+  <div #container class="graph-container"></div>
+</div>
