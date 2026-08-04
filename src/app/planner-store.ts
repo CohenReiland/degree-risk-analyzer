@@ -1,4 +1,180 @@
-import { Service } from '@angular/core';
+import { Service, computed, effect, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+
+import { NDSU_CS_BS_COURSES, NDSU_CS_BS_PROGRAM } from './data/ndsu-cs-bs.dataset';
+import { DEFAULT_PRESET, PRESET_STUDENTS, type PresetId } from './data/preset-students';
+import { buildSchedulingContext } from './engine/scheduler';
+import { generateRiskReport } from './engine/risk';
+import type { Course, CourseId, Offering, RiskReport, StudentState, Term, TermRef } from './engine/types';
+
+type OfferingPresetId = 'OPTIMISTIC' | 'REALISTIC';
+
+interface EncodedState {
+  c: CourseId[];
+  o?: [CourseId, Term[]][];
+  t?: string;
+  p?: PresetId;
+}
+
+function encodeState(state: EncodedState): string {
+  const json = JSON.stringify(state);
+  const base64 = btoa(encodeURIComponent(json));
+  return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function decodeState(token: string): EncodedState | null {
+  try {
+    const base64 = token.replace(/-/g, '+').replace(/_/g, '/');
+    const json = decodeURIComponent(atob(base64));
+    return JSON.parse(json) as EncodedState;
+  } catch {
+    return null;
+  }
+}
+
+function applyOfferingOverrides(courses: Course[], overrides: Map<CourseId, Term[]>): Course[] {
+  if (overrides.size === 0) return courses;
+  return courses.map((course) => {
+    const terms = overrides.get(course.id);
+    if (!terms) return course;
+    const offering: Offering = { ...course.offering, terms, source: 'STUDENT_REPORTED', confidence: 'MEDIUM' };
+    return { ...course, offering };
+  });
+}
 
 @Service()
-export class PlannerStore {}
+export class PlannerStore {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
+  readonly completed = signal<Set<CourseId>>(new Set());
+  readonly inProgress = signal<Set<CourseId>>(new Set());
+  readonly programId = signal('ndsu-cs-bs');
+  readonly trackId = signal<string | undefined>('standard');
+  readonly maxCreditsPerTerm = signal(15);
+  readonly willTakeSummer = signal(false);
+  readonly startTerm = signal<TermRef>({ year: 2026, term: 'FALL' });
+  readonly offeringOverrides = signal<Map<CourseId, Term[]>>(new Map());
+  readonly activePreset = signal<PresetId | null>(null);
+  readonly activeOfferingPreset = signal<OfferingPresetId | null>(null);
+  readonly selectedCourseId = signal<CourseId | null>(null);
+
+  readonly courses = computed<Course[]>(() => applyOfferingOverrides(NDSU_CS_BS_COURSES, this.offeringOverrides()));
+  readonly ctx = computed(() => buildSchedulingContext(NDSU_CS_BS_PROGRAM, this.courses(), this.trackId()));
+  readonly studentState = computed<StudentState>(() => ({
+    completed: [...this.completed()],
+    inProgress: [...this.inProgress()],
+    programId: this.programId(),
+    trackId: this.trackId(),
+    startTerm: this.startTerm(),
+    maxCreditsPerTerm: this.maxCreditsPerTerm(),
+    willTakeSummer: this.willTakeSummer(),
+  }));
+  readonly report = computed<RiskReport>(() => generateRiskReport(this.studentState(), this.ctx()));
+  readonly keystones = computed(() => this.report().keystones);
+  readonly baseline = computed(() => this.report().baseline);
+
+  constructor() {
+    if (!this.loadFromUrl()) {
+      this.applyPreset(DEFAULT_PRESET);
+    }
+
+    effect(() => {
+      const encoded: EncodedState = {
+        c: [...this.completed()].sort(),
+        t: this.trackId() !== 'standard' ? this.trackId() : undefined,
+        p: this.activePreset() ?? undefined,
+      };
+      const overrideEntries = [...this.offeringOverrides().entries()];
+      if (overrideEntries.length > 0) encoded.o = overrideEntries;
+
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { s: encodeState(encoded) },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
+  }
+
+  private loadFromUrl(): boolean {
+    const token = this.route.snapshot.queryParamMap.get('s');
+    if (!token) return false;
+    const decoded = decodeState(token);
+    if (!decoded) return false;
+
+    this.completed.set(new Set(decoded.c));
+    this.offeringOverrides.set(new Map(decoded.o ?? []));
+    this.trackId.set(decoded.t ?? 'standard');
+    this.activePreset.set(decoded.p ?? null);
+    return true;
+  }
+
+  toggleCompleted(id: CourseId): void {
+    this.completed.update((set) => {
+      const next = new Set(set);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+    this.activePreset.set(null);
+  }
+
+  applyPreset(preset: PresetId): void {
+    const state = PRESET_STUDENTS[preset];
+    this.completed.set(new Set(state.completed));
+    this.inProgress.set(new Set(state.inProgress));
+    this.trackId.set(state.trackId);
+    this.startTerm.set(state.startTerm);
+    this.maxCreditsPerTerm.set(state.maxCreditsPerTerm);
+    this.willTakeSummer.set(state.willTakeSummer);
+    this.offeringOverrides.set(new Map());
+    this.activeOfferingPreset.set(null);
+    this.activePreset.set(preset);
+  }
+
+  setOfferingTerms(id: CourseId, terms: Term[]): void {
+    this.offeringOverrides.update((m) => new Map(m).set(id, terms));
+    this.activePreset.set(null);
+    this.activeOfferingPreset.set(null);
+  }
+
+  applyOfferingPreset(preset: OfferingPresetId): void {
+    const overrides = new Map<CourseId, Term[]>();
+    for (const course of NDSU_CS_BS_COURSES) {
+      if (preset === 'OPTIMISTIC') {
+        overrides.set(course.id, ['FALL', 'SPRING']);
+        continue;
+      }
+      // REALISTIC: never downgrade a course whose base dataset offering is already
+      // catalog-confirmed (the two locked capstones) — only guess for everything else.
+      if (course.offering.source === 'CATALOG_EXPLICIT') continue;
+      const level = Number(course.number[0]);
+      if (level >= 3) {
+        const alternatesFall = Number(course.number.replace(/\D/g, '')) % 2 === 0;
+        overrides.set(course.id, alternatesFall ? ['FALL'] : ['SPRING']);
+      } else {
+        overrides.set(course.id, ['FALL', 'SPRING']);
+      }
+    }
+    this.offeringOverrides.set(overrides);
+    this.activeOfferingPreset.set(preset);
+  }
+
+  setStartTerm(term: TermRef): void {
+    this.startTerm.set(term);
+  }
+
+  setMaxCreditsPerTerm(n: number): void {
+    this.maxCreditsPerTerm.set(n);
+  }
+
+  setTrackId(id: string): void {
+    this.trackId.set(id);
+    this.activePreset.set(null);
+  }
+
+  selectCourse(id: CourseId | null): void {
+    this.selectedCourseId.set(id);
+  }
+}
