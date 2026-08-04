@@ -9,7 +9,9 @@
         </div>
         <ul class="course-chips">
           @for (courseId of term.courses; track courseId) {
-            <li class="chip" [class.critical]="isCritical(courseId)">{{ courseId }}</li>
+            <li class="chip" [class.critical]="isCritical(courseId)">
+              <app-course-badge [courseId]="courseId" [confidence]="confidence(courseId)" />
+            </li>
           }
           @if (term.courses.length === 0) {
             <li class="chip filler">general education</li>

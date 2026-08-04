@@ -25,11 +25,11 @@
 
 .confidence-reported,
 .confidence-medium {
-  color: #8a6d1c;
+  color: var(--warn, #c98a1c);
 }
 
 .confidence-assumed,
 .confidence-low {
-  color: #8a6d1c;
+  color: var(--warn, #c98a1c);
   border-style: dashed;
 }

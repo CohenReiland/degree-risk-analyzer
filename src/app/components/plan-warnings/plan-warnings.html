@@ -1,0 +1,9 @@
+@if (warnings().length > 0) {
+  <div class="plan-warnings" role="status">
+    <ul>
+      @for (warning of warnings(); track warning) {
+        <li>{{ warning }}</li>
+      }
+    </ul>
+  </div>
+}

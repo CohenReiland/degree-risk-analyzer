@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 
 import { RiskHeader } from './components/risk-header/risk-header';
+import { PlanWarnings } from './components/plan-warnings/plan-warnings';
 import { KeystoneList } from './components/keystone-list/keystone-list';
 import { PresetStudents } from './components/preset-students/preset-students';
 import { OfferingEditor } from './components/offering-editor/offering-editor';
@@ -12,7 +13,7 @@ type SecondaryTab = 'graph' | 'courses' | 'plan';
 
 @Component({
   selector: 'app-root',
-  imports: [RiskHeader, KeystoneList, PresetStudents, OfferingEditor, CoursePicker, TermPlan, PrereqGraph],
+  imports: [RiskHeader, PlanWarnings, KeystoneList, PresetStudents, OfferingEditor, CoursePicker, TermPlan, PrereqGraph],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

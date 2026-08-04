@@ -16,6 +16,9 @@ export class RiskHeader {
   protected readonly graduationTerm = computed(() => this.store.baseline().graduationTerm);
   protected readonly termsToGraduate = computed(() => this.store.baseline().termsToGraduate);
 
+  protected readonly totalRemaining = computed(() => this.store.report().courses.length);
+  protected readonly isComplete = computed(() => this.totalRemaining() === 0);
+
   protected readonly zeroSlackCount = computed(
     () => this.store.report().courses.filter((c) => c.slackTerms === 0).length,
   );
@@ -23,7 +26,7 @@ export class RiskHeader {
   protected readonly subline = computed(() => {
     const zeroSlack = this.zeroSlackCount();
     const drivers = this.overallRisk().drivers;
-    if (zeroSlack === 0) return 'Every remaining course has room to slip a term — nothing to worry about right now.';
+    if (zeroSlack === 0) return 'Every remaining course has room to slip a semester — nothing to worry about right now.';
     const courseWord = zeroSlack === 1 ? 'course' : 'courses';
     const detail = drivers.length > 0 ? ` — watch ${drivers[0]}` : '';
     return `${zeroSlack} remaining ${courseWord} with zero slack${detail}.`;
