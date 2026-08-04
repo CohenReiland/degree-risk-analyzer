@@ -1,0 +1,40 @@
+.preset-students {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0 1.5rem 1.25rem;
+}
+
+.preset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  text-align: left;
+  background: var(--surface, #14171b);
+  border: 1px solid var(--border, #262b32);
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  flex: 1 1 200px;
+  max-width: 280px;
+}
+
+.preset:hover {
+  border-color: var(--accent, #4a9eff);
+}
+
+.preset.active {
+  border-color: var(--accent, #4a9eff);
+  background: var(--surface-raised, #1a1e23);
+}
+
+.label {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.description {
+  font-size: 0.75rem;
+  color: var(--muted, #8a929c);
+}

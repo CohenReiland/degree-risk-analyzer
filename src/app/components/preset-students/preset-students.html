@@ -1,1 +1,13 @@
-<p>preset-students works!</p>
+<nav class="preset-students" aria-label="Preset students">
+  @for (preset of presets; track preset.id) {
+    <button
+      type="button"
+      class="preset"
+      [class.active]="store.activePreset() === preset.id"
+      (click)="select(preset.id)"
+    >
+      <span class="label">{{ preset.label }}</span>
+      <span class="description">{{ preset.description }}</span>
+    </button>
+  }
+</nav>
