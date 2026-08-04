@@ -31,6 +31,7 @@
     "@angular/compiler-cli": "^22.1.0",
     "@types/cytoscape": "^3.21.9",
     "@types/cytoscape-dagre": "^2.3.4",
+    "@types/node": "^26.1.2",
     "jsdom": "^28.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
