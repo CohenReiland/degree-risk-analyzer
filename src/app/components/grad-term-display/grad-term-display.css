@@ -1,0 +1,11 @@
+.term-value {
+  display: inline-block;
+  transition:
+    opacity 400ms ease,
+    transform 400ms ease;
+}
+
+.term-value.changing {
+  opacity: 0;
+  transform: translateY(-0.25em);
+}

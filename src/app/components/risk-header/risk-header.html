@@ -1,1 +1,16 @@
-<p>risk-header works!</p>
+<header class="risk-header" [class]="'band-' + overallRisk().band.toLowerCase()">
+  <div class="headline">
+    <div class="grad-line">
+      <span class="eyebrow">ON TRACK FOR</span>
+      <app-grad-term-display class="grad-term" [term]="graduationTerm()" />
+    </div>
+    <div class="risk-line">
+      <span class="eyebrow">RISK</span>
+      <span class="band">{{ overallRisk().band }}</span>
+      <span class="score">({{ overallRisk().score }})</span>
+    </div>
+  </div>
+  <p class="subline">
+    {{ termsToGraduate() }} term{{ termsToGraduate() === 1 ? '' : 's' }} remaining · {{ subline() }}
+  </p>
+</header>
