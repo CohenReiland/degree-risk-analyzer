@@ -1,59 +1,57 @@
-# DegreeRiskAnalyzer
+# Critical Path — Degree Risk Analyzer
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.2.
+**Pathfinders Challenge 2026 submission | Category 01: Degree Planning & Discovery**
 
-## Development server
+> Every degree planner tells you what to take next. None of them tell you where you're fragile.
 
-To start a local development server, run:
+Critical Path reads a university course catalog, builds the prerequisite graph, and answers a
+question no existing tool answers: **if I fail or drop this one course, how much longer does
+college take?**
 
-```bash
-ng serve
-```
+---
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## The one-sentence pitch
 
-## Code scaffolding
+Critical Path treats your degree like a project schedule, finds the courses with zero slack, and
+tells you in terms and dollars what dropping each one costs you.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Doc index
 
-```bash
-ng generate component component-name
-```
+| File                                                               | What's in it                                                                       |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| [docs/00-brief.md](docs/00-brief.md)                               | Problem, insight, judging-rubric alignment                                         |
+| [docs/01-scope.md](docs/01-scope.md)                               | MVP / stretch / explicitly-out, with cut order                                     |
+| [docs/02-data-model.md](docs/02-data-model.md)                     | TypeScript types and JSON schemas                                                  |
+| [docs/03-risk-model.md](docs/03-risk-model.md)                     | The algorithms. The intellectual core.                                             |
+| [docs/04-parser-spec.md](docs/04-parser-spec.md)                   | Catalog ingestion + prereq grammar + Claude prompt design                          |
+| [docs/05-architecture.md](docs/05-architecture.md)                 | Stack, repo layout, deployment                                                     |
+| [docs/06-ui-spec.md](docs/06-ui-spec.md)                           | Screens, components, the 2-minute demo path                                        |
+| [docs/07-timeline.md](docs/07-timeline.md)                         | Day-by-day schedule, built around the Aug 12–16 trip                               |
+| [docs/08-open-questions.md](docs/08-open-questions.md)             | Decisions still needed, with recommendations                                       |
+| [docs/09-submission-checklist.md](docs/09-submission-checklist.md) | Exact deliverables, video script skeleton, write-up outline                        |
+| [docs/10-offering-strategy.md](docs/10-offering-strategy.md)       | **Read this one.** Why the missing term-offering data is the pitch, not a blocker. |
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Data
 
-```bash
-ng generate --help
-```
+| File                                                                 | What's in it                                                                  |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [data/ndsu-csci-courses.seed.json](data/ndsu-csci-courses.seed.json) | Real CSCI courses w/ verbatim prereq strings, pulled from the 2025-26 catalog |
+| [data/ndsu-cs-bs.program.json](data/ndsu-cs-bs.program.json)         | Real B.S. CS degree requirements incl. all four tracks                        |
 
-## Building
+These are already extracted from `catalog.ndsu.edu` so day one is not data entry.
 
-To build the project run:
+## Decisions locked
 
-```bash
-ng build
-```
+- **Angular 19+ / Tailwind / Cytoscape.js.** No backend — static SPA, engine runs client-side.
+- **Claude is used offline**, as a build-time prereq parser. Never in the request path.
+- **Term offerings are a user-controlled variable**, not a claimed fact. The sensitivity analysis
+  _is_ the product.
+- **~30 hours of total capacity.** Scope is cut to fit. The graph is expendable; the keystone list
+  and offering editor are not.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Hard dates
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- **Aug 3** — today, planning
+- **Aug 11** — code freeze. App must work end to end before the trip.
+- **Aug 12–16** — away, no meaningful dev time
+- **Aug 21** — submissions close
