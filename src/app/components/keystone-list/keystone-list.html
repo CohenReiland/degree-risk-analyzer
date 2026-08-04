@@ -1,1 +1,41 @@
-<p>keystone-list works!</p>
+<section class="keystone-list">
+  <h2>Keystone courses</h2>
+
+  <ul class="cards">
+    @for (risk of visibleCourses(); track risk.course) {
+      <li
+        class="card"
+        [class.critical]="risk.slackTerms === 0"
+        [class.expanded]="expandedId() === risk.course"
+        (click)="toggleExpanded(risk.course)"
+      >
+        <div class="card-top">
+          <app-course-badge [courseId]="risk.course" [confidence]="confidence(risk.course)" />
+          <span class="title">{{ courseTitle(risk.course) }}</span>
+        </div>
+        <p class="delay" [class.critical-text]="risk.slackTerms === 0">{{ delayLabel(risk) }}</p>
+        <p class="meta">
+          Required by {{ risk.downstreamCount }} remaining course{{ risk.downstreamCount === 1 ? '' : 's' }} ·
+          {{ offeringLabel(risk.course) }}
+          @if (risk.slackTerms === 0) {
+            <span class="critical-tag">· critical path</span>
+          }
+        </p>
+
+        @if (expandedId() === risk.course) {
+          <ul class="explanation">
+            @for (line of risk.explanation; track line) {
+              <li>{{ line }}</li>
+            }
+          </ul>
+        }
+      </li>
+    }
+  </ul>
+
+  @if (totalRemaining() > visibleCourses().length || showAll()) {
+    <button type="button" class="show-all" (click)="toggleShowAll()">
+      {{ showAll() ? 'Show top 5' : 'Show all ' + totalRemaining() + ' remaining courses' }}
+    </button>
+  }
+</section>
