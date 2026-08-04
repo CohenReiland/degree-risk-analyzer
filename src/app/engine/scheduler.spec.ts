@@ -210,6 +210,26 @@ describe('schedule', () => {
     expect(result.terms[0].credits).toBe(6); // 3 credits of A + 3 credits of filler
   });
 
+  it('a student who has everything but one spring-only course needs 1 or 2 terms depending on term parity', () => {
+    const capstone = makeCourse('CSCI 445', { offering: offering(['SPRING']) });
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'CSCI 445' }],
+    };
+    const ctx = buildSchedulingContext(program, [capstone]);
+
+    const startingInSpring = schedule(makeState({ startTerm: { year: 2027, term: 'SPRING' } }), ctx);
+    expect(startingInSpring.termsToGraduate).toBe(1);
+
+    const startingInFall = schedule(makeState({ startTerm: { year: 2026, term: 'FALL' } }), ctx);
+    expect(startingInFall.termsToGraduate).toBe(2);
+  });
+
   it('respects a notBefore constraint (used by the counterfactual delay simulation)', () => {
     const a = makeCourse('A');
     const program: Program = {

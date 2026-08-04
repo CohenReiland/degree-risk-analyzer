@@ -1,0 +1,177 @@
+import { describe, expect, it } from 'vitest';
+import { buildSchedulingContext, schedule } from './scheduler';
+import { delayIfFailed, generateRiskReport } from './risk';
+import type { Course, Offering, Program, ReqNode, StudentState } from './types';
+
+function offering(terms: Offering['terms'], confidence: Offering['confidence'] = 'HIGH'): Offering {
+  return { terms, source: 'CATALOG_EXPLICIT', confidence };
+}
+
+function makeCourse(id: string, opts: Partial<Course> & { prereq?: ReqNode | null } = {}): Course {
+  const [subject, number] = id.split(' ');
+  return {
+    id,
+    subject,
+    number,
+    title: id,
+    credits: 3,
+    prereq: opts.prereq ?? null,
+    coreq: null,
+    prereqRaw: null,
+    coreqRaw: null,
+    offering: opts.offering ?? offering(['FALL', 'SPRING']),
+    flags: opts.flags ?? [],
+  };
+}
+
+function makeState(overrides: Partial<StudentState> = {}): StudentState {
+  return {
+    completed: [],
+    inProgress: [],
+    programId: 'test',
+    startTerm: { year: 2026, term: 'FALL' },
+    maxCreditsPerTerm: 3,
+    willTakeSummer: false,
+    ...overrides,
+  };
+}
+
+const courseNode = (id: string): ReqNode => ({ kind: 'COURSE', course: id });
+
+describe('delayIfFailed / generateRiskReport', () => {
+  it('failing a gating freshman course (CSCI 161-like) produces a delay and is the top keystone', () => {
+    // CSCI 161 gates four downstream courses, each of which gates nothing further. It is
+    // fall-only, like many true gating intro courses, so a fail costs a full extra year, not a
+    // semester, and there is nothing else required for the scheduler to fill the gap with.
+    const gate = makeCourse('CSCI 161', { offering: offering(['FALL']) });
+    const downstream = ['CSCI 213', 'CSCI 222', 'CSCI 313', 'CSCI 336'].map((id) =>
+      makeCourse(id, { prereq: courseNode('CSCI 161') }),
+    );
+
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [
+        { kind: 'COURSE', course: 'CSCI 161' },
+        ...downstream.map((c) => ({ kind: 'COURSE' as const, course: c.id })),
+      ],
+    };
+
+    const ctx = buildSchedulingContext(program, [gate, ...downstream]);
+    const report = generateRiskReport(makeState({ maxCreditsPerTerm: 3 }), ctx);
+
+    const gateRisk = report.courses.find((c) => c.course === 'CSCI 161')!;
+    expect(gateRisk.delayIfFailed).toBeGreaterThan(0);
+    expect(gateRisk.downstreamCount).toBe(4);
+    expect(report.keystones[0].course).toBe('CSCI 161');
+  });
+
+  it('failing a fall-only capstone (CSCI 489-like) as a senior costs 2 terms', () => {
+    const capstone = makeCourse('CSCI 489', { offering: offering(['FALL']) });
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'CSCI 489' }],
+    };
+    const ctx = buildSchedulingContext(program, [capstone]);
+    const state = makeState({ startTerm: { year: 2029, term: 'FALL' } }); // "senior fall": only this course remains
+    const baseline = schedule(state, ctx);
+
+    expect(baseline.termsToGraduate).toBe(1);
+    expect(baseline.terms[0].courses).toEqual(['CSCI 489']);
+
+    const delay = delayIfFailed(capstone, state, ctx, baseline);
+    expect(delay).toBe(2);
+  });
+
+  it('a course with slack (plenty of terms before it is needed) reports delayIfFailed 0 and slackTerms > 0', () => {
+    // B depends on A but is not needed until far later; A itself has generous offering and no one
+    // depends on it besides B, and B has its own slack before the (very far away) graduation term.
+    const a = makeCourse('A');
+    const filler = makeCourse('FILLER', {});
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [
+        { kind: 'COURSE', course: 'A' },
+        { kind: 'CREDIT_BUCKET', credits: 30, label: 'Gen ed filler' },
+      ],
+    };
+    const ctx = buildSchedulingContext(program, [a, filler]);
+    const state = makeState({ maxCreditsPerTerm: 3 });
+    const report = generateRiskReport(state, ctx);
+    const aRisk = report.courses.find((c) => c.course === 'A')!;
+    expect(aRisk.delayIfFailed).toBe(0);
+    expect(aRisk.slackTerms).toBeGreaterThan(0);
+  });
+
+  it('every CourseRisk ships a non-empty explanation', () => {
+    const a = makeCourse('A');
+    const b = makeCourse('B', { prereq: courseNode('A') });
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 6,
+      requirements: [
+        { kind: 'COURSE', course: 'A' },
+        { kind: 'COURSE', course: 'B' },
+      ],
+    };
+    const ctx = buildSchedulingContext(program, [a, b]);
+    const report = generateRiskReport(makeState(), ctx);
+    for (const risk of report.courses) {
+      expect(risk.explanation.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('overallRisk band is LOW/MODERATE/HIGH consistent with its score', () => {
+    const a = makeCourse('A');
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a]);
+    const report = generateRiskReport(makeState(), ctx);
+    expect(['LOW', 'MODERATE', 'HIGH']).toContain(report.overallRisk.band);
+    if (report.overallRisk.score < 30) expect(report.overallRisk.band).toBe('LOW');
+    if (report.overallRisk.score > 60) expect(report.overallRisk.band).toBe('HIGH');
+  });
+
+  it('surfaces stub/cycle warnings from the graph and assumed-offering warnings', () => {
+    const a = makeCourse('A', { prereq: courseNode('MISSING 999'), offering: offering(['FALL'], 'LOW') });
+    (a.offering as Offering).source = 'DEFAULT_ASSUMED';
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a]);
+    const report = generateRiskReport(makeState(), ctx);
+    expect(report.warnings.some((w) => w.includes('MISSING 999'))).toBe(true);
+    expect(report.warnings.some((w) => w.includes('A') && w.includes('assumed'))).toBe(true);
+  });
+});
