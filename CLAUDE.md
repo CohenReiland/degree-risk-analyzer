@@ -2,11 +2,13 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-> **SCOPE NOTE:** Phase 1 (`src/app/engine/`, per `docs/07-timeline.md`'s Aug 3–7 plan) is complete
-> and merged — pure TypeScript, no UI, 45 passing specs. This file now also covers Phase 2, the
-> Aug 8–9 UI build: component architecture, the `PlannerStore` signals pattern, and UI conventions,
-> per `docs/05-architecture.md` and `docs/06-ui-spec.md`. **Update this file again once the UI is
-> functional and the Aug 10–11 parser-or-finish phase begins** (see `docs/04-parser-spec.md`).
+> **SCOPE NOTE:** Phase 1 (`src/app/engine/`) and Phase 2 (the UI build) are both complete and
+> merged — pure TypeScript engine with 45 passing specs, full Angular UI wired to it. Phase 3, the
+> Aug 10–11 parser, is also done: `scripts/parse-prereqs.ts` is built, has been run for real against
+> the NDSU catalog data, and its output is committed (see "Data flow" below). This file now covers
+> the **Aug 17–20 polish phase** per `docs/07-timeline.md`: a design pass, a copy pass, and
+> error/empty states — no logic changes. **Deploying to a live URL is explicitly deferred** (not
+> part of this phase's scope) — do not set up or touch hosting/deployment until asked.
 
 ## What this is
 
@@ -23,7 +25,9 @@ what's needed to be productive; read the relevant doc before making an architect
 - **Angular 19+, standalone components, signals for state.** No NgModules.
 - **No backend.** Static SPA — the risk engine runs entirely client-side. See `docs/05-architecture.md`.
 - **Claude is used offline only**, as a build-time prereq-parsing script (`scripts/parse-prereqs.ts`,
-  not yet built). It never runs in the request path.
+  built — see `docs/04-parser-spec.md`). It never runs in the request path. Its output is a
+  committed JSON file; re-running it requires a real `ANTHROPIC_API_KEY` (see `.env.example`) and
+  is not something normal UI/polish work needs to touch.
 - **No auth, no database, no live registration integration.** Client-side state + URL query param only.
   Full out-of-scope list: `docs/01-scope.md`.
 
@@ -99,17 +103,26 @@ when debugging the engine without going through the UI.
 ### Data flow (build time vs runtime)
 
 ```
-build time:  catalog data -> (future) scripts/*.ts -> src/assets/data/*.json  (committed)
-runtime:     static JSON  -> PlannerStore signals (not yet built) -> computed(report) -> components
+build time:  catalog data -> scripts/parse-prereqs.ts -> src/assets/data/*.json  (committed)
+runtime:     static JSON  -> PlannerStore signals -> computed(report) -> components
 ```
 
-Seed data currently lives at `src/assets/data/ndsu-csci-courses.json` and
+Seed data lives at `src/assets/data/ndsu-csci-courses.json` and
 `src/assets/data/ndsu-cs-bs.program.json` — real NDSU CSCI course/program data with verbatim
-prereq strings, already extracted from `catalog.ndsu.edu`. The `prereqRaw` strings are **not yet
-parsed into `ReqNode` trees** — that's `scripts/parse-prereqs.ts`, still unbuilt (P2, Aug 10–11).
-`src/app/engine/testing/ndsu-fixture.ts` hand-transcribes ~50 of them into `ReqNode` trees for
-tests only (excluded from the app build via `tsconfig.app.json`) — do not treat it as the parser
-or wire it into runtime code.
+prereq strings, extracted from `catalog.ndsu.edu`. Those `prereqRaw` strings are parsed into
+`ReqNode` trees by `scripts/parse-prereqs.ts` (`npm run parse:prereqs`, needs `ANTHROPIC_API_KEY`),
+which validates every tree Claude returns (schema shape, depth ≤5, no hallucinated course ids —
+`src/app/parsing/validate.ts`) before committing the result to
+`src/assets/data/ndsu-cs-bs.courses.parsed.json`. `src/app/data/ndsu-cs-bs.dataset.ts` imports that
+file directly and is what `PlannerStore` actually consumes at runtime — layering on one manual
+offering override (`CSCI 313`, fall-only) that isn't the parser's concern (see
+`docs/10-offering-strategy.md`).
+
+`src/app/engine/testing/ndsu-fixture.ts` is a **separate, hand-transcribed** version of the same
+~50 trees, used only by engine specs (excluded from the app build via `tsconfig.app.json`) — do not
+wire it into runtime code. It doubles as ground truth: `src/app/data/ndsu-cs-bs.dataset.spec.ts`
+diffs the parser's committed output against it on every `ng test` run, so a bad re-parse would be
+caught immediately rather than shipped silently.
 
 ## UI architecture (Phase 2 — `docs/05-architecture.md` and `docs/06-ui-spec.md` are the specs)
 
@@ -180,15 +193,32 @@ everything else and finish this before touching the graph or parser.
 - Never state or implausibly imply judgment of the student — "this course is a bottleneck" is
   about the catalog, not "you are at risk."
 
-## Current scope (P1 — UI build, `docs/01-scope.md` and `docs/06-ui-spec.md`)
+## Current scope (Polish phase — `docs/07-timeline.md`'s Aug 17–20 block)
 
-Phase 1 (P0 engine) is done. This phase wires the engine into the Angular UI described above.
-In scope now: `PlannerStore`, risk header, keystone list, preset students, course picker,
-offering editor, and (time permitting) the Cytoscape prereq graph. Still out of scope: the live
-Claude parser as an in-app feature (offline script only, P2), auth/database/live registration
-integration (never in scope, see `docs/01-scope.md`).
+Engine (P0), UI (P0/P1), and the offline Claude parser (P1-1) are all done and merged. What's left
+before submission is **polish, not new features** — the app already clears the "Sunday-night gate"
+(`docs/07-timeline.md`): a stranger can open it, click a preset, toggle a course fall-only, and
+watch the graduation term move.
 
-Never cut, even under time pressure: the risk header + keystone list + preset students + offering
-editor. Those four make the gate above pass. The prereq graph is the one piece that's OK to ship
-static, simplified, or missing if time runs out — see `docs/06-ui-spec.md`'s accessibility note:
-the keystone list and offering editor are already complete on their own.
+In scope now:
+- **Design pass** — typography, spacing, color, mobile layout. No logic changes. Re-check against
+  `docs/06-ui-spec.md`'s visual direction (see above): restrained palette, alarm red reserved for
+  the critical path only, monospace course codes, no decorative animation.
+- **Copy pass** — every label/message read like a person telling a friend something useful, not a
+  dashboard. Full before/after table in `docs/06-ui-spec.md`. Never imply judgment of the student —
+  a course is a bottleneck, the student isn't "at risk."
+- **Error and empty states** — what renders before a preset is picked, what a course search with no
+  matches looks like, what an unschedulable/cycle warning looks like in the UI. These are gaps, not
+  regressions: Phase 2 optimized for the demo path, not every edge.
+- **QA sweep** — incognito, mobile viewport, slow-connection behavior. Automate what's automatable
+  (Playwright: viewport checks, console-error sweep) rather than eyeballing.
+
+**Explicitly out of scope for this phase:** live deployment / hosting setup. Do not configure
+Vercel, Cloudflare Pages, or any other host, and do not assume a deployed URL exists — that's
+handled separately, later. Also still out of scope, unchanged from earlier phases: the live
+multi-school catalog-ingestion demo (P2/stretch, needs a Stage-1 HTML extractor that doesn't
+exist), and auth/database/live registration integration (never in scope, see `docs/01-scope.md`).
+
+Never cut: the risk header + keystone list + preset students + offering editor. Those four are the
+product — see `docs/06-ui-spec.md`'s accessibility note that the keystone list and offering editor
+already carry the demo without the prereq graph.
