@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { RiskHeader } from './risk-header';
 
@@ -9,6 +10,7 @@ describe('RiskHeader', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RiskHeader],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RiskHeader);

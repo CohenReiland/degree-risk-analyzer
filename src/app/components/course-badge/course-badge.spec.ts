@@ -12,6 +12,7 @@ describe('CourseBadge', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(CourseBadge);
+    fixture.componentRef.setInput('courseId', 'CSCI 313');
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
