@@ -1,0 +1,1789 @@
+[
+  {
+    "id": "CSCI 105",
+    "subject": "CSCI",
+    "number": "105",
+    "title": "Introduction to Cybersecurity",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 159",
+    "subject": "CSCI",
+    "number": "159",
+    "title": "Computer Science Problem Solving",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 160",
+    "subject": "CSCI",
+    "number": "160",
+    "title": "Computer Science I",
+    "credits": 4,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "PLACEMENT",
+          "description": "MATH 105 or higher"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 159"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 105 or higher, or CSCI 159.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 161",
+    "subject": "CSCI",
+    "number": "161",
+    "title": "Computer Science II",
+    "credits": 4,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 160"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 160.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 213",
+    "subject": "CSCI",
+    "number": "213",
+    "title": "Modern Software Development",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 161"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 228"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 161 or CSCI 228.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 222",
+    "subject": "CSCI",
+    "number": "222",
+    "title": "Discrete Mathematics",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 160"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 228"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 160 or CSCI 228.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 227",
+    "subject": "CSCI",
+    "number": "227",
+    "title": "Computing Fundamentals in Python I",
+    "credits": 3,
+    "prereq": null,
+    "coreq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 103"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 107"
+        }
+      ]
+    },
+    "prereqRaw": null,
+    "coreqRaw": "MATH 103 or MATH 107.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 228",
+    "subject": "CSCI",
+    "number": "228",
+    "title": "Computing Fundamentals in Python II",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 227"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 227.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 229",
+    "subject": "CSCI",
+    "number": "229",
+    "title": "Computing Fundamentals in Python III",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 228"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 228.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 277",
+    "subject": "CSCI",
+    "number": "277",
+    "title": "Introduction to UNIX",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [],
+    "aliases": [
+      "MIS 277"
+    ]
+  },
+  {
+    "id": "CSCI 305",
+    "subject": "CSCI",
+    "number": "305",
+    "title": "Principles of Cybersecurity",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 105"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 161"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 213"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 312"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 105, CSCI 161, CSCI 213, or CSCI 312.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 312",
+    "subject": "CSCI",
+    "number": "312",
+    "title": "Survey of Programming Languages",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 228"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 228.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 313",
+    "subject": "CSCI",
+    "number": "313",
+    "title": "Software Development with Frameworks",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 161"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 161.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 336",
+    "subject": "CSCI",
+    "number": "336",
+    "title": "Theoretical Computer Science",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 222"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 222.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 359",
+    "subject": "CSCI",
+    "number": "359",
+    "title": "Networking",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 366",
+    "subject": "CSCI",
+    "number": "366",
+    "title": "Database Systems",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 161"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 161.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 372",
+    "subject": "CSCI",
+    "number": "372",
+    "title": "Comparative Programming Languages",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 161"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 161.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 374",
+    "subject": "CSCI",
+    "number": "374",
+    "title": "Computer Organization and Architecture",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 160"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 227"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 160 or CSCI 227.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 377",
+    "subject": "CSCI",
+    "number": "377",
+    "title": "Information Technology",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 277"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 277.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 403",
+    "subject": "CSCI",
+    "number": "403",
+    "title": "Defensive Network Security",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 213"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ECE 275"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ME 213"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 213 or ECE 275 or ME 213.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 404",
+    "subject": "CSCI",
+    "number": "404",
+    "title": "Ethical Hacking",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 408",
+    "subject": "CSCI",
+    "number": "408",
+    "title": "Malware Detection, Analysis and Threat Mechanisms",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 359"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 359.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 409",
+    "subject": "CSCI",
+    "number": "409",
+    "title": "Cybersecurity Law and Policy",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 213"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ECE 275"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ME 213"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 213 or ECE 275 or ME 213.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 410",
+    "subject": "CSCI",
+    "number": "410",
+    "title": "Computer Crime and Forensics",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 161"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 161.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 411",
+    "subject": "CSCI",
+    "number": "411",
+    "title": "Secure Software Development",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 313"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 313.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 412",
+    "subject": "CSCI",
+    "number": "412",
+    "title": "Mobile Software Engineering",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 213"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 313"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 213 or CSCI 313.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 413",
+    "subject": "CSCI",
+    "number": "413",
+    "title": "Principles of Software Engineering",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 213"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 313"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 213 and CSCI 313.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 416",
+    "subject": "CSCI",
+    "number": "416",
+    "title": "Software Architecture and Design",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 313"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 313.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 419",
+    "subject": "CSCI",
+    "number": "419",
+    "title": "Software Testing and Debugging",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 313"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 313.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 420",
+    "subject": "CSCI",
+    "number": "420",
+    "title": "Introduction to Data Science in Python",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 313"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "CSCI 312"
+            },
+            {
+              "kind": "COURSE",
+              "course": "CSCI 372"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 313 and CSCI 312 or CSCI 372.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "PREREQ_AMBIGUOUS"
+    ]
+  },
+  {
+    "id": "CSCI 422",
+    "subject": "CSCI",
+    "number": "422",
+    "title": "Fundamentals of Data Engineering",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 366"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 366.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 425",
+    "subject": "CSCI",
+    "number": "425",
+    "title": "Machine Learning",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 122"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 160"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 227"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ECE 173"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ME 213"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 122 or CSCI 160 or CSCI 227 or ECE 173 or ME 213.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 426",
+    "subject": "CSCI",
+    "number": "426",
+    "title": "Introduction to Artificial Intelligence",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 222"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 372"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 222 and CSCI 372.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 428",
+    "subject": "CSCI",
+    "number": "428",
+    "title": "Artificial Intelligence, Ethics, and the Environment",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 160"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 160.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 429",
+    "subject": "CSCI",
+    "number": "429",
+    "title": "Network Applications and Environments",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 161"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 228"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 161 or CSCI 228.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 436",
+    "subject": "CSCI",
+    "number": "436",
+    "title": "Intelligent Agents",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 372"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 372.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 438",
+    "subject": "CSCI",
+    "number": "438",
+    "title": "Simulation Models",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "STAT 367"
+    },
+    "coreq": null,
+    "prereqRaw": "STAT 367.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 445",
+    "subject": "CSCI",
+    "number": "445",
+    "title": "Software Projects Capstone",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 313"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 366"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 313 and CSCI 366.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "SPRING"
+      ],
+      "source": "CATALOG_EXPLICIT",
+      "confidence": "HIGH"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 450",
+    "subject": "CSCI",
+    "number": "450",
+    "title": "Cloud Computing",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 312"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 372"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 312 or CSCI 372.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 453",
+    "subject": "CSCI",
+    "number": "453",
+    "title": "Linear Programming and Network Flows",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 265"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 265.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 455",
+    "subject": "CSCI",
+    "number": "455",
+    "title": "Networking and Parallel Computation",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 213"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 313"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 366"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 213, CSCI 313 and CSCI 366.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 459",
+    "subject": "CSCI",
+    "number": "459",
+    "title": "Foundations of Computer Networks",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 374"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ECE 374"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 374 or ECE 374.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 462",
+    "subject": "CSCI",
+    "number": "462",
+    "title": "Mobile and Wireless Networks",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 313"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 366"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 313 and CSCI 366.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 467",
+    "subject": "CSCI",
+    "number": "467",
+    "title": "Algorithm Analysis",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 166"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 161"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "CSCI 222"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 270"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 166, CSCI 161 and CSCI 222 or MATH 270.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "PREREQ_AMBIGUOUS"
+    ]
+  },
+  {
+    "id": "CSCI 469",
+    "subject": "CSCI",
+    "number": "469",
+    "title": "Network Security",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 222"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 459"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "C/C++ or JAVA"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 222, CSCI 459, C/C++ or JAVA.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 473",
+    "subject": "CSCI",
+    "number": "473",
+    "title": "Foundations of the Digital Enterprise",
+    "credits": 3,
+    "prereq": {
+      "kind": "STANDING",
+      "level": "JUNIOR"
+    },
+    "coreq": null,
+    "prereqRaw": "junior standing.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 474",
+    "subject": "CSCI",
+    "number": "474",
+    "title": "Operating Systems Concepts",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 374"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ECE 374"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 374 or ECE 374.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 476",
+    "subject": "CSCI",
+    "number": "476",
+    "title": "Cloud Systems Administration",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 277"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 277.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 477",
+    "subject": "CSCI",
+    "number": "477",
+    "title": "Object-Oriented Systems",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 372"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 372.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 479",
+    "subject": "CSCI",
+    "number": "479",
+    "title": "Introduction to Data Mining",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 366"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 468"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Basic database course (e.g. CSCI 366 or CSCI 468).",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 485",
+    "subject": "CSCI",
+    "number": "485",
+    "title": "Autonomous Command and AI for Robots and Other Cyber-Physical Systems",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 213"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ECE 275"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ME 213"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 213 or ECE 275 or ME 213.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 488",
+    "subject": "CSCI",
+    "number": "488",
+    "title": "Human-Computer Interaction",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSCI 313"
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 313.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 489",
+    "subject": "CSCI",
+    "number": "489",
+    "title": "Social Implications of Computers",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSCI 312"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSCI 372"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSCI 312 or CSCI 372.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL"
+      ],
+      "source": "CATALOG_EXPLICIT",
+      "confidence": "HIGH"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 105",
+    "subject": "MATH",
+    "number": "105",
+    "title": "Trigonometry",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 129",
+    "subject": "MATH",
+    "number": "129",
+    "title": "Basic Linear Algebra",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 165",
+    "subject": "MATH",
+    "number": "165",
+    "title": "Calculus I",
+    "credits": 4,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 166",
+    "subject": "MATH",
+    "number": "166",
+    "title": "Calculus II",
+    "credits": 4,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 165"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 165.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 265",
+    "subject": "MATH",
+    "number": "265",
+    "title": "Calculus III",
+    "credits": 4,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 270",
+    "subject": "MATH",
+    "number": "270",
+    "title": "Introduction to Abstract Mathematics",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "STAT 367",
+    "subject": "STAT",
+    "number": "367",
+    "title": "Probability",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "STAT 368",
+    "subject": "STAT",
+    "number": "368",
+    "title": "Statistics",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "STAT 330",
+    "subject": "STAT",
+    "number": "330",
+    "title": "Introductory Statistics",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "STAT 331",
+    "subject": "STAT",
+    "number": "331",
+    "title": "Regression Analysis",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CSCI 468",
+    "subject": "CSCI",
+    "number": "468",
+    "title": "(referenced but not in catalog)",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "STUB"
+    ]
+  },
+  {
+    "id": "ECE 275",
+    "subject": "ECE",
+    "number": "275",
+    "title": "(external reference)",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "STUB"
+    ]
+  },
+  {
+    "id": "ECE 374",
+    "subject": "ECE",
+    "number": "374",
+    "title": "(external reference)",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "STUB"
+    ]
+  },
+  {
+    "id": "ME 213",
+    "subject": "ME",
+    "number": "213",
+    "title": "(external reference)",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "STUB"
+    ]
+  }
+]

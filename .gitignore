@@ -11,6 +11,10 @@
 npm-debug.log
 yarn-error.log
 
+# Secrets / local script cache
+.env
+scripts/parse-prereqs/.cache.json
+
 # IDEs and editors
 .idea/
 .project

@@ -11,6 +11,7 @@
   ],
   "exclude": [
     "src/**/*.spec.ts",
-    "src/app/engine/testing/**"
+    "src/app/engine/testing/**",
+    "src/app/parsing/**"
   ]
 }
