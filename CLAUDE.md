@@ -83,8 +83,8 @@ consumes the engine's pure functions — it never reaches into engine internals 
 | `engine/types.ts` | Domain types — `Course`, `ReqNode` (boolean prereq tree), `Program`, `StudentState`, computed output types (`PlanResult`, `CourseRisk`, `RiskReport`). Full shapes in `docs/02-data-model.md`. |
 | `engine/prereq.ts` | A0: `satisfies(node, completed)` — recursive boolean tree walk over `ReqNode` (AND/OR/N_OF/STANDING/CREDITS/PLACEMENT/NARRATIVE). Prereqs are trees, never flatten to a list — that's the most common and most wrong shortcut. |
 | `engine/graph.ts` | A1: build the course DAG, cycle detection (break lowest-confidence edge, warn, never hang), stub courses for referenced-but-missing IDs, prune to the reachable subgraph, memoized `computeGraphMetrics()` (downstream sets + chain depth, one O(V+E) pass). |
-| `engine/scheduler.ts` | A2: greedy earliest-finish scheduler (`buildSchedulingContext(program, courses, trackId?)` once, then `schedule(state, ctx, options?) -> PlanResult`), term-aware (a course only fills a term it's actually offered in), prioritized by a term-aware `criticality`/`depth` tiebreaker, not just prereq order. `ScheduleOptions.notBefore` pins a course's earliest term — that's what `risk.ts` uses for the counterfactual. |
-| `engine/risk.ts` | A3: `delayIfFailed(course, state, ctx, baseline)` — the headline metric. Re-runs the scheduler with the course's completion pushed to its next offering after the baseline term, diffs `termsToGraduate`. `generateRiskReport(state, ctx)` wraps it into the full `RiskReport`. ~25 schedule runs per recompute; cheap. |
+| `engine/scheduler.ts` | A2: greedy earliest-finish scheduler (`buildSchedulingContext(program, courses, trackId?)` once, then `schedule(state, ctx, options?) -> PlanResult`), term-aware (a course only fills a term it's actually offered in), prioritized by a term-aware `criticality`/`depth` tiebreaker, not just prereq order. `ScheduleOptions.notBefore` pins a course's earliest term — that's what `risk.ts` uses for the counterfactual. `ScheduleOptions.pinnedTerm` soft-pins a course to an *exact* term (the Plan tab's drag-and-drop), force-placing it even past a normal prereq/offering/credit-cap violation and recording the violation in `PlanResult.pinWarnings` rather than blocking it. |
+| `engine/risk.ts` | A3: `delayIfFailed(course, state, ctx, baseline, pinnedTerm?)` — the headline metric. Re-runs the scheduler with the course's completion pushed to its next offering after the baseline term, diffs `termsToGraduate`. Forwards `pinnedTerm` into both the baseline and every counterfactual run, excluding a course's own pin from its own counterfactual (the whole point is simulating it pushed later). `generateRiskReport(state, ctx, options?)` wraps it into the full `RiskReport`. ~25 schedule runs per recompute; cheap. |
 
 Each module has its own `*.spec.ts` (not one combined `engine.spec.ts`) — `prereq.spec.ts`,
 `graph.spec.ts`, `scheduler.spec.ts`, `risk.spec.ts` — plus `ndsu-integration.spec.ts`, which runs
@@ -99,8 +99,18 @@ when debugging the engine without going through the UI.
   calculation (full spec in `docs/03-risk-model.md`) would make the "N courses with zero slack"
   language in the risk header backed by real math instead of a proxy. Low priority — the current proxy
   is disclosed and already defensible — but worth a spike if a slow week ever shows up.
-- Gen-ed requirements collapse to one `CREDIT_BUCKET`, assumed takeable any term — they don't sit on
-  the critical path and modeling them individually isn't worth the cost.
+- Gen-ed requirements collapse to one `CREDIT_BUCKET`, assumed takeable any term. The scheduler
+  biases this filler toward the first 4 terms of the *remaining* plan (roughly 2 years, matching how
+  real students clear gen-eds early) rather than spreading it wherever headroom exists for the whole
+  degree; leftover credits after that window still trickle in slowly so the bucket always empties.
+  `StudentState.genEdCreditsCompleted` lets a student subtract gen-ed credit already earned from the
+  target, entered as a single number, not individual courses.
+  *Worth prototyping later, not in scope now:* tracking gen-ed progress at the individual-course
+  level (which specific gen-ed a student took, not just a raw credit count) would need gen-ed courses
+  added to the parsed catalog data and program requirements, which the parser and dataset don't model
+  today. Low priority — the credit-count control already lets a student correct the one number that
+  actually drives the filler math, without the cost of parsing and maintaining a second course
+  catalog just for gen-eds.
 - Term offering data (`Offering.terms`) defaults to `['FALL','SPRING']` with `DEFAULT_ASSUMED`/`LOW`
   confidence when not otherwise known — this is a first-class, visible assumption, not a silent guess.
 
@@ -174,7 +184,7 @@ above.
 | 5 | `components/course-picker/` | Searchable completion checkboxes, grouped by level |
 | 6 | `components/offering-editor/` | **The centerpiece interaction** (docs/06 promotes it above the graph). Fall/Spring/Summer toggle per course; the whole report recomputes live and the header's grad term animates (~400ms) to its new value. Two bulk presets: Optimistic (every course both terms) / Realistic (300/400s alternate, capstones locked). |
 | 7 | `components/prereq-graph/` | Cytoscape.js + `cytoscape-dagre` wrapper. Critical path in red border/weight (`delayIfFailed > 0`, since A4 is skipped). Hover → highlight downstream subtree via `.successors()`. Init in `ngAfterViewInit` with a sized container; use an `effect()` that **restyles**, not rebuilds, on report change (rebuilding flickers). **Most cuttable piece** — the keystone list + offering editor already carry the demo without it. |
-| — | `components/term-plan/` | Secondary "Plan" tab — term-by-term projected schedule from `PlanResult`, critical-path courses marked |
+| — | `components/term-plan/` | Secondary "Plan" tab — a continuous timeline: gen-ed progress, an "Unplaced" tray for completed courses with no assigned term, past terms (`entryTerm`..`startTerm`), a "Now" divider, then the projected schedule from `PlanResult` with critical-path courses marked. Every chip has a completion checkbox (same `toggleCompleted()` as the Courses tab) and is a CDK drag source; dropping reassigns via `assignCompletedToTerm`/`unassignCompleted` (past) or `setPinnedTerm` (future). |
 
 **Gate, Sunday night** (`docs/07`): can a stranger open the URL, click a preset, toggle a course
 fall-only, and watch the graduation term move? If yes, the submission exists; if no, stop
