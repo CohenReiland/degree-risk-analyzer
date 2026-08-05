@@ -166,10 +166,17 @@ export class PlannerStore {
 
   setStartTerm(term: TermRef): void {
     this.startTerm.set(term);
+    this.activePreset.set(null);
   }
 
   setMaxCreditsPerTerm(n: number): void {
     this.maxCreditsPerTerm.set(n);
+    this.activePreset.set(null);
+  }
+
+  setWillTakeSummer(v: boolean): void {
+    this.willTakeSummer.set(v);
+    this.activePreset.set(null);
   }
 
   setTrackId(id: string): void {

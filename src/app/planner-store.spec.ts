@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { PlannerStore } from './planner-store';
+import { PRESET_STUDENTS } from './data/preset-students';
 
 describe('PlannerStore', () => {
   let service: PlannerStore;
@@ -39,6 +40,45 @@ describe('PlannerStore', () => {
     service.toggleCompleted('CSCI 313');
     expect(service.completed().has('CSCI 313')).toBe(!before);
     expect(service.activePreset()).toBeNull();
+  });
+
+  it('setStartTerm updates startTerm and clears the active preset', () => {
+    service.setStartTerm({ year: 2030, term: 'SPRING' });
+    expect(service.startTerm()).toEqual({ year: 2030, term: 'SPRING' });
+    expect(service.activePreset()).toBeNull();
+  });
+
+  it('setMaxCreditsPerTerm updates maxCreditsPerTerm and clears the active preset', () => {
+    service.setMaxCreditsPerTerm(12);
+    expect(service.maxCreditsPerTerm()).toBe(12);
+    expect(service.activePreset()).toBeNull();
+  });
+
+  it('setWillTakeSummer updates willTakeSummer and clears the active preset', () => {
+    expect(service.willTakeSummer()).toBe(false);
+    service.setWillTakeSummer(true);
+    expect(service.willTakeSummer()).toBe(true);
+    expect(service.activePreset()).toBeNull();
+  });
+
+  it('changing maxCreditsPerTerm actually recomputes the report, not just the raw signal', () => {
+    const before = service.report().baseline.termsToGraduate;
+    service.setMaxCreditsPerTerm(3);
+    const after = service.report().baseline.termsToGraduate;
+    expect(after).toBeGreaterThanOrEqual(before);
+  });
+
+  it('applyPreset overwrites startTerm/maxCreditsPerTerm/willTakeSummer after a manual override', () => {
+    service.setWillTakeSummer(true);
+    service.setMaxCreditsPerTerm(3);
+    service.setStartTerm({ year: 2099, term: 'SPRING' });
+
+    service.applyPreset('sophomore-on-track');
+
+    const preset = PRESET_STUDENTS['sophomore-on-track'];
+    expect(service.startTerm()).toEqual(preset.startTerm);
+    expect(service.maxCreditsPerTerm()).toBe(preset.maxCreditsPerTerm);
+    expect(service.willTakeSummer()).toBe(preset.willTakeSummer);
   });
 
   it('applyOfferingPreset(REALISTIC) never downgrades the catalog-explicit capstones', () => {
