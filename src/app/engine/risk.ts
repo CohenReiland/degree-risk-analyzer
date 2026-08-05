@@ -5,18 +5,24 @@
  * "on the critical path" exactly when delayIfFailed > 0, which this module already computes.
  */
 import { advance, nextOfferingAtOrAfter, schedule, type SchedulingContext } from './scheduler';
-import type { Course, CourseId, CourseRisk, PlanResult, ReqNode, RiskReport, StudentState } from './types';
+import type { Course, CourseId, CourseRisk, PlanResult, ReqNode, RiskReport, StudentState, TermRef } from './types';
 
 /**
  * Re-runs the schedule with `course`'s completion pushed to its next offering after the term the
  * baseline plan placed it in, and diffs `termsToGraduate`. Returns 0 for a course that isn't part
  * of the baseline plan (already completed, or the course is never offered again).
+ *
+ * `pinnedTerm` carries every user-set pin so OTHER courses' placements stay consistent during this
+ * simulation — but `course`'s own pin (if any) is deliberately excluded: the whole point of this
+ * counterfactual is "what if `course` is pushed later than planned," so a stale pin on `course`
+ * itself can't be allowed to override the notBefore constraint this function is simulating.
  */
 export function delayIfFailed(
   course: Course,
   state: StudentState,
   ctx: SchedulingContext,
   baseline: PlanResult,
+  pinnedTerm: Map<CourseId, TermRef> = new Map(),
 ): number {
   const placedIn = baseline.terms.find((t) => t.courses.includes(course.id));
   if (!placedIn) return 0;
@@ -25,7 +31,13 @@ export function delayIfFailed(
   const notBeforeTerm = nextOfferingAtOrAfter(course, earliestRetake, state.willTakeSummer);
   if (!notBeforeTerm) return Infinity; // never offered again after failing it
 
-  const modified = schedule(state, ctx, { notBefore: new Map([[course.id, notBeforeTerm]]) });
+  const otherPins = new Map(pinnedTerm);
+  otherPins.delete(course.id);
+
+  const modified = schedule(state, ctx, {
+    notBefore: new Map([[course.id, notBeforeTerm]]),
+    pinnedTerm: otherPins,
+  });
   return modified.termsToGraduate - baseline.termsToGraduate;
 }
 
@@ -93,6 +105,7 @@ function buildExplanation(
 
 export interface RiskReportOptions {
   keystoneCount?: number;
+  pinnedTerm?: Map<CourseId, TermRef>;
 }
 
 /**
@@ -105,7 +118,8 @@ export function generateRiskReport(
   options: RiskReportOptions = {},
 ): RiskReport {
   const keystoneCount = options.keystoneCount ?? 5;
-  const baseline = schedule(state, ctx);
+  const pinnedTerm = options.pinnedTerm ?? new Map<CourseId, TermRef>();
+  const baseline = schedule(state, ctx, { pinnedTerm });
 
   const remainingIds = new Set<CourseId>();
   for (const plannedTerm of baseline.terms) for (const id of plannedTerm.courses) remainingIds.add(id);
@@ -123,7 +137,7 @@ export function generateRiskReport(
   for (const id of remainingIds) {
     const course = ctx.graph.courses.get(id);
     if (!course) continue;
-    const delay = delayIfFailed(course, state, ctx, baseline);
+    const delay = delayIfFailed(course, state, ctx, baseline, pinnedTerm);
     const downstreamCount = [...(ctx.metrics.downstream.get(id) ?? [])].filter((d) => remainingIds.has(d)).length;
     const chainDepth = ctx.metrics.chainDepth.get(id) ?? 0;
     raw.push({ id, course, delay, downstreamCount, chainDepth, termsOffered: course.offering.terms.length });

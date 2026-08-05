@@ -372,3 +372,181 @@ describe('gen-ed front-loading and partial credit', () => {
     expect(ctx.totalGenEdCredits).toBe(9);
   });
 });
+
+describe('pinnedTerm (soft-validated exact-term placement)', () => {
+  it('force-places a course later than it would naturally land, absent from earlier terms', () => {
+    const a = makeCourse('A');
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a]);
+    // Without a pin, A would land in Fall 2026 (term 0). Pin it to Spring 2027 instead.
+    const result = schedule(makeState(), ctx, {
+      pinnedTerm: new Map([['A', { year: 2027, term: 'SPRING' }]]),
+    });
+
+    expect(result.terms[0].courses).toEqual([]);
+    const placedIn = result.terms.find((t) => t.courses.includes('A'));
+    expect(placedIn?.term).toEqual({ year: 2027, term: 'SPRING' });
+    expect(result.pinWarnings).toEqual([]);
+  });
+
+  it('force-places a course with an unmet prereq and records a pinWarnings violation', () => {
+    const a = makeCourse('A');
+    const b = makeCourse('B', { prereq: courseNode('A') });
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 6,
+      requirements: [
+        { kind: 'COURSE', course: 'A' },
+        { kind: 'COURSE', course: 'B' },
+      ],
+    };
+    const ctx = buildSchedulingContext(program, [a, b]);
+    // Pin B to term 0, before A (its prereq) has been completed.
+    const result = schedule(makeState(), ctx, {
+      pinnedTerm: new Map([['B', { year: 2026, term: 'FALL' }]]),
+    });
+
+    expect(result.terms[0].courses).toContain('B');
+    expect(result.pinWarnings.some((w) => w.includes('B') && w.includes("prerequisite chain isn't completed"))).toBe(true);
+  });
+
+  it('force-places a course pinned to a term it is not offered in and records that violation', () => {
+    const a = makeCourse('A', { offering: offering(['SPRING']) });
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a]);
+    const result = schedule(makeState(), ctx, {
+      pinnedTerm: new Map([['A', { year: 2026, term: 'FALL' }]]), // A is spring-only
+    });
+
+    expect(result.terms[0].courses).toContain('A');
+    expect(result.pinWarnings.some((w) => w.includes('A') && w.includes("isn't offered that term"))).toBe(true);
+  });
+
+  it('force-places a course that pushes a term over the credit cap and records that violation', () => {
+    // Pins run before the credit cap is checked against anything else, so the cleanest way to
+    // trigger an overflow is a single pinned course whose own credits already exceed the cap.
+    const b = makeCourse('B', { credits: 5 });
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 5,
+      requirements: [{ kind: 'COURSE', course: 'B' }],
+    };
+    const ctx = buildSchedulingContext(program, [b]);
+    const result = schedule(makeState({ maxCreditsPerTerm: 3 }), ctx, {
+      pinnedTerm: new Map([['B', { year: 2026, term: 'FALL' }]]),
+    });
+
+    expect(result.terms[0].courses).toContain('B');
+    expect(result.terms[0].credits).toBeGreaterThan(3);
+    expect(result.pinWarnings.some((w) => w.includes('B') && w.includes('credit cap'))).toBe(true);
+  });
+
+  it('notBefore wins over a pin on the same course id', () => {
+    const a = makeCourse('A');
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a]);
+    const result = schedule(makeState(), ctx, {
+      notBefore: new Map([['A', { year: 2027, term: 'SPRING' }]]),
+      pinnedTerm: new Map([['A', { year: 2026, term: 'FALL' }]]), // earlier than notBefore allows
+    });
+
+    const placedIn = result.terms.find((t) => t.courses.includes('A'));
+    expect(placedIn?.term).toEqual({ year: 2027, term: 'SPRING' }); // notBefore wins, not the pin
+    expect(result.pinWarnings.some((w) => w.includes('A'))).toBe(false);
+  });
+
+  it('a force-placed pinned course still satisfies a downstream prereq in a later term', () => {
+    const a = makeCourse('A');
+    const b = makeCourse('B', { prereq: courseNode('A') });
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 6,
+      requirements: [
+        { kind: 'COURSE', course: 'A' },
+        { kind: 'COURSE', course: 'B' },
+      ],
+    };
+    const ctx = buildSchedulingContext(program, [a, b]);
+    // Force A into term 0 (despite no unmet prereq, this exercises the force-placement path), and
+    // confirm B — which needs A — becomes eligible right after.
+    const result = schedule(makeState(), ctx, {
+      pinnedTerm: new Map([['A', { year: 2026, term: 'FALL' }]]),
+    });
+
+    expect(result.terms[0].courses).toContain('A');
+    expect(result.terms[1].courses).toContain('B');
+    expect(result.unschedulable).toEqual([]);
+  });
+
+  it('pinWarnings is [] when no pins are used', () => {
+    const a = makeCourse('A');
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a]);
+    const result = schedule(makeState(), ctx);
+    expect(result.pinWarnings).toEqual([]);
+  });
+
+  it('a pin whose target term never comes up in the plan produces a warning instead of vanishing silently', () => {
+    const a = makeCourse('A', { offering: { terms: [], source: 'DEFAULT_ASSUMED', confidence: 'LOW' } });
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a]);
+    // A is never offered at all, so the loop breaks on term 0 without ever reaching this pin target.
+    const result = schedule(makeState(), ctx, {
+      pinnedTerm: new Map([['A', { year: 2030, term: 'FALL' }]]),
+    });
+
+    expect(result.pinWarnings.some((w) => w.includes('A') && w.includes('never came up in the plan'))).toBe(true);
+  });
+});

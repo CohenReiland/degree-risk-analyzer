@@ -147,6 +147,7 @@ export interface PlanResult {
   graduationTerm: TermRef | null;
   termsToGraduate: number;
   unschedulable: CourseId[]; // requirements the scheduler could not place — must surface
+  pinWarnings: string[]; // soft-validation notes for ScheduleOptions.pinnedTerm force-placements; [] if unused
 }
 
 export interface CourseRisk {

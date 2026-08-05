@@ -14,7 +14,7 @@ function makeCourse(id: string, opts: Partial<Course> & { prereq?: ReqNode | nul
     subject,
     number,
     title: id,
-    credits: 3,
+    credits: opts.credits ?? 3,
     prereq: opts.prereq ?? null,
     coreq: opts.coreq ?? null,
     prereqRaw: null,
@@ -288,5 +288,76 @@ describe('collectAssumptionNotes / CourseRisk.assumedPrereqNote', () => {
     const ctx = buildSchedulingContext(program, [a]);
     const report = generateRiskReport(makeState(), ctx);
     expect(report.warnings).toContain('A: assumed satisfied — placement requirement "MATH 105 or higher".');
+  });
+});
+
+describe('pinnedTerm threading through generateRiskReport / delayIfFailed', () => {
+  it('generateRiskReport forwards pinnedTerm into the baseline', () => {
+    const a = makeCourse('A');
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a]);
+    const report = generateRiskReport(makeState(), ctx, {
+      pinnedTerm: new Map([['A', { year: 2027, term: 'SPRING' }]]),
+    });
+    const placedIn = report.baseline.terms.find((t) => t.courses.includes('A'));
+    expect(placedIn?.term).toEqual({ year: 2027, term: 'SPRING' });
+  });
+
+  it("delayIfFailed ignores a course's own pin for its own counterfactual, while a different course's pin still holds", () => {
+    const a = makeCourse('A');
+    const b = makeCourse('B');
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 6,
+      requirements: [
+        { kind: 'COURSE', course: 'A' },
+        { kind: 'COURSE', course: 'B' },
+      ],
+    };
+    const ctx = buildSchedulingContext(program, [a, b]);
+    const state = makeState();
+    const baseline = schedule(state, ctx); // A and B are independent — baseline is 2 terms
+
+    // A is (nonsensically) pinned back to where it started, and B is pinned far into the future.
+    // If the self-pin were honored, delayIfFailed would think "A never moved" and could report 0.
+    // If B's pin were dropped, B would simply fill the gap A's delay opens up, also masking the
+    // delay. Neither can happen: the counterfactual must genuinely re-simulate A being pushed
+    // later while B stays held back by its own pin, which forces real idle terms.
+    const pins = new Map([
+      ['A', baseline.terms[0].term],
+      ['B', { year: 2035, term: 'FALL' as const }],
+    ]);
+    const delay = delayIfFailed(a, state, ctx, baseline, pins);
+    expect(delay).toBeGreaterThan(0);
+  });
+
+  it('report.baseline.pinWarnings surfaces through generateRiskReport', () => {
+    const a = makeCourse('A', { offering: offering(['SPRING']) });
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a]);
+    const report = generateRiskReport(makeState(), ctx, {
+      pinnedTerm: new Map([['A', { year: 2026, term: 'FALL' }]]), // A is spring-only
+    });
+    expect(report.baseline.pinWarnings.some((w) => w.includes('A') && w.includes("isn't offered that term"))).toBe(true);
   });
 });
