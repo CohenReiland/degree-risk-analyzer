@@ -2,8 +2,8 @@ import { Service, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { NDSU_CS_BS_COURSES, NDSU_CS_BS_PROGRAM } from './data/ndsu-cs-bs.dataset';
-import { DEFAULT_PRESET, PRESET_STUDENTS, type PresetId } from './data/preset-students';
-import { buildSchedulingContext } from './engine/scheduler';
+import { DEFAULT_PRESET, PRESET_ENTRY_TERMS, PRESET_STUDENTS, type PresetId } from './data/preset-students';
+import { advance, buildSchedulingContext, termKey } from './engine/scheduler';
 import { generateRiskReport } from './engine/risk';
 import type { Course, CourseId, Offering, RiskReport, StudentState, Term, TermRef } from './engine/types';
 
@@ -67,6 +67,8 @@ export class PlannerStore {
   readonly activeOfferingPreset = signal<OfferingPresetId | null>(null);
   readonly selectedCourseId = signal<CourseId | null>(null);
   readonly pinnedTerms = signal<Map<CourseId, TermRef>>(new Map());
+  readonly entryTerm = signal<TermRef>({ year: 2025, term: 'FALL' }); // overwritten by applyPreset below
+  readonly completedTermAssignments = signal<Map<CourseId, TermRef>>(new Map());
 
   readonly courses = computed<Course[]>(() => applyOfferingOverrides(NDSU_CS_BS_COURSES, this.offeringOverrides()));
   readonly ctx = computed(() => buildSchedulingContext(NDSU_CS_BS_PROGRAM, this.courses(), this.trackId()));
@@ -85,6 +87,19 @@ export class PlannerStore {
   );
   readonly keystones = computed(() => this.report().keystones);
   readonly baseline = computed(() => this.report().baseline);
+
+  /** Every term from entryTerm up to (exclusive of) startTerm, oldest first. Presentational only —
+   *  never fed into the engine, which only cares about `completed` set membership, not chronology. */
+  readonly pastTerms = computed<TermRef[]>(() => {
+    const terms: TermRef[] = [];
+    let t = this.entryTerm();
+    const start = this.startTerm();
+    for (let guard = 0; guard < 40 && termKey(t) < termKey(start); guard++) {
+      terms.push(t);
+      t = advance(t, this.willTakeSummer());
+    }
+    return terms;
+  });
 
   constructor() {
     if (!this.loadFromUrl()) {
@@ -137,6 +152,9 @@ export class PlannerStore {
     if (this.completed().has(id)) {
       // Now completed: a pin only makes sense for a not-yet-taken course.
       this.pinnedTerms.update((m) => dropKey(m, id));
+    } else {
+      // No longer completed: no ghost historical-term slot for something not done.
+      this.completedTermAssignments.update((m) => dropKey(m, id));
     }
   }
 
@@ -149,9 +167,11 @@ export class PlannerStore {
     this.maxCreditsPerTerm.set(state.maxCreditsPerTerm);
     this.willTakeSummer.set(state.willTakeSummer);
     this.genEdCreditsCompleted.set(state.genEdCreditsCompleted);
+    this.entryTerm.set(PRESET_ENTRY_TERMS[preset]);
     this.offeringOverrides.set(new Map());
     this.activeOfferingPreset.set(null);
     this.pinnedTerms.set(new Map());
+    this.completedTermAssignments.set(new Map());
     this.activePreset.set(preset);
   }
 
@@ -220,5 +240,21 @@ export class PlannerStore {
   unpinTerm(id: CourseId): void {
     this.pinnedTerms.update((m) => dropKey(m, id));
     this.activePreset.set(null);
+  }
+
+  setEntryTerm(term: TermRef): void {
+    this.entryTerm.set(term);
+    this.activePreset.set(null);
+  }
+
+  /** Purely presentational — doesn't clear activePreset, matches selectCourse's convention, since
+   *  it never changes engine output (only which historical term slot a completed course displays in). */
+  assignCompletedToTerm(id: CourseId, term: TermRef): void {
+    if (!this.completed().has(id)) return; // only completed courses can occupy a history slot
+    this.completedTermAssignments.update((m) => new Map(m).set(id, term));
+  }
+
+  unassignCompleted(id: CourseId): void {
+    this.completedTermAssignments.update((m) => dropKey(m, id));
   }
 }

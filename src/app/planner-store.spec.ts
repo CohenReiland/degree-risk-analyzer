@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { PlannerStore } from './planner-store';
-import { PRESET_STUDENTS } from './data/preset-students';
+import { PRESET_ENTRY_TERMS, PRESET_STUDENTS } from './data/preset-students';
 
 describe('PlannerStore', () => {
   let service: PlannerStore;
@@ -143,5 +143,57 @@ describe('PlannerStore', () => {
 
     expect(service.completed().has('CSCI 313')).toBe(true);
     expect(service.pinnedTerms().has('CSCI 313')).toBe(false);
+  });
+
+  it('setEntryTerm updates the signal and clears the active preset', () => {
+    service.setEntryTerm({ year: 2020, term: 'SPRING' });
+    expect(service.entryTerm()).toEqual({ year: 2020, term: 'SPRING' });
+    expect(service.activePreset()).toBeNull();
+  });
+
+  it('applyPreset sets entryTerm to the documented default and resets completedTermAssignments', () => {
+    service.assignCompletedToTerm('CSCI 161', { year: 2025, term: 'FALL' });
+    expect(service.completedTermAssignments().size).toBe(1);
+
+    service.applyPreset('sophomore-on-track');
+
+    expect(service.entryTerm()).toEqual(PRESET_ENTRY_TERMS['sophomore-on-track']);
+    expect(service.completedTermAssignments().size).toBe(0);
+  });
+
+  it('assignCompletedToTerm/unassignCompleted round-trip', () => {
+    service.assignCompletedToTerm('CSCI 161', { year: 2025, term: 'FALL' }); // completed in junior-failed-gate
+    expect(service.completedTermAssignments().get('CSCI 161')).toEqual({ year: 2025, term: 'FALL' });
+
+    service.unassignCompleted('CSCI 161');
+    expect(service.completedTermAssignments().has('CSCI 161')).toBe(false);
+  });
+
+  it('assignCompletedToTerm is a no-op for a course not in completed()', () => {
+    expect(service.completed().has('CSCI 313')).toBe(false); // not completed in junior-failed-gate
+    service.assignCompletedToTerm('CSCI 313', { year: 2025, term: 'FALL' });
+    expect(service.completedTermAssignments().has('CSCI 313')).toBe(false);
+  });
+
+  it('toggleCompleted off clears any completedTermAssignments entry', () => {
+    service.assignCompletedToTerm('CSCI 161', { year: 2025, term: 'FALL' });
+    expect(service.completedTermAssignments().has('CSCI 161')).toBe(true);
+
+    service.toggleCompleted('CSCI 161'); // was completed, this un-completes it
+
+    expect(service.completed().has('CSCI 161')).toBe(false);
+    expect(service.completedTermAssignments().has('CSCI 161')).toBe(false);
+  });
+
+  it('pastTerms returns the correct chronological range and is empty when entryTerm is at or after startTerm', () => {
+    service.setStartTerm({ year: 2026, term: 'FALL' });
+    service.setEntryTerm({ year: 2025, term: 'FALL' });
+    expect(service.pastTerms()).toEqual([
+      { year: 2025, term: 'FALL' },
+      { year: 2026, term: 'SPRING' },
+    ]);
+
+    service.setEntryTerm({ year: 2026, term: 'FALL' });
+    expect(service.pastTerms()).toEqual([]);
   });
 });

@@ -57,3 +57,19 @@ export const PRESET_STUDENTS: Record<PresetId, StudentState> = {
 };
 
 export const DEFAULT_PRESET: PresetId = 'junior-failed-gate';
+
+// Presentational only (the engine never sees this — it only cares about `completed` set membership,
+// not chronology). Drives how many "past term" slots the Plan tab's history timeline renders before
+// startTerm; every completed course still starts in the Unplaced tray regardless, since we don't
+// guess which historical term any of them actually happened in.
+export const PRESET_ENTRY_TERMS: Record<PresetId, TermRef> = {
+  // Literal reading of "a sophomore should be 2 years ago": startTerm Fall 2026 minus 2 years.
+  'sophomore-on-track': { year: 2024, term: 'FALL' },
+  // One year further back than the sophomore case — 3 years in, matching junior standing.
+  'junior-failed-gate': { year: 2023, term: 'FALL' },
+  // Transfer: this app can only model one continuous on-institution history, and most of a
+  // transfer's credits came from elsewhere. A short, recent entry term is realistic (most of their
+  // `completed` list starts in the Unplaced tray regardless) rather than pretending we know a
+  // 3-year history we don't have.
+  'transfer-junior-standing': { year: 2025, term: 'FALL' },
+};
