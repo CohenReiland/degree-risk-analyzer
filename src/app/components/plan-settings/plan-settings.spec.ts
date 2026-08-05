@@ -37,9 +37,13 @@ describe('PlanSettings', () => {
     expect(summerCheckbox.checked).toBe(store.willTakeSummer());
   });
 
-  it('only renders Fall/Spring as start-term options, never Summer', () => {
-    const options = [...fixture.nativeElement.querySelectorAll('option')] as HTMLOptionElement[];
-    expect(options.map((o) => o.value)).toEqual(['FALL', 'SPRING']);
+  it('only renders Fall/Spring options for both term selects, never Summer', () => {
+    const selects = [...fixture.nativeElement.querySelectorAll('select')] as HTMLSelectElement[];
+    expect(selects.length).toBe(2); // start term + entry term
+    for (const select of selects) {
+      const options = [...select.querySelectorAll('option')] as HTMLOptionElement[];
+      expect(options.map((o) => o.value)).toEqual(['FALL', 'SPRING']);
+    }
   });
 
   it('changing the max-credits input calls setMaxCreditsPerTerm with the new value', () => {
@@ -82,5 +86,35 @@ describe('PlanSettings', () => {
     summerCheckbox.dispatchEvent(new Event('change'));
 
     expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('renders the current entryTerm value', () => {
+    const entrySelect = fixture.nativeElement.querySelectorAll('select')[1] as HTMLSelectElement;
+    const entryYearInput = fixture.nativeElement.querySelectorAll('.year')[1] as HTMLInputElement;
+
+    expect(entrySelect.value).toBe(store.entryTerm().term);
+    expect(Number(entryYearInput.value)).toBe(store.entryTerm().year);
+  });
+
+  it('changing the entry-term select calls setEntryTerm with the new term and the existing year', () => {
+    const spy = vi.spyOn(store, 'setEntryTerm');
+    const existingYear = store.entryTerm().year;
+    const entrySelect = fixture.nativeElement.querySelectorAll('select')[1] as HTMLSelectElement;
+
+    entrySelect.value = 'SPRING';
+    entrySelect.dispatchEvent(new Event('change'));
+
+    expect(spy).toHaveBeenCalledWith({ year: existingYear, term: 'SPRING' });
+  });
+
+  it('changing the entry-year input calls setEntryTerm with the new year and the existing term', () => {
+    const spy = vi.spyOn(store, 'setEntryTerm');
+    const existingTerm = store.entryTerm().term;
+    const entryYearInput = fixture.nativeElement.querySelectorAll('.year')[1] as HTMLInputElement;
+
+    entryYearInput.value = '2020';
+    entryYearInput.dispatchEvent(new Event('change'));
+
+    expect(spy).toHaveBeenCalledWith({ year: 2020, term: existingTerm });
   });
 });

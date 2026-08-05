@@ -27,6 +27,23 @@
     </span>
   </label>
 
+  <label class="field">
+    <span class="field-label">Entry term</span>
+    <span class="start-term-controls">
+      <select [value]="store.entryTerm().term" (change)="onEntryTermSelect($event)">
+        @for (term of startTermOptions; track term) {
+          <option [value]="term">{{ term === 'FALL' ? 'Fall' : 'Spring' }}</option>
+        }
+      </select>
+      <input
+        type="number"
+        class="year"
+        [value]="store.entryTerm().year"
+        (change)="onEntryYearInput($event)"
+      />
+    </span>
+  </label>
+
   <label class="field checkbox-field">
     <input
       type="checkbox"

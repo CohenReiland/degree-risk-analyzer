@@ -32,6 +32,17 @@ export class PlanSettings {
     this.store.setStartTerm({ year: this.store.startTerm().year, term });
   }
 
+  protected onEntryYearInput(event: Event): void {
+    const year = Number((event.target as HTMLInputElement).value);
+    if (!Number.isFinite(year)) return;
+    this.store.setEntryTerm({ year, term: this.store.entryTerm().term });
+  }
+
+  protected onEntryTermSelect(event: Event): void {
+    const term = (event.target as HTMLSelectElement).value as Term;
+    this.store.setEntryTerm({ year: this.store.entryTerm().year, term });
+  }
+
   protected onWillTakeSummerToggle(event: Event): void {
     this.store.setWillTakeSummer((event.target as HTMLInputElement).checked);
   }
