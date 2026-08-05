@@ -1,14 +1,24 @@
 import { Component, computed, inject } from '@angular/core';
+import { DragDropModule, type CdkDrag, type CdkDragDrop } from '@angular/cdk/drag-drop';
 
 import { CourseBadge } from '../course-badge/course-badge';
+import { GenEdProgress } from '../gen-ed-progress/gen-ed-progress';
 import { PlannerStore } from '../../planner-store';
-import type { Course, PlannedTerm, Term } from '../../engine/types';
+import { termKey } from '../../engine/scheduler';
+import type { Course, CourseId, Term, TermRef } from '../../engine/types';
 
 const TERM_LABEL: Record<Term, string> = { FALL: 'Fall', SPRING: 'Spring', SUMMER: 'Summer' };
 
+interface PastTermView {
+  term: TermRef;
+  courses: CourseId[];
+}
+
+type DropTarget = TermRef | 'unplaced';
+
 @Component({
   selector: 'app-term-plan',
-  imports: [CourseBadge],
+  imports: [CourseBadge, GenEdProgress, DragDropModule],
   templateUrl: './term-plan.html',
   styleUrl: './term-plan.css',
 })
@@ -32,8 +42,42 @@ export class TermPlan {
     return map;
   });
 
-  protected termLabel(term: PlannedTerm): string {
-    return `${TERM_LABEL[term.term.term]} ${term.term.year}`;
+  protected readonly pastTermViews = computed<PastTermView[]>(() =>
+    this.store.pastTerms().map((term) => ({
+      term,
+      courses: [...this.store.completedTermAssignments().entries()]
+        .filter(([, t]) => termKey(t) === termKey(term))
+        .map(([id]) => id),
+    })),
+  );
+
+  protected readonly unplacedCompleted = computed(() => {
+    const assigned = this.store.completedTermAssignments();
+    return [...this.store.completed()].filter((id) => !assigned.has(id)).sort();
+  });
+
+  protected readonly pinWarnings = computed(() => this.store.baseline().pinWarnings);
+
+  protected readonly allDropListIds = computed(() => [
+    'unplaced',
+    ...this.pastTermViews().map((t) => this.termId(t.term)),
+    ...this.terms().map((t) => this.termId(t.term)),
+  ]);
+
+  protected termLabel(term: TermRef): string {
+    return `${TERM_LABEL[term.term]} ${term.year}`;
+  }
+
+  protected termId(term: TermRef): string {
+    return `term-${term.year}-${term.term}`;
+  }
+
+  /** Identity function used only to force every cdkDropList's [cdkDropListData] binding to the
+   *  same DropTarget union type — without it, Angular's template type-checker infers each drop
+   *  list's data as its own narrower literal type ('unplaced' vs TermRef), which onDrop's shared
+   *  CdkDragDrop<DropTarget, ...> parameter type then rejects. */
+  protected dropData(target: DropTarget): DropTarget {
+    return target;
   }
 
   protected isCritical(courseId: string): boolean {
@@ -46,5 +90,26 @@ export class TermPlan {
 
   protected assumedPrereqNote(courseId: string): string | null {
     return this.assumedNotes().get(courseId) ?? null;
+  }
+
+  protected onToggleCompleted(id: CourseId): void {
+    this.store.toggleCompleted(id);
+  }
+
+  protected readonly pastOrUnplacedPredicate = (drag: CdkDrag<CourseId>): boolean => this.store.completed().has(drag.data);
+  protected readonly futurePredicate = (drag: CdkDrag<CourseId>): boolean => !this.store.completed().has(drag.data);
+
+  protected onDrop(event: CdkDragDrop<DropTarget, DropTarget, CourseId>): void {
+    const courseId = event.item.data;
+    const target = event.container.data;
+    if (target === 'unplaced') {
+      this.store.unassignCompleted(courseId);
+      return;
+    }
+    if (this.store.completed().has(courseId)) {
+      this.store.assignCompletedToTerm(courseId, target);
+    } else {
+      this.store.setPinnedTerm(courseId, target);
+    }
   }
 }
