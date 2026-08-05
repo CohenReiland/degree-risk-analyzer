@@ -1,0 +1,43 @@
+.plan-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.5rem 1.5rem 1rem;
+  font-size: 0.8rem;
+  color: var(--muted, #8a929c);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.field-label {
+  white-space: nowrap;
+}
+
+.field input[type='number'],
+.field select {
+  background: var(--surface, #14171b);
+  border: 1px solid var(--border, #262b32);
+  border-radius: 4px;
+  color: inherit;
+  padding: 0.2rem 0.4rem;
+  font: inherit;
+}
+
+.field input[type='number'].year {
+  width: 4.5rem;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--accent, #4a9eff);
+}
+
+.checkbox-field {
+  cursor: pointer;
+}
