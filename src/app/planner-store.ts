@@ -53,6 +53,7 @@ export class PlannerStore {
   readonly trackId = signal<string | undefined>('standard');
   readonly maxCreditsPerTerm = signal(15);
   readonly willTakeSummer = signal(false);
+  readonly genEdCreditsCompleted = signal(0);
   readonly startTerm = signal<TermRef>({ year: 2026, term: 'FALL' });
   readonly offeringOverrides = signal<Map<CourseId, Term[]>>(new Map());
   readonly activePreset = signal<PresetId | null>(null);
@@ -69,6 +70,7 @@ export class PlannerStore {
     startTerm: this.startTerm(),
     maxCreditsPerTerm: this.maxCreditsPerTerm(),
     willTakeSummer: this.willTakeSummer(),
+    genEdCreditsCompleted: this.genEdCreditsCompleted(),
   }));
   readonly report = computed<RiskReport>(() => generateRiskReport(this.studentState(), this.ctx()));
   readonly keystones = computed(() => this.report().keystones);
@@ -131,6 +133,7 @@ export class PlannerStore {
     this.startTerm.set(state.startTerm);
     this.maxCreditsPerTerm.set(state.maxCreditsPerTerm);
     this.willTakeSummer.set(state.willTakeSummer);
+    this.genEdCreditsCompleted.set(state.genEdCreditsCompleted);
     this.offeringOverrides.set(new Map());
     this.activeOfferingPreset.set(null);
     this.activePreset.set(preset);
@@ -176,6 +179,11 @@ export class PlannerStore {
 
   setWillTakeSummer(v: boolean): void {
     this.willTakeSummer.set(v);
+    this.activePreset.set(null);
+  }
+
+  setGenEdCreditsCompleted(n: number): void {
+    this.genEdCreditsCompleted.set(Math.max(0, n));
     this.activePreset.set(null);
   }
 

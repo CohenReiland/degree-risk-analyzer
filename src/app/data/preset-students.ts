@@ -29,6 +29,7 @@ const CATCHING_UP_LOAD = 18;
 export const PRESET_STUDENTS: Record<PresetId, StudentState> = {
   'sophomore-on-track': {
     ...BASE,
+    genEdCreditsCompleted: 18, // roughly a year's worth done; freshman year is gen-ed-heavy
     completed: ['CSCI 160', 'CSCI 161', 'CSCI 213', 'CSCI 222', 'MATH 165', 'MATH 166'],
   },
   // Everything but CSCI 313 — the video's centerpiece. Courses that themselves require CSCI 313
@@ -36,6 +37,7 @@ export const PRESET_STUDENTS: Record<PresetId, StudentState> = {
   'junior-failed-gate': {
     ...BASE,
     maxCreditsPerTerm: CATCHING_UP_LOAD,
+    genEdCreditsCompleted: 30, // junior standing, most gen-ed cleared, ~9 of 39 remain
     completed: [
       'CSCI 160', 'CSCI 161', 'CSCI 213', 'CSCI 222', 'CSCI 336', 'CSCI 366', 'CSCI 372', 'CSCI 374',
       'CSCI 467', 'CSCI 474', 'MATH 165', 'MATH 166', 'STAT 367', 'STAT 368', 'MATH 129',
@@ -47,6 +49,9 @@ export const PRESET_STUDENTS: Record<PresetId, StudentState> = {
   'transfer-junior-standing': {
     ...BASE,
     maxCreditsPerTerm: CATCHING_UP_LOAD,
+    // Gen-eds transfer easily between institutions even when major-specific courses (CSCI 161/213)
+    // got skipped — exactly this preset's "scattered credits" premise.
+    genEdCreditsCompleted: 33,
     completed: ['CSCI 160', 'CSCI 222', 'CSCI 336', 'MATH 165', 'MATH 166', 'STAT 367'],
   },
 };

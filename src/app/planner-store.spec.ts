@@ -68,10 +68,25 @@ describe('PlannerStore', () => {
     expect(after).toBeGreaterThanOrEqual(before);
   });
 
-  it('applyPreset overwrites startTerm/maxCreditsPerTerm/willTakeSummer after a manual override', () => {
+  it('setGenEdCreditsCompleted updates the signal, clears the active preset, and recomputes the report', () => {
+    const before = service.report().baseline.termsToGraduate;
+    service.setGenEdCreditsCompleted(999); // far more than the bucket — should never inflate terms
+    expect(service.genEdCreditsCompleted()).toBe(999);
+    expect(service.activePreset()).toBeNull();
+    const after = service.report().baseline.termsToGraduate;
+    expect(after).toBeLessThanOrEqual(before);
+  });
+
+  it('setGenEdCreditsCompleted clamps a negative value to 0', () => {
+    service.setGenEdCreditsCompleted(-10);
+    expect(service.genEdCreditsCompleted()).toBe(0);
+  });
+
+  it('applyPreset overwrites startTerm/maxCreditsPerTerm/willTakeSummer/genEdCreditsCompleted after a manual override', () => {
     service.setWillTakeSummer(true);
     service.setMaxCreditsPerTerm(3);
     service.setStartTerm({ year: 2099, term: 'SPRING' });
+    service.setGenEdCreditsCompleted(0);
 
     service.applyPreset('sophomore-on-track');
 
@@ -79,6 +94,7 @@ describe('PlannerStore', () => {
     expect(service.startTerm()).toEqual(preset.startTerm);
     expect(service.maxCreditsPerTerm()).toBe(preset.maxCreditsPerTerm);
     expect(service.willTakeSummer()).toBe(preset.willTakeSummer);
+    expect(service.genEdCreditsCompleted()).toBe(preset.genEdCreditsCompleted);
   });
 
   it('applyOfferingPreset(REALISTIC) never downgrades the catalog-explicit capstones', () => {
