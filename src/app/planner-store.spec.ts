@@ -113,4 +113,35 @@ describe('PlannerStore', () => {
       expect(terms.sort()).toEqual(['FALL', 'SPRING']);
     }
   });
+
+  it('setPinnedTerm/unpinTerm round-trip and clear the active preset', () => {
+    service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
+    expect(service.pinnedTerms().get('CSCI 313')).toEqual({ year: 2028, term: 'FALL' });
+    expect(service.activePreset()).toBeNull();
+
+    service.applyPreset('junior-failed-gate'); // restore activePreset for a clean unpin check
+    service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
+    service.unpinTerm('CSCI 313');
+    expect(service.pinnedTerms().has('CSCI 313')).toBe(false);
+    expect(service.activePreset()).toBeNull();
+  });
+
+  it('applyPreset resets pinnedTerms', () => {
+    service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
+    expect(service.pinnedTerms().size).toBe(1);
+
+    service.applyPreset('sophomore-on-track');
+
+    expect(service.pinnedTerms().size).toBe(0);
+  });
+
+  it('toggleCompleted completing a course drops any stale pin for it', () => {
+    service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
+    expect(service.pinnedTerms().has('CSCI 313')).toBe(true);
+
+    service.toggleCompleted('CSCI 313'); // CSCI 313 is not completed in junior-failed-gate
+
+    expect(service.completed().has('CSCI 313')).toBe(true);
+    expect(service.pinnedTerms().has('CSCI 313')).toBe(false);
+  });
 });

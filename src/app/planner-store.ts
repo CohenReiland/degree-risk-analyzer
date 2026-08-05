@@ -42,6 +42,13 @@ function applyOfferingOverrides(courses: Course[], overrides: Map<CourseId, Term
   });
 }
 
+function dropKey<T>(map: Map<CourseId, T>, id: CourseId): Map<CourseId, T> {
+  if (!map.has(id)) return map;
+  const next = new Map(map);
+  next.delete(id);
+  return next;
+}
+
 @Service()
 export class PlannerStore {
   private readonly route = inject(ActivatedRoute);
@@ -59,6 +66,7 @@ export class PlannerStore {
   readonly activePreset = signal<PresetId | null>(null);
   readonly activeOfferingPreset = signal<OfferingPresetId | null>(null);
   readonly selectedCourseId = signal<CourseId | null>(null);
+  readonly pinnedTerms = signal<Map<CourseId, TermRef>>(new Map());
 
   readonly courses = computed<Course[]>(() => applyOfferingOverrides(NDSU_CS_BS_COURSES, this.offeringOverrides()));
   readonly ctx = computed(() => buildSchedulingContext(NDSU_CS_BS_PROGRAM, this.courses(), this.trackId()));
@@ -72,7 +80,9 @@ export class PlannerStore {
     willTakeSummer: this.willTakeSummer(),
     genEdCreditsCompleted: this.genEdCreditsCompleted(),
   }));
-  readonly report = computed<RiskReport>(() => generateRiskReport(this.studentState(), this.ctx()));
+  readonly report = computed<RiskReport>(() =>
+    generateRiskReport(this.studentState(), this.ctx(), { pinnedTerm: this.pinnedTerms() }),
+  );
   readonly keystones = computed(() => this.report().keystones);
   readonly baseline = computed(() => this.report().baseline);
 
@@ -123,6 +133,11 @@ export class PlannerStore {
       return next;
     });
     this.activePreset.set(null);
+
+    if (this.completed().has(id)) {
+      // Now completed: a pin only makes sense for a not-yet-taken course.
+      this.pinnedTerms.update((m) => dropKey(m, id));
+    }
   }
 
   applyPreset(preset: PresetId): void {
@@ -136,6 +151,7 @@ export class PlannerStore {
     this.genEdCreditsCompleted.set(state.genEdCreditsCompleted);
     this.offeringOverrides.set(new Map());
     this.activeOfferingPreset.set(null);
+    this.pinnedTerms.set(new Map());
     this.activePreset.set(preset);
   }
 
@@ -194,5 +210,15 @@ export class PlannerStore {
 
   selectCourse(id: CourseId | null): void {
     this.selectedCourseId.set(id);
+  }
+
+  setPinnedTerm(id: CourseId, term: TermRef): void {
+    this.pinnedTerms.update((m) => new Map(m).set(id, term));
+    this.activePreset.set(null); // this changes engine output, unlike the historical bookkeeping below
+  }
+
+  unpinTerm(id: CourseId): void {
+    this.pinnedTerms.update((m) => dropKey(m, id));
+    this.activePreset.set(null);
   }
 }
