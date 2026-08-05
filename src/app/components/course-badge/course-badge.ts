@@ -11,6 +11,7 @@ import type { Offering } from '../../engine/types';
 export class CourseBadge {
   readonly courseId = input.required<string>();
   readonly confidence = input<Offering['confidence'] | null>(null);
+  readonly assumedPrereqNote = input<string | null>(null);
 
   protected readonly confidenceLabel = computed(() => {
     switch (this.confidence()) {

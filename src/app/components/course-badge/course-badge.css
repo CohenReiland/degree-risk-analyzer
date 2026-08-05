@@ -33,3 +33,15 @@
   color: var(--warn, #c98a1c);
   border-style: dashed;
 }
+
+.assumed-prereq {
+  font-size: 0.7em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.05em 0.4em;
+  border-radius: 2px;
+  border: 1px dotted var(--warn, #c98a1c);
+  color: var(--warn, #c98a1c);
+  opacity: 0.75;
+  cursor: help;
+}

@@ -2,3 +2,6 @@
 @if (confidenceLabel(); as label) {
   <span class="confidence" [class]="'confidence-' + confidence()?.toLowerCase()">{{ label }}</span>
 }
+@if (assumedPrereqNote(); as note) {
+  <span class="assumed-prereq" [title]="note">prereq assumed</span>
+}
