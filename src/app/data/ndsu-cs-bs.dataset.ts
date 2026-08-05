@@ -32,5 +32,45 @@ function applyOfferingOverrides(courses: Course[]): Course[] {
   });
 }
 
-export const NDSU_CS_BS_COURSES: Course[] = applyOfferingOverrides(parsedCourses as unknown as Course[]);
+/**
+ * CSCI 227's corequisite ("MATH 103 or MATH 107") points outside the CSCI-scoped catalog scrape
+ * scripts/parse-prereqs.ts never sees these subjects, so unlike other external references
+ * (ECE 275, ME 213 — present in the parsed JSON as stubs) they never got backfilled into the
+ * committed dataset at all. Without a real Course entry, the course picker can never surface them,
+ * so a student can never mark either as complete and CSCI 227's coreq is permanently unsatisfiable
+ * — see the pruneToRequired coreq fix in engine/graph.ts, which is the other half of this fix.
+ */
+const MANUAL_STUB_COURSES: Course[] = [
+  {
+    id: 'MATH 103',
+    subject: 'MATH',
+    number: '103',
+    title: '(external reference)',
+    credits: 3,
+    prereq: null,
+    coreq: null,
+    prereqRaw: null,
+    coreqRaw: null,
+    offering: { terms: ['FALL', 'SPRING'], source: 'DEFAULT_ASSUMED', confidence: 'LOW' },
+    flags: ['STUB'],
+  },
+  {
+    id: 'MATH 107',
+    subject: 'MATH',
+    number: '107',
+    title: '(external reference)',
+    credits: 3,
+    prereq: null,
+    coreq: null,
+    prereqRaw: null,
+    coreqRaw: null,
+    offering: { terms: ['FALL', 'SPRING'], source: 'DEFAULT_ASSUMED', confidence: 'LOW' },
+    flags: ['STUB'],
+  },
+];
+
+export const NDSU_CS_BS_COURSES: Course[] = applyOfferingOverrides([
+  ...(parsedCourses as unknown as Course[]),
+  ...MANUAL_STUB_COURSES,
+]);
 export const NDSU_CS_BS_PROGRAM: Program = programSeed as unknown as Program;

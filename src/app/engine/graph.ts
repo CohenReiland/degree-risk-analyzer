@@ -188,8 +188,12 @@ export function pruneToRequired(graph: CourseGraph, requiredIds: Iterable<Course
     keep.add(id);
     const course = graph.courses.get(id);
     if (!course) continue;
-    for (const prereqId of extractPrereqCourseIds(course.prereq)) {
-      if (!keep.has(prereqId)) stack.push(prereqId);
+    // Coreqs matter here too: a course referenced only via a corequisite (e.g. CSCI 227's "MATH
+    // 103 or MATH 107") must stay in the pruned graph or it becomes uncheckable in the course
+    // picker, which makes that coreq permanently unsatisfiable and everything downstream of it
+    // falsely unschedulable.
+    for (const reqId of [...extractPrereqCourseIds(course.prereq), ...extractPrereqCourseIds(course.coreq)]) {
+      if (!keep.has(reqId)) stack.push(reqId);
     }
   }
 
