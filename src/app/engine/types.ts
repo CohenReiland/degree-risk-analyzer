@@ -129,6 +129,7 @@ export interface StudentState {
   startTerm: TermRef; // current/next term to plan from
   maxCreditsPerTerm: number; // default 15
   willTakeSummer: boolean; // default false
+  genEdCreditsCompleted: number; // gen-ed credits already earned, reduces the CREDIT_BUCKET target — default 0
 }
 
 // ---------------------------------------------------------------------------

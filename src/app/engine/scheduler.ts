@@ -283,6 +283,9 @@ export interface SchedulingContext {
   trackId?: string;
   graph: CourseGraph;
   metrics: GraphMetrics;
+  /** Total CREDIT_BUCKET (gen-ed) credits for this program/track — single source of truth for both
+   *  the scheduler's own filler target and any UI display of the bucket total. */
+  totalGenEdCredits: number;
 }
 
 export function buildSchedulingContext(program: Program, courses: Course[], trackId?: string): SchedulingContext {
@@ -290,7 +293,7 @@ export function buildSchedulingContext(program: Program, courses: Course[], trac
   const requiredIds = collectRequiredCourseIds(program, trackId, fullGraph.courses);
   const graph = pruneToRequired(fullGraph, requiredIds);
   const metrics = computeGraphMetrics(graph);
-  return { program, trackId, graph, metrics };
+  return { program, trackId, graph, metrics, totalGenEdCredits: totalGenEdCredits(program, trackId) };
 }
 
 export interface ScheduleOptions {
@@ -299,6 +302,15 @@ export interface ScheduleOptions {
 }
 
 const MAX_TERMS = 20;
+/** ~2 years (Fall+Spring) of the *remaining* plan — gen eds concentrate here, not calendar-aware. */
+const GEN_ED_FRONT_LOAD_TERMS = 4;
+/** Within the front-load window, reserve this fraction of a term's credit cap for gen-ed BEFORE
+ *  required/elective courses claim the rest — a real priority claim, not just leftover headroom.
+ *  Capped modestly (and only for 4 terms) so it can only ever nudge required coursework by roughly
+ *  a term at worst, never spiral: unlike a post-window throttle, this can't make graduation slower
+ *  than the un-front-loaded baseline, because outside the window gen-ed filler is byte-identical to
+ *  the original always-fill-leftover-headroom behavior. */
+const GEN_ED_RESERVE_FRACTION = 0.3;
 
 export function schedule(state: StudentState, ctx: SchedulingContext, options: ScheduleOptions = {}): PlanResult {
   const { program, trackId, graph, metrics } = ctx;
@@ -308,7 +320,7 @@ export function schedule(state: StudentState, ctx: SchedulingContext, options: S
   const completed = new Set<CourseId>([...state.completed, ...state.inProgress]);
   let term = state.startTerm;
   const terms: PlannedTerm[] = [];
-  let genEdRemaining = totalGenEdCredits(program, trackId);
+  let genEdRemaining = Math.max(0, ctx.totalGenEdCredits - state.genEdCreditsCompleted);
   const unschedulable: CourseId[] = [];
 
   for (let guard = 0; guard < MAX_TERMS; guard++) {
@@ -334,7 +346,15 @@ export function schedule(state: StudentState, ctx: SchedulingContext, options: S
     };
 
     const picked: CourseId[] = [];
-    let creditsUsed = 0;
+    // Reserve a modest slice of this term's credits for gen-ed before required/elective courses
+    // claim the rest, but only within the front-load window — outside it, `creditsUsed` starts at 0
+    // exactly as before, so the filler pass below is unchanged from the original implementation.
+    const genEdReserve =
+      guard < GEN_ED_FRONT_LOAD_TERMS
+        ? Math.min(genEdRemaining, Math.floor(state.maxCreditsPerTerm * GEN_ED_RESERVE_FRACTION))
+        : 0;
+    let creditsUsed = genEdReserve;
+    genEdRemaining -= genEdReserve;
 
     const eligibleRequired = [...resolved.neededCourses]
       .filter((id) => isEligible(id, picked))
