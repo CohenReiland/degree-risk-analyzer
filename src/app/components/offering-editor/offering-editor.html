@@ -22,7 +22,11 @@
   @if (selectedCourse(); as course) {
     <div class="panel">
       <div class="panel-head">
-        <app-course-badge [courseId]="course.id" [confidence]="course.offering.confidence" />
+        <app-course-badge
+          [courseId]="course.id"
+          [confidence]="course.offering.confidence"
+          [assumedPrereqNote]="assumedPrereqNote()"
+        />
         <button type="button" class="close" (click)="close()">×</button>
       </div>
       <p class="panel-title">{{ course.title }}</p>

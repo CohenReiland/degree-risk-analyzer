@@ -14,7 +14,11 @@
         (click)="toggleExpanded(risk.course)"
       >
         <div class="card-top">
-          <app-course-badge [courseId]="risk.course" [confidence]="confidence(risk.course)" />
+          <app-course-badge
+            [courseId]="risk.course"
+            [confidence]="confidence(risk.course)"
+            [assumedPrereqNote]="risk.assumedPrereqNote"
+          />
           <span class="title">{{ courseTitle(risk.course) }}</span>
         </div>
         <p class="delay" [class.critical-text]="risk.slackTerms === 0">{{ delayLabel(risk) }}</p>

@@ -26,6 +26,12 @@ export class TermPlan {
     return map;
   });
 
+  private readonly assumedNotes = computed(() => {
+    const map = new Map<string, string | null>();
+    for (const c of this.store.report().courses) map.set(c.course, c.assumedPrereqNote);
+    return map;
+  });
+
   protected termLabel(term: PlannedTerm): string {
     return `${TERM_LABEL[term.term.term]} ${term.term.year}`;
   }
@@ -36,5 +42,9 @@ export class TermPlan {
 
   protected confidence(courseId: string) {
     return this.courseLookup().get(courseId)?.offering.confidence ?? null;
+  }
+
+  protected assumedPrereqNote(courseId: string): string | null {
+    return this.assumedNotes().get(courseId) ?? null;
   }
 }

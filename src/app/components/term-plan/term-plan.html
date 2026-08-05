@@ -10,7 +10,11 @@
         <ul class="course-chips">
           @for (courseId of term.courses; track courseId) {
             <li class="chip" [class.critical]="isCritical(courseId)">
-              <app-course-badge [courseId]="courseId" [confidence]="confidence(courseId)" />
+              <app-course-badge
+                [courseId]="courseId"
+                [confidence]="confidence(courseId)"
+                [assumedPrereqNote]="assumedPrereqNote(courseId)"
+              />
             </li>
           }
           @if (term.courses.length === 0) {
