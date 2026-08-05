@@ -157,6 +157,7 @@ export interface CourseRisk {
   offeringScarcity: number; // 1.0 = one term/yr, 0.5 = two, etc.
   score: number; // 0-100 composite, for sorting only
   explanation: string[]; // plain-English bullets — required, not optional
+  assumedPrereqNote: string | null; // non-null if the prereq/coreq tree has a PLACEMENT/NARRATIVE node
 }
 
 export interface RiskReport {

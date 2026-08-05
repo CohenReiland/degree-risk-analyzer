@@ -29,23 +29,30 @@ export function delayIfFailed(
   return modified.termsToGraduate - baseline.termsToGraduate;
 }
 
-function collectStaticAssumptions(node: ReqNode | null, courseId: CourseId, warnings: string[]): void {
-  if (!node) return;
+/**
+ * Human-readable notes for every PLACEMENT/NARRATIVE node reachable in a prereq/coreq tree — the
+ * "we made an assumption" text required by docs/02-data-model.md. DFS order; returns [] for a null
+ * tree or a tree with no such nodes. Shared by RiskReport.warnings (collectStaticAssumptions below)
+ * and CourseRisk.assumedPrereqNote (generateRiskReport).
+ */
+export function collectAssumptionNotes(node: ReqNode | null): string[] {
+  if (!node) return [];
   switch (node.kind) {
     case 'PLACEMENT':
-      warnings.push(`${courseId}: assumed satisfied — placement requirement "${node.description}".`);
-      return;
+      return [`assumed satisfied — placement requirement "${node.description}".`];
     case 'NARRATIVE':
-      warnings.push(`${courseId}: assumed satisfied — narrative requirement "${node.text}".`);
-      return;
+      return [`assumed satisfied — narrative requirement "${node.text}".`];
     case 'AND':
     case 'OR':
     case 'N_OF':
-      for (const child of node.children) collectStaticAssumptions(child, courseId, warnings);
-      return;
+      return node.children.flatMap(collectAssumptionNotes);
     default:
-      return;
+      return [];
   }
+}
+
+function collectStaticAssumptions(node: ReqNode | null, courseId: CourseId, warnings: string[]): void {
+  for (const note of collectAssumptionNotes(node)) warnings.push(`${courseId}: ${note}`);
 }
 
 function buildExplanation(
@@ -140,6 +147,7 @@ export function generateRiskReport(
       const score = Math.round(
         100 * (0.5 * delayComponent + 0.2 * downstreamComponent + 0.2 * scarcityComponent + 0.1 * slackComponent),
       );
+      const assumedNotes = [...collectAssumptionNotes(r.course.prereq), ...collectAssumptionNotes(r.course.coreq)];
 
       return {
         course: r.id,
@@ -150,6 +158,7 @@ export function generateRiskReport(
         offeringScarcity,
         score: Math.min(100, Math.max(0, score)),
         explanation: buildExplanation(r.id, r.course, r.delay, r.downstreamCount),
+        assumedPrereqNote: assumedNotes.length > 0 ? assumedNotes.join(' ') : null,
       };
     })
     .sort((a, b) => b.score - a.score);
