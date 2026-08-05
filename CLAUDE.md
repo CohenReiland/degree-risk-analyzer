@@ -95,6 +95,10 @@ when debugging the engine without going through the UI.
 **Current simplifications in effect for this phase** (see `docs/07-timeline.md` and `docs/03-risk-model.md` A4):
 - A4 (backward-pass slack/CPM) is **skipped for MVP**. Critical path is derived as `delayIfFailed > 0`
   instead of a true CPM slack calculation.
+  *Worth prototyping later, not in scope now:* replacing this proxy with a real backward-pass CPM slack
+  calculation (full spec in `docs/03-risk-model.md`) would make the "N courses with zero slack"
+  language in the risk header backed by real math instead of a proxy. Low priority — the current proxy
+  is disclosed and already defensible — but worth a spike if a slow week ever shows up.
 - Gen-ed requirements collapse to one `CREDIT_BUCKET`, assumed takeable any term — they don't sit on
   the critical path and modeling them individually isn't worth the cost.
 - Term offering data (`Offering.terms`) defaults to `['FALL','SPRING']` with `DEFAULT_ASSUMED`/`LOW`
