@@ -207,6 +207,55 @@ everything else and finish this before touching the graph or parser.
 - Never state or implausibly imply judgment of the student — "this course is a bottleneck" is
   about the catalog, not "you are at risk."
 
+### Design system source of truth
+
+The design pass (tokens, component idioms, color roles) is anchored to a **Claude Design
+System project named "Critical Path Design System"** (`projectId 3e8753b2-04e7-49f3-9e2f-99574cacc7db`,
+accessed via the `/design-sync` skill + `DesignSync` tool), not just `docs/06-ui-spec.md` freehand —
+that project has real coded components (`Button`, `Badge`, `Tag`, `Card`, `Switch`, `Tabs`,
+`Checkbox`, `Input`, `Select`, `Tooltip`, `CourseNode`, `RiskMeter`) with literal CSS-var usage, and
+is the tiebreaker when this file and `docs/06` are ambiguous about a specific pixel value. Re-pull it
+before any future visual-alignment pass rather than re-deriving values from screenshots.
+
+- **Token naming**: this app's `src/styles.css` uses its own token names (`--bg`, `--fg`, `--border`,
+  `--surface`/`--surface-raised`, `--accent`, `--alarm`, `--warn`) rather than the design project's
+  semantic names (`--surface-app`, `--text-primary`, `--surface-elevated`, `--status-critical`,
+  `--status-warning`, etc.) — same palette, same hex/oklch values, just named differently. This was a
+  deliberate choice to avoid a repo-wide rename with zero visual effect; don't "fix" the naming
+  mismatch as a driveby, only touch it if a real edit is already touching that line.
+- **Three-tier risk color** (stable / warning / critical), matching the design system's
+  `--status-stable`/`--status-warning`/`--status-critical` and its `CourseNode`/`Badge` components.
+  Bucketed presentation-side in `src/app/risk-tier.ts`'s `riskTier(slackTerms)` — `0` → critical
+  (matches the engine's own "critical path" concept), `1` → warning, `2+` → stable. **The warning
+  cutoff (`slackTerms === 1`) is a UI-layer display choice, not an engine concept** — the engine only
+  ever treats `slackTerms === 0` as meaningful. Used by `keystone-list`, `term-plan`, and
+  `prereq-graph` (Cytoscape node border/text color — literal hex, kept in sync with the CSS token
+  values by hand since canvas can't read CSS custom properties).
+- **Card idiom**: hairline border + `--shadow-card`, no colored left-border accents (tier is signaled
+  by border-color or text color instead — `keystone-list`'s cards used to have a 3px colored left
+  border, since removed). The stable-tier graph-node border also moved off the generic layout-line
+  color (`#24303c`) to the design system's dedicated `--status-stable` value (`#36444f`), so a
+  "nothing wrong here" node reads as a deliberate tier color, not an unstyled default.
+- **Switch idiom** (`offering-editor`'s Fall/Spring/Summer toggles): solid accent track + dark thumb
+  when checked, muted thumb on an elevated track when off — matches the design system's `Switch`
+  component exactly; don't dim the checked-state track color, that was a bug fixed in the alignment
+  pass.
+- **Tabs idiom**: underline (2px accent `border-bottom` on the active tab), not filled pill buttons.
+- **Color-role rule**: teal accent means interactive/selected only, never "safe" or "complete" — that
+  reads as `--status-stable` (neutral gray). The one deliberate exception is the risk-header's
+  "you're clear to graduate" state, which does use accent as a celebratory highlight — that's an
+  intentional one-off per the design brief, not a precedent for reusing accent as a fourth risk tier.
+
+**Net-new screens the design system's own handoff notes call for but that are *not* built** (flagged,
+not silently skipped — the handoff notes are external, not a repo file): an X-ray tab (catalog-wide
+bottleneck ranking, no student input), a
+cost-of-delay dollar figure next to the graduation date (needs a new cost-per-term input), and a
+"Share this plan" button + copy toast (the underlying URL-encoding already exists in
+`PlannerStore.loadFromUrl`/the router-sync effect — only the button/toast affordance is missing).
+*Worth prototyping later, not in scope now:* all three are real features/logic, not restyling, and
+conflict with this phase's "no logic changes" constraint — build them as their own scoped feature
+pass if requested, not folded into a future design-only pass.
+
 ## Current scope (Polish phase — `docs/07-timeline.md`'s Aug 17–20 block)
 
 Engine (P0), UI (P0/P1), and the offline Claude parser (P1-1) are all done and merged. What's left
@@ -217,7 +266,10 @@ watch the graduation term move.
 In scope now:
 - **Design pass** — typography, spacing, color, mobile layout. No logic changes. Re-check against
   `docs/06-ui-spec.md`'s visual direction (see above): restrained palette, alarm red reserved for
-  the critical path only, monospace course codes, no decorative animation.
+  the critical path only, monospace course codes, no decorative animation. The alignment against the
+  Critical Path Design System project (see "Design system source of truth" above) — token values,
+  three-tier risk color, Card/Switch/Tabs idioms — is done; remaining design-pass work is incremental
+  polish against that same source, not a new token/idiom pass.
 - **Copy pass** — every label/message read like a person telling a friend something useful, not a
   dashboard. Full before/after table in `docs/06-ui-spec.md`. Never imply judgment of the student —
   a course is a bottleneck, the student isn't "at risk."
@@ -232,6 +284,8 @@ Vercel, Cloudflare Pages, or any other host, and do not assume a deployed URL ex
 handled separately, later. Also still out of scope, unchanged from earlier phases: the live
 multi-school catalog-ingestion demo (P2/stretch, needs a Stage-1 HTML extractor that doesn't
 exist), and auth/database/live registration integration (never in scope, see `docs/01-scope.md`).
+The X-ray tab, cost-of-delay figure, and share-link toast are also out of scope here for the same
+reason — see "Design system source of truth" above for what they are and why they were deferred.
 
 Never cut: the risk header + keystone list + preset students + offering editor. Those four are the
 product — see `docs/06-ui-spec.md`'s accessibility note that the keystone list and offering editor
