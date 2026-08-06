@@ -46,6 +46,13 @@
       @if (course.offering.note) {
         <p class="note">{{ course.offering.note }}</p>
       }
+      @if (termChanged()) {
+        <p class="grad-shift">
+          <span class="old-term">{{ previousTermLabel() }}</span>
+          <span class="arrow">→</span>
+          <span class="new-term">{{ currentTermLabel() }}</span>
+        </p>
+      }
     </div>
   }
 </div>
