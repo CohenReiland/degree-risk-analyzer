@@ -48,6 +48,7 @@
   --warn: oklch(78% 0.16 70);
   --warn-dim: oklch(32% 0.07 65);
   --alarm-dim: oklch(30% 0.09 20);
+  --stable: #36444f;
   --focus-ring: 0 0 0 3px oklch(78% 0.13 185 / 0.35);
 
   /* type */
