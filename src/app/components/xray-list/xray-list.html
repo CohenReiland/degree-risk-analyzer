@@ -1,0 +1,21 @@
+<section class="xray-list">
+  <h2>X-ray</h2>
+  <p class="intro">
+    Catalog-wide bottlenecks — ranked by how many courses each one blocks, how scarce its offering
+    is, and how deep its prereq chain runs. No student data involved.
+  </p>
+
+  <ol class="rows">
+    @for (entry of ranking(); track entry.course; let i = $index) {
+      <li class="row">
+        <span class="rank">{{ i + 1 }}</span>
+        <span class="course-id">{{ entry.course }}</span>
+        <span class="title">{{ courseTitle(entry.course) }}</span>
+        <span class="meta">
+          blocks {{ entry.blocksCount }} course{{ entry.blocksCount === 1 ? '' : 's' }} ·
+          {{ entry.bothTerms ? 'both terms' : 'one term only' }} · rank {{ i + 1 }}
+        </span>
+      </li>
+    }
+  </ol>
+</section>

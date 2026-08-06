@@ -9,8 +9,9 @@ import { OfferingEditor } from './components/offering-editor/offering-editor';
 import { CoursePicker } from './components/course-picker/course-picker';
 import { TermPlan } from './components/term-plan/term-plan';
 import { PrereqGraph } from './components/prereq-graph/prereq-graph';
+import { XrayList } from './components/xray-list/xray-list';
 
-type SecondaryTab = 'graph' | 'courses' | 'plan';
+type SecondaryTab = 'graph' | 'courses' | 'plan' | 'xray';
 
 @Component({
   selector: 'app-root',
@@ -24,6 +25,7 @@ type SecondaryTab = 'graph' | 'courses' | 'plan';
     CoursePicker,
     TermPlan,
     PrereqGraph,
+    XrayList,
   ],
   templateUrl: './app.html',
   styleUrl: './app.css',

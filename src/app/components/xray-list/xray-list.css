@@ -1,0 +1,58 @@
+.xray-list {
+  padding: var(--space-5) var(--space-6);
+}
+
+h2 {
+  font: var(--text-caption-upper);
+  letter-spacing: var(--tracking-caption);
+  color: var(--muted);
+  margin: 0 0 var(--space-3);
+}
+
+.intro {
+  color: var(--muted);
+  font: var(--text-body);
+  margin: 0 0 var(--space-4);
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+}
+
+.rank {
+  font: var(--text-data-sm);
+  color: var(--muted-2);
+  min-width: 1.5em;
+}
+
+.course-id {
+  font-family: var(--font-data);
+  font: var(--text-data);
+}
+
+.title {
+  color: var(--muted);
+  font: var(--text-body);
+  flex: 1;
+}
+
+.meta {
+  font: var(--text-caption);
+  color: var(--muted);
+  white-space: nowrap;
+}
