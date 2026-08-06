@@ -96,7 +96,7 @@
         </div>
         <ul class="course-chips">
           @for (courseId of term.courses; track courseId) {
-            <li class="chip" [class.critical]="isCritical(courseId)" cdkDrag [cdkDragData]="courseId">
+            <li class="chip" [class]="'chip tier-' + tier(courseId)" cdkDrag [cdkDragData]="courseId">
               <label class="chip-check">
                 <input type="checkbox" (change)="onToggleCompleted(courseId)" />
                 <app-course-badge
@@ -104,7 +104,7 @@
                   [confidence]="confidence(courseId)"
                   [assumedPrereqNote]="assumedPrereqNote(courseId)"
                 />
-                @if (isCritical(courseId)) {
+                @if (tier(courseId) === 'critical') {
                   <span class="critical-label">critical path</span>
                 }
               </label>

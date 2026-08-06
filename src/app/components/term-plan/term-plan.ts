@@ -5,6 +5,7 @@ import { CourseBadge } from '../course-badge/course-badge';
 import { GenEdProgress } from '../gen-ed-progress/gen-ed-progress';
 import { PlannerStore } from '../../planner-store';
 import { termKey } from '../../engine/scheduler';
+import { riskTier, type RiskTier } from '../../risk-tier';
 import type { Course, CourseId, Term, TermRef } from '../../engine/types';
 
 const TERM_LABEL: Record<Term, string> = { FALL: 'Fall', SPRING: 'Spring', SUMMER: 'Summer' };
@@ -26,9 +27,7 @@ export class TermPlan {
   protected readonly store = inject(PlannerStore);
 
   protected readonly terms = computed(() => this.store.baseline().terms);
-  private readonly criticalIds = computed(
-    () => new Set(this.store.report().courses.filter((c) => c.slackTerms === 0).map((c) => c.course)),
-  );
+  private readonly slackByCourse = computed(() => new Map(this.store.report().courses.map((c) => [c.course, c.slackTerms])));
 
   private readonly courseLookup = computed(() => {
     const map = new Map<string, Course>();
@@ -80,8 +79,9 @@ export class TermPlan {
     return target;
   }
 
-  protected isCritical(courseId: string): boolean {
-    return this.criticalIds().has(courseId);
+  protected tier(courseId: string): RiskTier {
+    const slack = this.slackByCourse().get(courseId);
+    return slack === undefined ? 'stable' : riskTier(slack);
   }
 
   protected confidence(courseId: string) {

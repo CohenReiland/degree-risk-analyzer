@@ -89,7 +89,11 @@ h2 {
   cursor: pointer;
 }
 
-.chip.critical {
+.chip.tier-warning {
+  background: var(--warn-dim);
+}
+
+.chip.tier-critical {
   background: var(--alarm-dim);
 }
 
