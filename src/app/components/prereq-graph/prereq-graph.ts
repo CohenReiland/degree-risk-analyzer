@@ -14,6 +14,7 @@ import cytoscape, { type Core, type ElementDefinition, type StylesheetJson } fro
 import dagre from 'cytoscape-dagre';
 
 import { PlannerStore } from '../../planner-store';
+import { riskTier } from '../../risk-tier';
 import type { CourseId } from '../../engine/types';
 
 cytoscape.use(dagre);
@@ -33,15 +34,17 @@ const STYLE: StylesheetJson = [
       'background-color': '#18212b',
       color: '#e4edf4',
       'border-width': 2,
-      'border-color': '#24303c',
+      'border-color': '#36444f',
       'text-valign': 'center',
       'text-halign': 'center',
     },
   },
   { selector: 'node.completed', style: { 'background-color': '#141b23', color: '#91a3b2' } },
+  { selector: 'node.warning', style: { 'border-color': '#e0a324', color: '#e0a324' } },
   { selector: 'node.critical', style: { 'border-color': '#ff5a5a', 'border-width': 2, color: '#ff5a5a' } },
   { selector: 'node.dimmed', style: { opacity: 0.2 } },
   { selector: 'node.highlighted', style: { 'border-color': '#5fe3d0' } },
+  { selector: 'node.selected', style: { 'border-color': '#5fe3d0', 'border-width': 3 } },
   {
     selector: 'edge',
     style: {
@@ -81,6 +84,8 @@ export class PrereqGraph implements AfterViewInit, OnDestroy {
     effect(() => {
       const report = this.store.report();
       const ids = this.nodeIds();
+      const completed = this.store.completed();
+      const selected = this.store.selectedCourseId();
       if (!this.cy) return;
 
       const sameNodeSet = ids.size === this.builtNodeIds.size && [...ids].every((id) => this.builtNodeIds.has(id));
@@ -89,14 +94,20 @@ export class PrereqGraph implements AfterViewInit, OnDestroy {
         return;
       }
 
-      const criticalIds = new Set(report.courses.filter((c) => c.slackTerms === 0).map((c) => c.course));
-      const completed = this.store.completed();
+      const critical = new Set(
+        report.courses.filter((c) => riskTier(c.slackTerms) === 'critical').map((c) => c.course),
+      );
+      const warning = new Set(
+        report.courses.filter((c) => riskTier(c.slackTerms) === 'warning').map((c) => c.course),
+      );
       this.zone.runOutsideAngular(() => {
         this.cy!.batch(() => {
           for (const node of this.cy!.nodes()) {
             const id = node.id();
-            node.toggleClass('critical', criticalIds.has(id));
+            node.toggleClass('critical', critical.has(id));
+            node.toggleClass('warning', warning.has(id));
             node.toggleClass('completed', completed.has(id));
+            node.toggleClass('selected', id === selected);
           }
         });
       });
@@ -140,8 +151,11 @@ export class PrereqGraph implements AfterViewInit, OnDestroy {
     if (!this.cy) return;
     const ids = this.nodeIds();
     const graph = this.store.ctx().graph;
-    const criticalIds = new Set(this.store.report().courses.filter((c) => c.slackTerms === 0).map((c) => c.course));
+    const report = this.store.report();
+    const criticalIds = new Set(report.courses.filter((c) => riskTier(c.slackTerms) === 'critical').map((c) => c.course));
+    const warningIds = new Set(report.courses.filter((c) => riskTier(c.slackTerms) === 'warning').map((c) => c.course));
     const completed = this.store.completed();
+    const selected = this.store.selectedCourseId();
 
     const elements: ElementDefinition[] = [];
     for (const id of ids) {
@@ -150,6 +164,8 @@ export class PrereqGraph implements AfterViewInit, OnDestroy {
       const classes: string[] = [];
       if (completed.has(id)) classes.push('completed');
       if (criticalIds.has(id)) classes.push('critical');
+      if (warningIds.has(id)) classes.push('warning');
+      if (id === selected) classes.push('selected');
       elements.push({ data: { id, label: id }, classes: classes.join(' ') });
     }
     for (const [from, dependents] of graph.edges) {
