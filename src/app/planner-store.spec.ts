@@ -196,4 +196,24 @@ describe('PlannerStore', () => {
     service.setEntryTerm({ year: 2026, term: 'FALL' });
     expect(service.pastTerms()).toEqual([]);
   });
+
+  it('costOfDelay is null until a cost-per-term value is entered', () => {
+    expect(service.costPerTerm()).toBeNull();
+    expect(service.costOfDelay()).toBeNull();
+  });
+
+  it('costOfDelay multiplies cost-per-term by the top keystone delay once set', () => {
+    service.setCostPerTerm(1000);
+    const topDelay = service.keystones()[0]?.delayIfFailed ?? 0;
+    expect(service.costOfDelay()).toBe(1000 * topDelay);
+  });
+
+  it('showToastMessage sets and auto-clears the toast after the timeout', () => {
+    vi.useFakeTimers();
+    service.showToastMessage('Link copied');
+    expect(service.toastMessage()).toBe('Link copied');
+    vi.advanceTimersByTime(2500);
+    expect(service.toastMessage()).toBeNull();
+    vi.useRealTimers();
+  });
 });

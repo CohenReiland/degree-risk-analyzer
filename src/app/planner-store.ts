@@ -5,6 +5,7 @@ import { NDSU_CS_BS_COURSES, NDSU_CS_BS_PROGRAM } from './data/ndsu-cs-bs.datase
 import { DEFAULT_PRESET, PRESET_ENTRY_TERMS, PRESET_STUDENTS, type PresetId } from './data/preset-students';
 import { advance, buildSchedulingContext, termKey } from './engine/scheduler';
 import { generateRiskReport } from './engine/risk';
+import { computeXrayRanking } from './engine/graph';
 import type { Course, CourseId, Offering, RiskReport, StudentState, Term, TermRef } from './engine/types';
 
 type OfferingPresetId = 'OPTIMISTIC' | 'REALISTIC';
@@ -69,6 +70,8 @@ export class PlannerStore {
   readonly pinnedTerms = signal<Map<CourseId, TermRef>>(new Map());
   readonly entryTerm = signal<TermRef>({ year: 2025, term: 'FALL' }); // overwritten by applyPreset below
   readonly completedTermAssignments = signal<Map<CourseId, TermRef>>(new Map());
+  readonly costPerTerm = signal<number | null>(null);
+  readonly toastMessage = signal<string | null>(null);
 
   readonly courses = computed<Course[]>(() => applyOfferingOverrides(NDSU_CS_BS_COURSES, this.offeringOverrides()));
   readonly ctx = computed(() => buildSchedulingContext(NDSU_CS_BS_PROGRAM, this.courses(), this.trackId()));
@@ -87,6 +90,16 @@ export class PlannerStore {
   );
   readonly keystones = computed(() => this.report().keystones);
   readonly baseline = computed(() => this.report().baseline);
+  readonly xray = computed(() => computeXrayRanking([...this.ctx().graph.courses.values()], this.ctx().metrics));
+
+  /** null (not 0) whenever no cost has been entered, so the UI can omit the line entirely rather
+   *  than render a misleading $0 placeholder. */
+  readonly costOfDelay = computed(() => {
+    const cost = this.costPerTerm();
+    const topDelay = this.keystones()[0]?.delayIfFailed;
+    if (cost === null || topDelay === undefined || !Number.isFinite(topDelay)) return null;
+    return cost * topDelay;
+  });
 
   /** Every term from entryTerm up to (exclusive of) startTerm, oldest first. Presentational only —
    *  never fed into the engine, which only cares about `completed` set membership, not chronology. */
@@ -256,5 +269,16 @@ export class PlannerStore {
 
   unassignCompleted(id: CourseId): void {
     this.completedTermAssignments.update((m) => dropKey(m, id));
+  }
+
+  setCostPerTerm(value: number | null): void {
+    this.costPerTerm.set(value);
+  }
+
+  showToastMessage(message: string): void {
+    this.toastMessage.set(message);
+    setTimeout(() => {
+      if (this.toastMessage() === message) this.toastMessage.set(null);
+    }, 2500);
   }
 }
