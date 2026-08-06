@@ -55,7 +55,7 @@
 }
 
 .band-moderate .band {
-  color: #c98a1c;
+  color: var(--warn, #c98a1c);
 }
 
 .band-high .band {

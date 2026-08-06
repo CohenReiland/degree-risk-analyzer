@@ -129,6 +129,7 @@ export interface StudentState {
   startTerm: TermRef; // current/next term to plan from
   maxCreditsPerTerm: number; // default 15
   willTakeSummer: boolean; // default false
+  genEdCreditsCompleted: number; // gen-ed credits already earned, reduces the CREDIT_BUCKET target — default 0
 }
 
 // ---------------------------------------------------------------------------
@@ -146,6 +147,7 @@ export interface PlanResult {
   graduationTerm: TermRef | null;
   termsToGraduate: number;
   unschedulable: CourseId[]; // requirements the scheduler could not place — must surface
+  pinWarnings: string[]; // soft-validation notes for ScheduleOptions.pinnedTerm force-placements; [] if unused
 }
 
 export interface CourseRisk {
@@ -157,6 +159,7 @@ export interface CourseRisk {
   offeringScarcity: number; // 1.0 = one term/yr, 0.5 = two, etc.
   score: number; // 0-100 composite, for sorting only
   explanation: string[]; // plain-English bullets — required, not optional
+  assumedPrereqNote: string | null; // non-null if the prereq/coreq tree has a PLACEMENT/NARRATIVE node
 }
 
 export interface RiskReport {

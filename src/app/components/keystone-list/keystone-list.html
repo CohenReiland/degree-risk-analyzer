@@ -1,6 +1,10 @@
 <section class="keystone-list">
   <h2>Keystone courses</h2>
 
+  @if (totalRemaining() === 0) {
+    <p class="all-done">No courses left with a delay cost to worry about — you've cleared every requirement.</p>
+  }
+
   <ul class="cards">
     @for (risk of visibleCourses(); track risk.course) {
       <li
@@ -10,7 +14,11 @@
         (click)="toggleExpanded(risk.course)"
       >
         <div class="card-top">
-          <app-course-badge [courseId]="risk.course" [confidence]="confidence(risk.course)" />
+          <app-course-badge
+            [courseId]="risk.course"
+            [confidence]="confidence(risk.course)"
+            [assumedPrereqNote]="risk.assumedPrereqNote"
+          />
           <span class="title">{{ courseTitle(risk.course) }}</span>
         </div>
         <p class="delay" [class.critical-text]="risk.slackTerms === 0">{{ delayLabel(risk) }}</p>

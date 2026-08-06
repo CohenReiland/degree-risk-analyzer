@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { PlannerStore } from './planner-store';
+import { PRESET_ENTRY_TERMS, PRESET_STUDENTS } from './data/preset-students';
 
 describe('PlannerStore', () => {
   let service: PlannerStore;
@@ -41,6 +42,61 @@ describe('PlannerStore', () => {
     expect(service.activePreset()).toBeNull();
   });
 
+  it('setStartTerm updates startTerm and clears the active preset', () => {
+    service.setStartTerm({ year: 2030, term: 'SPRING' });
+    expect(service.startTerm()).toEqual({ year: 2030, term: 'SPRING' });
+    expect(service.activePreset()).toBeNull();
+  });
+
+  it('setMaxCreditsPerTerm updates maxCreditsPerTerm and clears the active preset', () => {
+    service.setMaxCreditsPerTerm(12);
+    expect(service.maxCreditsPerTerm()).toBe(12);
+    expect(service.activePreset()).toBeNull();
+  });
+
+  it('setWillTakeSummer updates willTakeSummer and clears the active preset', () => {
+    expect(service.willTakeSummer()).toBe(false);
+    service.setWillTakeSummer(true);
+    expect(service.willTakeSummer()).toBe(true);
+    expect(service.activePreset()).toBeNull();
+  });
+
+  it('changing maxCreditsPerTerm actually recomputes the report, not just the raw signal', () => {
+    const before = service.report().baseline.termsToGraduate;
+    service.setMaxCreditsPerTerm(3);
+    const after = service.report().baseline.termsToGraduate;
+    expect(after).toBeGreaterThanOrEqual(before);
+  });
+
+  it('setGenEdCreditsCompleted updates the signal, clears the active preset, and recomputes the report', () => {
+    const before = service.report().baseline.termsToGraduate;
+    service.setGenEdCreditsCompleted(999); // far more than the bucket — should never inflate terms
+    expect(service.genEdCreditsCompleted()).toBe(999);
+    expect(service.activePreset()).toBeNull();
+    const after = service.report().baseline.termsToGraduate;
+    expect(after).toBeLessThanOrEqual(before);
+  });
+
+  it('setGenEdCreditsCompleted clamps a negative value to 0', () => {
+    service.setGenEdCreditsCompleted(-10);
+    expect(service.genEdCreditsCompleted()).toBe(0);
+  });
+
+  it('applyPreset overwrites startTerm/maxCreditsPerTerm/willTakeSummer/genEdCreditsCompleted after a manual override', () => {
+    service.setWillTakeSummer(true);
+    service.setMaxCreditsPerTerm(3);
+    service.setStartTerm({ year: 2099, term: 'SPRING' });
+    service.setGenEdCreditsCompleted(0);
+
+    service.applyPreset('sophomore-on-track');
+
+    const preset = PRESET_STUDENTS['sophomore-on-track'];
+    expect(service.startTerm()).toEqual(preset.startTerm);
+    expect(service.maxCreditsPerTerm()).toBe(preset.maxCreditsPerTerm);
+    expect(service.willTakeSummer()).toBe(preset.willTakeSummer);
+    expect(service.genEdCreditsCompleted()).toBe(preset.genEdCreditsCompleted);
+  });
+
   it('applyOfferingPreset(REALISTIC) never downgrades the catalog-explicit capstones', () => {
     service.applyOfferingPreset('REALISTIC');
     const overrides = service.offeringOverrides();
@@ -56,5 +112,88 @@ describe('PlannerStore', () => {
     for (const terms of overrides.values()) {
       expect(terms.sort()).toEqual(['FALL', 'SPRING']);
     }
+  });
+
+  it('setPinnedTerm/unpinTerm round-trip and clear the active preset', () => {
+    service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
+    expect(service.pinnedTerms().get('CSCI 313')).toEqual({ year: 2028, term: 'FALL' });
+    expect(service.activePreset()).toBeNull();
+
+    service.applyPreset('junior-failed-gate'); // restore activePreset for a clean unpin check
+    service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
+    service.unpinTerm('CSCI 313');
+    expect(service.pinnedTerms().has('CSCI 313')).toBe(false);
+    expect(service.activePreset()).toBeNull();
+  });
+
+  it('applyPreset resets pinnedTerms', () => {
+    service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
+    expect(service.pinnedTerms().size).toBe(1);
+
+    service.applyPreset('sophomore-on-track');
+
+    expect(service.pinnedTerms().size).toBe(0);
+  });
+
+  it('toggleCompleted completing a course drops any stale pin for it', () => {
+    service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
+    expect(service.pinnedTerms().has('CSCI 313')).toBe(true);
+
+    service.toggleCompleted('CSCI 313'); // CSCI 313 is not completed in junior-failed-gate
+
+    expect(service.completed().has('CSCI 313')).toBe(true);
+    expect(service.pinnedTerms().has('CSCI 313')).toBe(false);
+  });
+
+  it('setEntryTerm updates the signal and clears the active preset', () => {
+    service.setEntryTerm({ year: 2020, term: 'SPRING' });
+    expect(service.entryTerm()).toEqual({ year: 2020, term: 'SPRING' });
+    expect(service.activePreset()).toBeNull();
+  });
+
+  it('applyPreset sets entryTerm to the documented default and resets completedTermAssignments', () => {
+    service.assignCompletedToTerm('CSCI 161', { year: 2025, term: 'FALL' });
+    expect(service.completedTermAssignments().size).toBe(1);
+
+    service.applyPreset('sophomore-on-track');
+
+    expect(service.entryTerm()).toEqual(PRESET_ENTRY_TERMS['sophomore-on-track']);
+    expect(service.completedTermAssignments().size).toBe(0);
+  });
+
+  it('assignCompletedToTerm/unassignCompleted round-trip', () => {
+    service.assignCompletedToTerm('CSCI 161', { year: 2025, term: 'FALL' }); // completed in junior-failed-gate
+    expect(service.completedTermAssignments().get('CSCI 161')).toEqual({ year: 2025, term: 'FALL' });
+
+    service.unassignCompleted('CSCI 161');
+    expect(service.completedTermAssignments().has('CSCI 161')).toBe(false);
+  });
+
+  it('assignCompletedToTerm is a no-op for a course not in completed()', () => {
+    expect(service.completed().has('CSCI 313')).toBe(false); // not completed in junior-failed-gate
+    service.assignCompletedToTerm('CSCI 313', { year: 2025, term: 'FALL' });
+    expect(service.completedTermAssignments().has('CSCI 313')).toBe(false);
+  });
+
+  it('toggleCompleted off clears any completedTermAssignments entry', () => {
+    service.assignCompletedToTerm('CSCI 161', { year: 2025, term: 'FALL' });
+    expect(service.completedTermAssignments().has('CSCI 161')).toBe(true);
+
+    service.toggleCompleted('CSCI 161'); // was completed, this un-completes it
+
+    expect(service.completed().has('CSCI 161')).toBe(false);
+    expect(service.completedTermAssignments().has('CSCI 161')).toBe(false);
+  });
+
+  it('pastTerms returns the correct chronological range and is empty when entryTerm is at or after startTerm', () => {
+    service.setStartTerm({ year: 2026, term: 'FALL' });
+    service.setEntryTerm({ year: 2025, term: 'FALL' });
+    expect(service.pastTerms()).toEqual([
+      { year: 2025, term: 'FALL' },
+      { year: 2026, term: 'SPRING' },
+    ]);
+
+    service.setEntryTerm({ year: 2026, term: 'FALL' });
+    expect(service.pastTerms()).toEqual([]);
   });
 });

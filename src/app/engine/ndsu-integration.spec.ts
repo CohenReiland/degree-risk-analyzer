@@ -34,6 +34,7 @@ function makeState(overrides: Partial<StudentState> = {}): StudentState {
     startTerm: { year: 2026, term: 'FALL' },
     maxCreditsPerTerm: 15,
     willTakeSummer: false,
+    genEdCreditsCompleted: 0,
     ...overrides,
   };
 }

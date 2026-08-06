@@ -51,6 +51,12 @@ export function isBefore(a: TermRef, b: TermRef): boolean {
   return termKey(a) < termKey(b);
 }
 
+const TERM_DISPLAY: Record<Term, string> = { FALL: 'Fall', SPRING: 'Spring', SUMMER: 'Summer' };
+/** "Fall 2026" — used in pinWarnings text; components may reuse this instead of a local term map. */
+export function formatTermRef(term: TermRef): string {
+  return `${TERM_DISPLAY[term.term]} ${term.year}`;
+}
+
 /** First term at or after `from` in which `course` is offered, or null if never offered. */
 export function nextOfferingAtOrAfter(course: Course, from: TermRef, willTakeSummer: boolean): TermRef | null {
   if (course.offering.terms.length === 0) return null;
@@ -283,6 +289,9 @@ export interface SchedulingContext {
   trackId?: string;
   graph: CourseGraph;
   metrics: GraphMetrics;
+  /** Total CREDIT_BUCKET (gen-ed) credits for this program/track — single source of truth for both
+   *  the scheduler's own filler target and any UI display of the bucket total. */
+  totalGenEdCredits: number;
 }
 
 export function buildSchedulingContext(program: Program, courses: Course[], trackId?: string): SchedulingContext {
@@ -290,25 +299,45 @@ export function buildSchedulingContext(program: Program, courses: Course[], trac
   const requiredIds = collectRequiredCourseIds(program, trackId, fullGraph.courses);
   const graph = pruneToRequired(fullGraph, requiredIds);
   const metrics = computeGraphMetrics(graph);
-  return { program, trackId, graph, metrics };
+  return { program, trackId, graph, metrics, totalGenEdCredits: totalGenEdCredits(program, trackId) };
 }
 
 export interface ScheduleOptions {
   /** Course -> earliest term it may be counted as completed. Used by risk.ts's counterfactual. */
   notBefore?: Map<CourseId, TermRef>;
+  /**
+   * Course -> term the user dragged it to (future-term override). Force-places it there even if
+   * prereqs/offering/credit-cap would normally forbid it (soft validation); violations land in
+   * PlanResult.pinWarnings. Held back from every OTHER term's normal eligibility until its pinned
+   * term arrives. If a course id is in BOTH notBefore and pinnedTerm, notBefore always wins for
+   * that id in that call (delayIfFailed in risk.ts relies on this).
+   */
+  pinnedTerm?: Map<CourseId, TermRef>;
 }
 
 const MAX_TERMS = 20;
+/** ~2 years (Fall+Spring) of the *remaining* plan — gen eds concentrate here, not calendar-aware. */
+const GEN_ED_FRONT_LOAD_TERMS = 4;
+/** Within the front-load window, reserve this fraction of a term's credit cap for gen-ed BEFORE
+ *  required/elective courses claim the rest — a real priority claim, not just leftover headroom.
+ *  Capped modestly (and only for 4 terms) so it can only ever nudge required coursework by roughly
+ *  a term at worst, never spiral: unlike a post-window throttle, this can't make graduation slower
+ *  than the un-front-loaded baseline, because outside the window gen-ed filler is byte-identical to
+ *  the original always-fill-leftover-headroom behavior. */
+const GEN_ED_RESERVE_FRACTION = 0.3;
 
 export function schedule(state: StudentState, ctx: SchedulingContext, options: ScheduleOptions = {}): PlanResult {
   const { program, trackId, graph, metrics } = ctx;
   const catalog = graph.courses;
   const notBefore = options.notBefore ?? new Map<CourseId, TermRef>();
 
+  const pinnedTerm = options.pinnedTerm ?? new Map<CourseId, TermRef>();
+  const pinWarnings: string[] = [];
+
   const completed = new Set<CourseId>([...state.completed, ...state.inProgress]);
   let term = state.startTerm;
   const terms: PlannedTerm[] = [];
-  let genEdRemaining = totalGenEdCredits(program, trackId);
+  let genEdRemaining = Math.max(0, ctx.totalGenEdCredits - state.genEdCreditsCompleted);
   const unschedulable: CourseId[] = [];
 
   for (let guard = 0; guard < MAX_TERMS; guard++) {
@@ -324,6 +353,10 @@ export function schedule(state: StudentState, ctx: SchedulingContext, options: S
     const isEligible = (id: CourseId, alreadyPicked: CourseId[]): boolean => {
       const course = catalog.get(id);
       if (!course) return false;
+      // notBefore always wins over a pin for the same id (see delayIfFailed in risk.ts) — a course
+      // held back from other terms by its own pin must still respect a stricter notBefore bound.
+      const pin = notBefore.has(id) ? undefined : pinnedTerm.get(id);
+      if (pin && termKey(pin) !== termKey(term)) return false; // held back until its pinned term
       if (!course.offering.terms.includes(term.term)) return false;
       const earliest = notBefore.get(id);
       if (earliest && isBefore(term, earliest)) return false;
@@ -335,6 +368,49 @@ export function schedule(state: StudentState, ctx: SchedulingContext, options: S
 
     const picked: CourseId[] = [];
     let creditsUsed = 0;
+
+    // Pin force-placement — a user's explicit drag is the highest-priority claim on this term's
+    // room, ahead of even the gen-ed reserve. Force-added regardless of prereq/offering/credit-cap
+    // (soft validation): violations are recorded, never blocked. Runs first so the rest of this
+    // term's picking correctly sees reduced headroom, rather than piling on top of an already-full
+    // term. A course that would have landed here naturally anyway (via the required/elective passes
+    // below) never reaches this loop's later iterations needing it, since isEligible's pin-gating
+    // above already excludes it from every OTHER term — so it can only be forced here or land here
+    // organically, never both.
+    for (const [id, pin] of pinnedTerm) {
+      if (notBefore.has(id)) continue; // notBefore wins; pin ignored for this course in this call
+      if (termKey(pin) !== termKey(term)) continue;
+      if (completed.has(id) || picked.includes(id)) continue;
+
+      const course = catalog.get(id);
+      if (!course) continue;
+      const label = formatTermRef(term);
+      if (!course.offering.terms.includes(term.term)) {
+        pinWarnings.push(`${id} pinned to ${label}, but it isn't offered that term.`);
+      }
+      if (!satisfies(course.prereq, { completed, courses: catalog })) {
+        pinWarnings.push(`${id} pinned to ${label}, but its prerequisite chain isn't completed by then.`);
+      }
+      const creditsAfter = creditsUsed + course.credits;
+      if (creditsAfter > state.maxCreditsPerTerm) {
+        pinWarnings.push(
+          `${id} pinned to ${label}, but that pushes the term to ${creditsAfter} credits, over the ${state.maxCreditsPerTerm}-credit cap.`,
+        );
+      }
+      picked.push(id);
+      creditsUsed += course.credits;
+    }
+
+    // Reserve a modest slice of this term's remaining credits for gen-ed before required/elective
+    // courses claim the rest, but only within the front-load window — outside it, this adds nothing
+    // beyond whatever pins already claimed, so the filler pass below is unchanged from the original
+    // implementation.
+    const genEdReserve =
+      guard < GEN_ED_FRONT_LOAD_TERMS
+        ? Math.min(genEdRemaining, Math.max(0, Math.floor(state.maxCreditsPerTerm * GEN_ED_RESERVE_FRACTION) - creditsUsed))
+        : 0;
+    creditsUsed += genEdReserve;
+    genEdRemaining -= genEdReserve;
 
     const eligibleRequired = [...resolved.neededCourses]
       .filter((id) => isEligible(id, picked))
@@ -349,6 +425,7 @@ export function schedule(state: StudentState, ctx: SchedulingContext, options: S
       });
 
     for (const id of eligibleRequired) {
+      if (picked.includes(id)) continue; // already force-placed by a pin matching this exact term
       const course = catalog.get(id)!;
       if (creditsUsed + course.credits > state.maxCreditsPerTerm) continue;
       if (!isEligible(id, picked)) continue; // coreq may depend on courses picked earlier this loop
@@ -394,10 +471,19 @@ export function schedule(state: StudentState, ctx: SchedulingContext, options: S
     if (!unschedulable.includes(id)) unschedulable.push(id);
   }
 
+  // Safety net: a pin whose target term never actually came up in the plan (pinned beyond
+  // MAX_TERMS, or to a stale term after entryTerm/startTerm changed) silently never force-places —
+  // surface that instead of letting it disappear without explanation.
+  for (const [id, pin] of pinnedTerm) {
+    if (completed.has(id)) continue;
+    pinWarnings.push(`${id} was pinned to ${formatTermRef(pin)}, but that term never came up in the plan.`);
+  }
+
   return {
     terms,
     graduationTerm: terms.length > 0 ? terms[terms.length - 1].term : null,
     termsToGraduate: terms.length,
     unschedulable,
+    pinWarnings,
   };
 }

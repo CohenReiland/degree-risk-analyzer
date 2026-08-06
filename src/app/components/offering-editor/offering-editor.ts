@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 
 import { CourseBadge } from '../course-badge/course-badge';
 import { PlannerStore } from '../../planner-store';
+import { collectAssumptionNotes } from '../../engine/risk';
 import type { Term } from '../../engine/types';
 
 const ALL_TERMS: Term[] = ['FALL', 'SPRING', 'SUMMER'];
@@ -20,6 +21,13 @@ export class OfferingEditor {
     const id = this.store.selectedCourseId();
     if (!id) return null;
     return this.store.courses().find((c) => c.id === id) ?? null;
+  });
+
+  protected readonly assumedPrereqNote = computed(() => {
+    const course = this.selectedCourse();
+    if (!course) return null;
+    const notes = [...collectAssumptionNotes(course.prereq), ...collectAssumptionNotes(course.coreq)];
+    return notes.length > 0 ? notes.join(' ') : null;
   });
 
   protected isChecked(term: Term): boolean {

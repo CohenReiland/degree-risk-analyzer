@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildSchedulingContext, schedule } from './scheduler';
-import { delayIfFailed, generateRiskReport } from './risk';
+import { collectAssumptionNotes, delayIfFailed, generateRiskReport } from './risk';
 import type { Course, Offering, Program, ReqNode, StudentState } from './types';
 
 function offering(terms: Offering['terms'], confidence: Offering['confidence'] = 'HIGH'): Offering {
@@ -14,9 +14,9 @@ function makeCourse(id: string, opts: Partial<Course> & { prereq?: ReqNode | nul
     subject,
     number,
     title: id,
-    credits: 3,
+    credits: opts.credits ?? 3,
     prereq: opts.prereq ?? null,
-    coreq: null,
+    coreq: opts.coreq ?? null,
     prereqRaw: null,
     coreqRaw: null,
     offering: opts.offering ?? offering(['FALL', 'SPRING']),
@@ -32,6 +32,7 @@ function makeState(overrides: Partial<StudentState> = {}): StudentState {
     startTerm: { year: 2026, term: 'FALL' },
     maxCreditsPerTerm: 3,
     willTakeSummer: false,
+    genEdCreditsCompleted: 0,
     ...overrides,
   };
 }
@@ -173,5 +174,190 @@ describe('delayIfFailed / generateRiskReport', () => {
     const report = generateRiskReport(makeState(), ctx);
     expect(report.warnings.some((w) => w.includes('MISSING 999'))).toBe(true);
     expect(report.warnings.some((w) => w.includes('A') && w.includes('assumed'))).toBe(true);
+  });
+});
+
+describe('collectAssumptionNotes / CourseRisk.assumedPrereqNote', () => {
+  it('returns [] for a null tree', () => {
+    expect(collectAssumptionNotes(null)).toEqual([]);
+  });
+
+  it('returns a one-element array for a single PLACEMENT node', () => {
+    const notes = collectAssumptionNotes({ kind: 'PLACEMENT', description: 'MATH 105 or higher' });
+    expect(notes).toEqual(['assumed satisfied — placement requirement "MATH 105 or higher".']);
+  });
+
+  it('returns a one-element array for a single NARRATIVE node', () => {
+    const notes = collectAssumptionNotes({ kind: 'NARRATIVE', text: 'Programming skill in another language' });
+    expect(notes).toEqual(['assumed satisfied — narrative requirement "Programming skill in another language".']);
+  });
+
+  it('returns [] for COURSE/STANDING/CREDITS nodes', () => {
+    expect(collectAssumptionNotes(courseNode('A'))).toEqual([]);
+    expect(collectAssumptionNotes({ kind: 'STANDING', level: 'JUNIOR' })).toEqual([]);
+    expect(collectAssumptionNotes({ kind: 'CREDITS', min: 60 })).toEqual([]);
+  });
+
+  it('recurses through AND/OR/N_OF and only surfaces the PLACEMENT/NARRATIVE leaves', () => {
+    const tree: ReqNode = { kind: 'AND', children: [courseNode('A'), { kind: 'PLACEMENT', description: 'placed' }] };
+    expect(collectAssumptionNotes(tree)).toEqual(['assumed satisfied — placement requirement "placed".']);
+  });
+
+  it('collects every assumption in a tree, not just the first', () => {
+    const tree: ReqNode = {
+      kind: 'AND',
+      children: [
+        { kind: 'PLACEMENT', description: 'placed' },
+        { kind: 'NARRATIVE', text: 'narrated' },
+      ],
+    };
+    expect(collectAssumptionNotes(tree)).toEqual([
+      'assumed satisfied — placement requirement "placed".',
+      'assumed satisfied — narrative requirement "narrated".',
+    ]);
+  });
+
+  it('generateRiskReport sets assumedPrereqNote for a course with a PLACEMENT prereq', () => {
+    const a = makeCourse('A', { prereq: { kind: 'PLACEMENT', description: 'MATH 105 or higher' } });
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a]);
+    const report = generateRiskReport(makeState(), ctx);
+    const riskA = report.courses.find((c) => c.course === 'A')!;
+    expect(riskA.assumedPrereqNote).not.toBeNull();
+    expect(riskA.assumedPrereqNote).toContain('MATH 105 or higher');
+  });
+
+  it('generateRiskReport leaves assumedPrereqNote null for an ordinary COURSE prereq', () => {
+    const a = makeCourse('A');
+    const b = makeCourse('B', { prereq: courseNode('A') });
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 6,
+      requirements: [
+        { kind: 'COURSE', course: 'A' },
+        { kind: 'COURSE', course: 'B' },
+      ],
+    };
+    const ctx = buildSchedulingContext(program, [a, b]);
+    const report = generateRiskReport(makeState(), ctx);
+    const riskB = report.courses.find((c) => c.course === 'B')!;
+    expect(riskB.assumedPrereqNote).toBeNull();
+  });
+
+  it('checks coreq as well as prereq for assumptions', () => {
+    const a = makeCourse('A', { prereq: null, coreq: { kind: 'NARRATIVE', text: 'Programming skill in another language' } });
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a]);
+    const report = generateRiskReport(makeState(), ctx);
+    const riskA = report.courses.find((c) => c.course === 'A')!;
+    expect(riskA.assumedPrereqNote).not.toBeNull();
+    expect(riskA.assumedPrereqNote).toContain('Programming skill in another language');
+  });
+
+  it('regression: RiskReport.warnings wording for a PLACEMENT prereq is unchanged after the refactor', () => {
+    const a = makeCourse('A', { prereq: { kind: 'PLACEMENT', description: 'MATH 105 or higher' } });
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a]);
+    const report = generateRiskReport(makeState(), ctx);
+    expect(report.warnings).toContain('A: assumed satisfied — placement requirement "MATH 105 or higher".');
+  });
+});
+
+describe('pinnedTerm threading through generateRiskReport / delayIfFailed', () => {
+  it('generateRiskReport forwards pinnedTerm into the baseline', () => {
+    const a = makeCourse('A');
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a]);
+    const report = generateRiskReport(makeState(), ctx, {
+      pinnedTerm: new Map([['A', { year: 2027, term: 'SPRING' }]]),
+    });
+    const placedIn = report.baseline.terms.find((t) => t.courses.includes('A'));
+    expect(placedIn?.term).toEqual({ year: 2027, term: 'SPRING' });
+  });
+
+  it("delayIfFailed ignores a course's own pin for its own counterfactual, while a different course's pin still holds", () => {
+    const a = makeCourse('A');
+    const b = makeCourse('B');
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 6,
+      requirements: [
+        { kind: 'COURSE', course: 'A' },
+        { kind: 'COURSE', course: 'B' },
+      ],
+    };
+    const ctx = buildSchedulingContext(program, [a, b]);
+    const state = makeState();
+    const baseline = schedule(state, ctx); // A and B are independent — baseline is 2 terms
+
+    // A is (nonsensically) pinned back to where it started, and B is pinned far into the future.
+    // If the self-pin were honored, delayIfFailed would think "A never moved" and could report 0.
+    // If B's pin were dropped, B would simply fill the gap A's delay opens up, also masking the
+    // delay. Neither can happen: the counterfactual must genuinely re-simulate A being pushed
+    // later while B stays held back by its own pin, which forces real idle terms.
+    const pins = new Map([
+      ['A', baseline.terms[0].term],
+      ['B', { year: 2035, term: 'FALL' as const }],
+    ]);
+    const delay = delayIfFailed(a, state, ctx, baseline, pins);
+    expect(delay).toBeGreaterThan(0);
+  });
+
+  it('report.baseline.pinWarnings surfaces through generateRiskReport', () => {
+    const a = makeCourse('A', { offering: offering(['SPRING']) });
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a]);
+    const report = generateRiskReport(makeState(), ctx, {
+      pinnedTerm: new Map([['A', { year: 2026, term: 'FALL' }]]), // A is spring-only
+    });
+    expect(report.baseline.pinWarnings.some((w) => w.includes('A') && w.includes("isn't offered that term"))).toBe(true);
   });
 });

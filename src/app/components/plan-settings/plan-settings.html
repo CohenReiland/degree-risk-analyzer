@@ -1,0 +1,55 @@
+<section class="plan-settings">
+  <label class="field">
+    <span class="field-label">Max credits/term</span>
+    <input
+      type="number"
+      min="1"
+      max="24"
+      [value]="store.maxCreditsPerTerm()"
+      (change)="onMaxCreditsInput($event)"
+    />
+  </label>
+
+  <label class="field">
+    <span class="field-label">Start term</span>
+    <span class="start-term-controls">
+      <select [value]="store.startTerm().term" (change)="onStartTermSelect($event)">
+        @for (term of startTermOptions; track term) {
+          <option [value]="term">{{ term === 'FALL' ? 'Fall' : 'Spring' }}</option>
+        }
+      </select>
+      <input
+        type="number"
+        class="year"
+        [value]="store.startTerm().year"
+        (change)="onStartYearInput($event)"
+      />
+    </span>
+  </label>
+
+  <label class="field">
+    <span class="field-label">Entry term</span>
+    <span class="start-term-controls">
+      <select [value]="store.entryTerm().term" (change)="onEntryTermSelect($event)">
+        @for (term of startTermOptions; track term) {
+          <option [value]="term">{{ term === 'FALL' ? 'Fall' : 'Spring' }}</option>
+        }
+      </select>
+      <input
+        type="number"
+        class="year"
+        [value]="store.entryTerm().year"
+        (change)="onEntryYearInput($event)"
+      />
+    </span>
+  </label>
+
+  <label class="field checkbox-field">
+    <input
+      type="checkbox"
+      [checked]="store.willTakeSummer()"
+      (change)="onWillTakeSummerToggle($event)"
+    />
+    <span class="field-label">Willing to take summer courses</span>
+  </label>
+</section>

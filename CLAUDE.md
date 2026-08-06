@@ -2,11 +2,13 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-> **SCOPE NOTE:** Phase 1 (`src/app/engine/`, per `docs/07-timeline.md`'s Aug 3–7 plan) is complete
-> and merged — pure TypeScript, no UI, 45 passing specs. This file now also covers Phase 2, the
-> Aug 8–9 UI build: component architecture, the `PlannerStore` signals pattern, and UI conventions,
-> per `docs/05-architecture.md` and `docs/06-ui-spec.md`. **Update this file again once the UI is
-> functional and the Aug 10–11 parser-or-finish phase begins** (see `docs/04-parser-spec.md`).
+> **SCOPE NOTE:** Phase 1 (`src/app/engine/`) and Phase 2 (the UI build) are both complete and
+> merged — pure TypeScript engine with 45 passing specs, full Angular UI wired to it. Phase 3, the
+> Aug 10–11 parser, is also done: `scripts/parse-prereqs.ts` is built, has been run for real against
+> the NDSU catalog data, and its output is committed (see "Data flow" below). This file now covers
+> the **Aug 17–20 polish phase** per `docs/07-timeline.md`: a design pass, a copy pass, and
+> error/empty states — no logic changes. **Deploying to a live URL is explicitly deferred** (not
+> part of this phase's scope) — do not set up or touch hosting/deployment until asked.
 
 ## What this is
 
@@ -23,7 +25,9 @@ what's needed to be productive; read the relevant doc before making an architect
 - **Angular 19+, standalone components, signals for state.** No NgModules.
 - **No backend.** Static SPA — the risk engine runs entirely client-side. See `docs/05-architecture.md`.
 - **Claude is used offline only**, as a build-time prereq-parsing script (`scripts/parse-prereqs.ts`,
-  not yet built). It never runs in the request path.
+  built — see `docs/04-parser-spec.md`). It never runs in the request path. Its output is a
+  committed JSON file; re-running it requires a real `ANTHROPIC_API_KEY` (see `.env.example`) and
+  is not something normal UI/polish work needs to touch.
 - **No auth, no database, no live registration integration.** Client-side state + URL query param only.
   Full out-of-scope list: `docs/01-scope.md`.
 
@@ -79,8 +83,8 @@ consumes the engine's pure functions — it never reaches into engine internals 
 | `engine/types.ts` | Domain types — `Course`, `ReqNode` (boolean prereq tree), `Program`, `StudentState`, computed output types (`PlanResult`, `CourseRisk`, `RiskReport`). Full shapes in `docs/02-data-model.md`. |
 | `engine/prereq.ts` | A0: `satisfies(node, completed)` — recursive boolean tree walk over `ReqNode` (AND/OR/N_OF/STANDING/CREDITS/PLACEMENT/NARRATIVE). Prereqs are trees, never flatten to a list — that's the most common and most wrong shortcut. |
 | `engine/graph.ts` | A1: build the course DAG, cycle detection (break lowest-confidence edge, warn, never hang), stub courses for referenced-but-missing IDs, prune to the reachable subgraph, memoized `computeGraphMetrics()` (downstream sets + chain depth, one O(V+E) pass). |
-| `engine/scheduler.ts` | A2: greedy earliest-finish scheduler (`buildSchedulingContext(program, courses, trackId?)` once, then `schedule(state, ctx, options?) -> PlanResult`), term-aware (a course only fills a term it's actually offered in), prioritized by a term-aware `criticality`/`depth` tiebreaker, not just prereq order. `ScheduleOptions.notBefore` pins a course's earliest term — that's what `risk.ts` uses for the counterfactual. |
-| `engine/risk.ts` | A3: `delayIfFailed(course, state, ctx, baseline)` — the headline metric. Re-runs the scheduler with the course's completion pushed to its next offering after the baseline term, diffs `termsToGraduate`. `generateRiskReport(state, ctx)` wraps it into the full `RiskReport`. ~25 schedule runs per recompute; cheap. |
+| `engine/scheduler.ts` | A2: greedy earliest-finish scheduler (`buildSchedulingContext(program, courses, trackId?)` once, then `schedule(state, ctx, options?) -> PlanResult`), term-aware (a course only fills a term it's actually offered in), prioritized by a term-aware `criticality`/`depth` tiebreaker, not just prereq order. `ScheduleOptions.notBefore` pins a course's earliest term — that's what `risk.ts` uses for the counterfactual. `ScheduleOptions.pinnedTerm` soft-pins a course to an *exact* term (the Plan tab's drag-and-drop), force-placing it even past a normal prereq/offering/credit-cap violation and recording the violation in `PlanResult.pinWarnings` rather than blocking it. |
+| `engine/risk.ts` | A3: `delayIfFailed(course, state, ctx, baseline, pinnedTerm?)` — the headline metric. Re-runs the scheduler with the course's completion pushed to its next offering after the baseline term, diffs `termsToGraduate`. Forwards `pinnedTerm` into both the baseline and every counterfactual run, excluding a course's own pin from its own counterfactual (the whole point is simulating it pushed later). `generateRiskReport(state, ctx, options?)` wraps it into the full `RiskReport`. ~25 schedule runs per recompute; cheap. |
 
 Each module has its own `*.spec.ts` (not one combined `engine.spec.ts`) — `prereq.spec.ts`,
 `graph.spec.ts`, `scheduler.spec.ts`, `risk.spec.ts` — plus `ndsu-integration.spec.ts`, which runs
@@ -91,25 +95,48 @@ when debugging the engine without going through the UI.
 **Current simplifications in effect for this phase** (see `docs/07-timeline.md` and `docs/03-risk-model.md` A4):
 - A4 (backward-pass slack/CPM) is **skipped for MVP**. Critical path is derived as `delayIfFailed > 0`
   instead of a true CPM slack calculation.
-- Gen-ed requirements collapse to one `CREDIT_BUCKET`, assumed takeable any term — they don't sit on
-  the critical path and modeling them individually isn't worth the cost.
+  *Worth prototyping later, not in scope now:* replacing this proxy with a real backward-pass CPM slack
+  calculation (full spec in `docs/03-risk-model.md`) would make the "N courses with zero slack"
+  language in the risk header backed by real math instead of a proxy. Low priority — the current proxy
+  is disclosed and already defensible — but worth a spike if a slow week ever shows up.
+- Gen-ed requirements collapse to one `CREDIT_BUCKET`, assumed takeable any term. The scheduler
+  biases this filler toward the first 4 terms of the *remaining* plan (roughly 2 years, matching how
+  real students clear gen-eds early) rather than spreading it wherever headroom exists for the whole
+  degree; leftover credits after that window still trickle in slowly so the bucket always empties.
+  `StudentState.genEdCreditsCompleted` lets a student subtract gen-ed credit already earned from the
+  target, entered as a single number, not individual courses.
+  *Worth prototyping later, not in scope now:* tracking gen-ed progress at the individual-course
+  level (which specific gen-ed a student took, not just a raw credit count) would need gen-ed courses
+  added to the parsed catalog data and program requirements, which the parser and dataset don't model
+  today. Low priority — the credit-count control already lets a student correct the one number that
+  actually drives the filler math, without the cost of parsing and maintaining a second course
+  catalog just for gen-eds.
 - Term offering data (`Offering.terms`) defaults to `['FALL','SPRING']` with `DEFAULT_ASSUMED`/`LOW`
   confidence when not otherwise known — this is a first-class, visible assumption, not a silent guess.
 
 ### Data flow (build time vs runtime)
 
 ```
-build time:  catalog data -> (future) scripts/*.ts -> src/assets/data/*.json  (committed)
-runtime:     static JSON  -> PlannerStore signals (not yet built) -> computed(report) -> components
+build time:  catalog data -> scripts/parse-prereqs.ts -> src/assets/data/*.json  (committed)
+runtime:     static JSON  -> PlannerStore signals -> computed(report) -> components
 ```
 
-Seed data currently lives at `src/assets/data/ndsu-csci-courses.json` and
+Seed data lives at `src/assets/data/ndsu-csci-courses.json` and
 `src/assets/data/ndsu-cs-bs.program.json` — real NDSU CSCI course/program data with verbatim
-prereq strings, already extracted from `catalog.ndsu.edu`. The `prereqRaw` strings are **not yet
-parsed into `ReqNode` trees** — that's `scripts/parse-prereqs.ts`, still unbuilt (P2, Aug 10–11).
-`src/app/engine/testing/ndsu-fixture.ts` hand-transcribes ~50 of them into `ReqNode` trees for
-tests only (excluded from the app build via `tsconfig.app.json`) — do not treat it as the parser
-or wire it into runtime code.
+prereq strings, extracted from `catalog.ndsu.edu`. Those `prereqRaw` strings are parsed into
+`ReqNode` trees by `scripts/parse-prereqs.ts` (`npm run parse:prereqs`, needs `ANTHROPIC_API_KEY`),
+which validates every tree Claude returns (schema shape, depth ≤5, no hallucinated course ids —
+`src/app/parsing/validate.ts`) before committing the result to
+`src/assets/data/ndsu-cs-bs.courses.parsed.json`. `src/app/data/ndsu-cs-bs.dataset.ts` imports that
+file directly and is what `PlannerStore` actually consumes at runtime — layering on one manual
+offering override (`CSCI 313`, fall-only) that isn't the parser's concern (see
+`docs/10-offering-strategy.md`).
+
+`src/app/engine/testing/ndsu-fixture.ts` is a **separate, hand-transcribed** version of the same
+~50 trees, used only by engine specs (excluded from the app build via `tsconfig.app.json`) — do not
+wire it into runtime code. It doubles as ground truth: `src/app/data/ndsu-cs-bs.dataset.spec.ts`
+diffs the parser's committed output against it on every `ng test` run, so a bad re-parse would be
+caught immediately rather than shipped silently.
 
 ## UI architecture (Phase 2 — `docs/05-architecture.md` and `docs/06-ui-spec.md` are the specs)
 
@@ -157,7 +184,7 @@ above.
 | 5 | `components/course-picker/` | Searchable completion checkboxes, grouped by level |
 | 6 | `components/offering-editor/` | **The centerpiece interaction** (docs/06 promotes it above the graph). Fall/Spring/Summer toggle per course; the whole report recomputes live and the header's grad term animates (~400ms) to its new value. Two bulk presets: Optimistic (every course both terms) / Realistic (300/400s alternate, capstones locked). |
 | 7 | `components/prereq-graph/` | Cytoscape.js + `cytoscape-dagre` wrapper. Critical path in red border/weight (`delayIfFailed > 0`, since A4 is skipped). Hover → highlight downstream subtree via `.successors()`. Init in `ngAfterViewInit` with a sized container; use an `effect()` that **restyles**, not rebuilds, on report change (rebuilding flickers). **Most cuttable piece** — the keystone list + offering editor already carry the demo without it. |
-| — | `components/term-plan/` | Secondary "Plan" tab — term-by-term projected schedule from `PlanResult`, critical-path courses marked |
+| — | `components/term-plan/` | Secondary "Plan" tab — a continuous timeline: gen-ed progress, an "Unplaced" tray for completed courses with no assigned term, past terms (`entryTerm`..`startTerm`), a "Now" divider, then the projected schedule from `PlanResult` with critical-path courses marked. Every chip has a completion checkbox (same `toggleCompleted()` as the Courses tab) and is a CDK drag source; dropping reassigns via `assignCompletedToTerm`/`unassignCompleted` (past) or `setPinnedTerm` (future). |
 
 **Gate, Sunday night** (`docs/07`): can a stranger open the URL, click a preset, toggle a course
 fall-only, and watch the graduation term move? If yes, the submission exists; if no, stop
@@ -180,15 +207,32 @@ everything else and finish this before touching the graph or parser.
 - Never state or implausibly imply judgment of the student — "this course is a bottleneck" is
   about the catalog, not "you are at risk."
 
-## Current scope (P1 — UI build, `docs/01-scope.md` and `docs/06-ui-spec.md`)
+## Current scope (Polish phase — `docs/07-timeline.md`'s Aug 17–20 block)
 
-Phase 1 (P0 engine) is done. This phase wires the engine into the Angular UI described above.
-In scope now: `PlannerStore`, risk header, keystone list, preset students, course picker,
-offering editor, and (time permitting) the Cytoscape prereq graph. Still out of scope: the live
-Claude parser as an in-app feature (offline script only, P2), auth/database/live registration
-integration (never in scope, see `docs/01-scope.md`).
+Engine (P0), UI (P0/P1), and the offline Claude parser (P1-1) are all done and merged. What's left
+before submission is **polish, not new features** — the app already clears the "Sunday-night gate"
+(`docs/07-timeline.md`): a stranger can open it, click a preset, toggle a course fall-only, and
+watch the graduation term move.
 
-Never cut, even under time pressure: the risk header + keystone list + preset students + offering
-editor. Those four make the gate above pass. The prereq graph is the one piece that's OK to ship
-static, simplified, or missing if time runs out — see `docs/06-ui-spec.md`'s accessibility note:
-the keystone list and offering editor are already complete on their own.
+In scope now:
+- **Design pass** — typography, spacing, color, mobile layout. No logic changes. Re-check against
+  `docs/06-ui-spec.md`'s visual direction (see above): restrained palette, alarm red reserved for
+  the critical path only, monospace course codes, no decorative animation.
+- **Copy pass** — every label/message read like a person telling a friend something useful, not a
+  dashboard. Full before/after table in `docs/06-ui-spec.md`. Never imply judgment of the student —
+  a course is a bottleneck, the student isn't "at risk."
+- **Error and empty states** — what renders before a preset is picked, what a course search with no
+  matches looks like, what an unschedulable/cycle warning looks like in the UI. These are gaps, not
+  regressions: Phase 2 optimized for the demo path, not every edge.
+- **QA sweep** — incognito, mobile viewport, slow-connection behavior. Automate what's automatable
+  (Playwright: viewport checks, console-error sweep) rather than eyeballing.
+
+**Explicitly out of scope for this phase:** live deployment / hosting setup. Do not configure
+Vercel, Cloudflare Pages, or any other host, and do not assume a deployed URL exists — that's
+handled separately, later. Also still out of scope, unchanged from earlier phases: the live
+multi-school catalog-ingestion demo (P2/stretch, needs a Stage-1 HTML extractor that doesn't
+exist), and auth/database/live registration integration (never in scope, see `docs/01-scope.md`).
+
+Never cut: the risk header + keystone list + preset students + offering editor. Those four are the
+product — see `docs/06-ui-spec.md`'s accessibility note that the keystone list and offering editor
+already carry the demo without the prereq graph.

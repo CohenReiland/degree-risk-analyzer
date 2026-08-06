@@ -1,15 +1,111 @@
 <section class="term-plan">
   <h2>Plan</h2>
-  <div class="terms">
-    @for (term of terms(); track $index) {
-      <div class="term">
+
+  <app-gen-ed-progress />
+
+  <div
+    class="unplaced"
+    cdkDropList
+    id="unplaced"
+    [cdkDropListData]="dropData('unplaced')"
+    [cdkDropListConnectedTo]="allDropListIds()"
+    [cdkDropListEnterPredicate]="pastOrUnplacedPredicate"
+    (cdkDropListDropped)="onDrop($event)"
+  >
+    <div class="section-label">Unplaced completed courses — drag each into the term you took it</div>
+    <ul class="course-chips">
+      @for (courseId of unplacedCompleted(); track courseId) {
+        <li class="chip" cdkDrag [cdkDragData]="courseId">
+          <label class="chip-check">
+            <input type="checkbox" checked (change)="onToggleCompleted(courseId)" />
+            <app-course-badge
+              [courseId]="courseId"
+              [confidence]="confidence(courseId)"
+              [assumedPrereqNote]="assumedPrereqNote(courseId)"
+            />
+          </label>
+        </li>
+      }
+      @if (unplacedCompleted().length === 0) {
+        <li class="chip empty">nothing unplaced</li>
+      }
+    </ul>
+  </div>
+
+  <div class="timeline">
+    @for (pastView of pastTermViews(); track termId(pastView.term)) {
+      <div
+        class="term past"
+        cdkDropList
+        [id]="termId(pastView.term)"
+        [cdkDropListData]="dropData(pastView.term)"
+        [cdkDropListConnectedTo]="allDropListIds()"
+        [cdkDropListEnterPredicate]="pastOrUnplacedPredicate"
+        (cdkDropListDropped)="onDrop($event)"
+      >
         <div class="term-head">
-          <span class="term-name">{{ termLabel(term) }}</span>
+          <span class="term-name">{{ termLabel(pastView.term) }}</span>
+        </div>
+        <ul class="course-chips">
+          @for (courseId of pastView.courses; track courseId) {
+            <li class="chip" cdkDrag [cdkDragData]="courseId">
+              <label class="chip-check">
+                <input type="checkbox" checked (change)="onToggleCompleted(courseId)" />
+                <app-course-badge
+                  [courseId]="courseId"
+                  [confidence]="confidence(courseId)"
+                  [assumedPrereqNote]="assumedPrereqNote(courseId)"
+                />
+              </label>
+            </li>
+          }
+          @if (pastView.courses.length === 0) {
+            <li class="chip empty">nothing recorded — drag a course here</li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (pastTermViews().length > 0) {
+      <div class="divider"><span>Now</span></div>
+    }
+
+    @if (pinWarnings().length > 0) {
+      <div class="pin-warnings" role="status">
+        <ul>
+          @for (warning of pinWarnings(); track warning) {
+            <li>{{ warning }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    @for (term of terms(); track termId(term.term)) {
+      <div
+        class="term"
+        cdkDropList
+        [id]="termId(term.term)"
+        [cdkDropListData]="dropData(term.term)"
+        [cdkDropListConnectedTo]="allDropListIds()"
+        [cdkDropListEnterPredicate]="futurePredicate"
+        (cdkDropListDropped)="onDrop($event)"
+      >
+        <div class="term-head">
+          <span class="term-name">{{ termLabel(term.term) }}</span>
           <span class="term-credits">{{ term.credits }} cr</span>
         </div>
         <ul class="course-chips">
           @for (courseId of term.courses; track courseId) {
-            <li class="chip" [class.critical]="isCritical(courseId)">{{ courseId }}</li>
+            <li class="chip" [class.critical]="isCritical(courseId)" cdkDrag [cdkDragData]="courseId">
+              <label class="chip-check">
+                <input type="checkbox" (change)="onToggleCompleted(courseId)" />
+                <app-course-badge
+                  [courseId]="courseId"
+                  [confidence]="confidence(courseId)"
+                  [assumedPrereqNote]="assumedPrereqNote(courseId)"
+                />
+              </label>
+            </li>
           }
           @if (term.courses.length === 0) {
             <li class="chip filler">general education</li>
