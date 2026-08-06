@@ -1,0 +1,403 @@
+/**
+ * A2 — Earliest-finish scheduler (the baseline). See docs/03-risk-model.md.
+ *
+ * Greedy layered simulation: each term, pick the eligible courses that unblock the most and are
+ * scarcest, fill up to the credit cap, and advance. This is the foundation the counterfactual
+ * delay engine (risk.ts) calls ~25 times per recompute.
+ */
+import { buildGraph, computeGraphMetrics, type CourseGraph, type GraphMetrics, pruneToRequired } from './graph';
+import { satisfies, type SatisfiesContext } from './prereq';
+import type {
+  Course,
+  CourseId,
+  CoursePool,
+  Program,
+  Requirement,
+  StudentState,
+  Term,
+  TermRef,
+  PlanResult,
+  PlannedTerm,
+} from './types';
+
+// ---------------------------------------------------------------------------
+// Term arithmetic
+// ---------------------------------------------------------------------------
+
+/**
+ * Advance to the next term. Calendar convention: Fall Y -> Spring (Y+1) -> [Summer (Y+1) if
+ * enabled] -> Fall (Y+1) -> Spring (Y+2) ... i.e. Spring/Summer/Fall share the same calendar year,
+ * and only the Fall -> Spring transition increments the year.
+ */
+export function advance(term: TermRef, willTakeSummer: boolean): TermRef {
+  switch (term.term) {
+    case 'FALL':
+      return { year: term.year + 1, term: 'SPRING' };
+    case 'SPRING':
+      return willTakeSummer ? { year: term.year, term: 'SUMMER' } : { year: term.year, term: 'FALL' };
+    case 'SUMMER':
+      return { year: term.year, term: 'FALL' };
+  }
+}
+
+const TERM_RANK: Record<Term, number> = { SPRING: 0, SUMMER: 1, FALL: 2 };
+
+/** Monotonic ordering key consistent with `advance()`. */
+export function termKey(term: TermRef): number {
+  return term.year * 3 + TERM_RANK[term.term];
+}
+
+export function isBefore(a: TermRef, b: TermRef): boolean {
+  return termKey(a) < termKey(b);
+}
+
+/** First term at or after `from` in which `course` is offered, or null if never offered. */
+export function nextOfferingAtOrAfter(course: Course, from: TermRef, willTakeSummer: boolean): TermRef | null {
+  if (course.offering.terms.length === 0) return null;
+  let t = from;
+  for (let i = 0; i <= 12; i++) {
+    if (course.offering.terms.includes(t.term)) return t;
+    t = advance(t, willTakeSummer);
+  }
+  return null;
+}
+
+/** Terms between `from` (exclusive) and the next term `offeredTerms` includes. Infinity if never. */
+function waitTermsAfter(offeredTerms: Term[], from: TermRef, willTakeSummer: boolean): number {
+  if (offeredTerms.length === 0) return Infinity;
+  let t = advance(from, willTakeSummer);
+  for (let i = 1; i <= 12; i++) {
+    if (offeredTerms.includes(t.term)) return i;
+    t = advance(t, willTakeSummer);
+  }
+  return Infinity;
+}
+
+/**
+ * waitTerms(c -> d): best-case terms between finishing `c` and starting `d`, choosing whichever of
+ * c's own offered terms minimizes the wait. A fall-only prereq with a fall-only dependent is 2, not 1.
+ */
+function minWaitTerms(c: Course, d: Course, willTakeSummer: boolean): number {
+  if (c.offering.terms.length === 0) return Infinity;
+  let best = Infinity;
+  const probeYear = 2000; // arbitrary; only the term-type transitions matter
+  for (const t of c.offering.terms) {
+    const wait = waitTermsAfter(d.offering.terms, { year: probeYear, term: t }, willTakeSummer);
+    best = Math.min(best, wait);
+  }
+  return best;
+}
+
+// ---------------------------------------------------------------------------
+// Requirement resolution
+// ---------------------------------------------------------------------------
+
+function resolveTrackRequirements(program: Program, trackId: string | undefined): Requirement[] {
+  const track = program.tracks?.find((t) => t.id === trackId);
+  return [...program.requirements, ...(track?.requirements ?? [])];
+}
+
+function matchPool(pool: CoursePool, catalog: Map<CourseId, Course>): CourseId[] {
+  const ids = new Set<CourseId>(pool.explicit ?? []);
+  if (pool.pattern) {
+    const { subject, minNumber, maxNumber, excludeCore } = pool.pattern;
+    for (const course of catalog.values()) {
+      if (course.subject !== subject) continue;
+      const num = Number.parseInt(course.number, 10);
+      if (minNumber !== undefined && num < minNumber) continue;
+      if (maxNumber !== undefined && num > maxNumber) continue;
+      if (excludeCore && ids.has(course.id)) continue;
+      if (course.flags.includes('GRADUATE') || course.flags.includes('ADMIN')) continue;
+      ids.add(course.id);
+    }
+  }
+  return [...ids];
+}
+
+/** Every course id any requirement could possibly need — used to prune the graph, not to schedule. */
+export function collectRequiredCourseIds(
+  program: Program,
+  trackId: string | undefined,
+  catalog: Map<CourseId, Course>,
+): Set<CourseId> {
+  const ids = new Set<CourseId>();
+  for (const req of resolveTrackRequirements(program, trackId)) {
+    switch (req.kind) {
+      case 'COURSE':
+        ids.add(req.course);
+        break;
+      case 'ONE_OF':
+        for (const bundle of req.options) for (const id of bundle) ids.add(id);
+        break;
+      case 'CHOOSE_CREDITS':
+        for (const id of matchPool(req.pool, catalog)) ids.add(id);
+        break;
+      case 'CREDIT_BUCKET':
+        break;
+    }
+  }
+  return ids;
+}
+
+/** Picks the ONE_OF bundle with the most progress already made (ties broken by declaration order). */
+function chooseOneOfBundle(options: CourseId[][], completed: Set<CourseId>): CourseId[] {
+  let best = options[0] ?? [];
+  let bestDone = -1;
+  for (const bundle of options) {
+    const done = bundle.filter((id) => completed.has(id)).length;
+    if (done > bestDone) {
+      bestDone = done;
+      best = bundle;
+    }
+  }
+  return best.filter((id) => !completed.has(id));
+}
+
+interface ElectivePool {
+  candidates: CourseId[];
+  creditsNeeded: number;
+}
+
+interface ResolvedRequirements {
+  neededCourses: Set<CourseId>;
+  electivePools: ElectivePool[];
+}
+
+function resolveRequirements(
+  program: Program,
+  trackId: string | undefined,
+  catalog: Map<CourseId, Course>,
+  completed: Set<CourseId>,
+): ResolvedRequirements {
+  const neededCourses = new Set<CourseId>();
+  const electivePools: ElectivePool[] = [];
+
+  for (const req of resolveTrackRequirements(program, trackId)) {
+    switch (req.kind) {
+      case 'COURSE':
+        if (!completed.has(req.course)) neededCourses.add(req.course);
+        break;
+
+      case 'ONE_OF': {
+        const alreadyDone = req.options.some((bundle) => bundle.every((id) => completed.has(id)));
+        if (!alreadyDone) {
+          for (const id of chooseOneOfBundle(req.options, completed)) neededCourses.add(id);
+        }
+        break;
+      }
+
+      case 'CHOOSE_CREDITS': {
+        const pool = matchPool(req.pool, catalog);
+        const completedCredits = pool
+          .filter((id) => completed.has(id))
+          .reduce((sum, id) => sum + (catalog.get(id)?.credits ?? 0), 0);
+        const creditsNeeded = Math.max(0, req.credits - completedCredits);
+        if (creditsNeeded > 0) {
+          electivePools.push({ candidates: pool.filter((id) => !completed.has(id)), creditsNeeded });
+        }
+        break;
+      }
+
+      case 'CREDIT_BUCKET':
+        break; // handled separately as unconstrained filler, see `totalGenEdCredits`
+    }
+  }
+
+  return { neededCourses, electivePools };
+}
+
+function totalGenEdCredits(program: Program, trackId: string | undefined): number {
+  return resolveTrackRequirements(program, trackId)
+    .filter((r): r is Extract<Requirement, { kind: 'CREDIT_BUCKET' }> => r.kind === 'CREDIT_BUCKET')
+    .reduce((sum, r) => sum + r.credits, 0);
+}
+
+// ---------------------------------------------------------------------------
+// Criticality (term-constrained longest remaining path)
+// ---------------------------------------------------------------------------
+
+function computeDepth(remaining: Set<CourseId>, graph: CourseGraph, willTakeSummer: boolean): Map<CourseId, number> {
+  const order = topoOrderWithin(remaining, graph);
+  const depth = new Map<CourseId, number>();
+
+  for (let i = order.length - 1; i >= 0; i--) {
+    const id = order[i];
+    const course = graph.courses.get(id);
+    if (!course) {
+      depth.set(id, 0);
+      continue;
+    }
+    const dependents = [...(graph.edges.get(id) ?? [])].filter((d) => remaining.has(d));
+    if (dependents.length === 0) {
+      depth.set(id, 0);
+      continue;
+    }
+    let best = 0;
+    for (const dId of dependents) {
+      const dCourse = graph.courses.get(dId);
+      if (!dCourse) continue;
+      const wait = minWaitTerms(course, dCourse, willTakeSummer);
+      const boundedWait = Number.isFinite(wait) ? wait : 99;
+      best = Math.max(best, boundedWait + (depth.get(dId) ?? 0));
+    }
+    depth.set(id, best);
+  }
+
+  return depth;
+}
+
+/** Topological order restricted to a subset of ids, reusing the already-cycle-free full graph edges. */
+function topoOrderWithin(subset: Set<CourseId>, graph: CourseGraph): CourseId[] {
+  const inDegree = new Map<CourseId, number>();
+  for (const id of subset) inDegree.set(id, 0);
+  for (const id of subset) {
+    for (const d of graph.edges.get(id) ?? []) {
+      if (subset.has(d)) inDegree.set(d, (inDegree.get(d) ?? 0) + 1);
+    }
+  }
+  const queue = [...inDegree.entries()].filter(([, deg]) => deg === 0).map(([id]) => id).sort();
+  const order: CourseId[] = [];
+  let cursor = 0;
+  while (cursor < queue.length) {
+    const u = queue[cursor++];
+    order.push(u);
+    const next: CourseId[] = [];
+    for (const v of graph.edges.get(u) ?? []) {
+      if (!subset.has(v)) continue;
+      const deg = (inDegree.get(v) ?? 0) - 1;
+      inDegree.set(v, deg);
+      if (deg === 0) next.push(v);
+    }
+    next.sort();
+    queue.push(...next);
+  }
+  return order;
+}
+
+// ---------------------------------------------------------------------------
+// Scheduling context (built once, reused across the ~25 runs A3 needs)
+// ---------------------------------------------------------------------------
+
+export interface SchedulingContext {
+  program: Program;
+  trackId?: string;
+  graph: CourseGraph;
+  metrics: GraphMetrics;
+}
+
+export function buildSchedulingContext(program: Program, courses: Course[], trackId?: string): SchedulingContext {
+  const fullGraph = buildGraph(courses);
+  const requiredIds = collectRequiredCourseIds(program, trackId, fullGraph.courses);
+  const graph = pruneToRequired(fullGraph, requiredIds);
+  const metrics = computeGraphMetrics(graph);
+  return { program, trackId, graph, metrics };
+}
+
+export interface ScheduleOptions {
+  /** Course -> earliest term it may be counted as completed. Used by risk.ts's counterfactual. */
+  notBefore?: Map<CourseId, TermRef>;
+}
+
+const MAX_TERMS = 20;
+
+export function schedule(state: StudentState, ctx: SchedulingContext, options: ScheduleOptions = {}): PlanResult {
+  const { program, trackId, graph, metrics } = ctx;
+  const catalog = graph.courses;
+  const notBefore = options.notBefore ?? new Map<CourseId, TermRef>();
+
+  const completed = new Set<CourseId>([...state.completed, ...state.inProgress]);
+  let term = state.startTerm;
+  const terms: PlannedTerm[] = [];
+  let genEdRemaining = totalGenEdCredits(program, trackId);
+  const unschedulable: CourseId[] = [];
+
+  for (let guard = 0; guard < MAX_TERMS; guard++) {
+    const resolved = resolveRequirements(program, trackId, catalog, completed);
+    const requirementsRemain =
+      resolved.neededCourses.size > 0 || resolved.electivePools.some((p) => p.creditsNeeded > 0) || genEdRemaining > 0;
+    if (!requirementsRemain) break;
+
+    const remainingForDepth = new Set<CourseId>(resolved.neededCourses);
+    for (const pool of resolved.electivePools) for (const id of pool.candidates) remainingForDepth.add(id);
+    const depth = computeDepth(remainingForDepth, graph, state.willTakeSummer);
+
+    const isEligible = (id: CourseId, alreadyPicked: CourseId[]): boolean => {
+      const course = catalog.get(id);
+      if (!course) return false;
+      if (!course.offering.terms.includes(term.term)) return false;
+      const earliest = notBefore.get(id);
+      if (earliest && isBefore(term, earliest)) return false;
+      const prereqCtx: SatisfiesContext = { completed, courses: catalog };
+      if (!satisfies(course.prereq, prereqCtx)) return false;
+      const coreqCtx: SatisfiesContext = { completed: new Set([...completed, ...alreadyPicked]), courses: catalog };
+      return satisfies(course.coreq, coreqCtx);
+    };
+
+    const picked: CourseId[] = [];
+    let creditsUsed = 0;
+
+    const eligibleRequired = [...resolved.neededCourses]
+      .filter((id) => isEligible(id, picked))
+      .sort((a, b) => {
+        const da = depth.get(a) ?? 0;
+        const db = depth.get(b) ?? 0;
+        if (db !== da) return db - da;
+        const downA = metrics.downstream.get(a)?.size ?? 0;
+        const downB = metrics.downstream.get(b)?.size ?? 0;
+        if (downB !== downA) return downB - downA;
+        return a.localeCompare(b);
+      });
+
+    for (const id of eligibleRequired) {
+      const course = catalog.get(id)!;
+      if (creditsUsed + course.credits > state.maxCreditsPerTerm) continue;
+      if (!isEligible(id, picked)) continue; // coreq may depend on courses picked earlier this loop
+      picked.push(id);
+      creditsUsed += course.credits;
+    }
+
+    for (const pool of resolved.electivePools) {
+      if (pool.creditsNeeded <= 0) continue;
+      const eligibleElectives = pool.candidates
+        .filter((id) => !picked.includes(id) && isEligible(id, picked))
+        .sort((a, b) => (depth.get(a) ?? 0) - (depth.get(b) ?? 0));
+      let poolCreditsThisTerm = 0;
+      for (const id of eligibleElectives) {
+        if (poolCreditsThisTerm >= pool.creditsNeeded) break;
+        const course = catalog.get(id)!;
+        if (creditsUsed + course.credits > state.maxCreditsPerTerm) continue;
+        picked.push(id);
+        creditsUsed += course.credits;
+        poolCreditsThisTerm += course.credits;
+      }
+    }
+
+    if (genEdRemaining > 0 && creditsUsed < state.maxCreditsPerTerm) {
+      const filler = Math.min(genEdRemaining, state.maxCreditsPerTerm - creditsUsed);
+      creditsUsed += filler;
+      genEdRemaining -= filler;
+    }
+
+    if (picked.length === 0 && resolved.neededCourses.size > 0) {
+      const anyEverOffered = [...resolved.neededCourses].some((id) => (catalog.get(id)?.offering.terms.length ?? 0) > 0);
+      if (!anyEverOffered) break; // nothing in remaining can ever be scheduled
+      // else: nothing offered *this* term specifically — record the (possibly filler-only) term and advance
+    }
+
+    terms.push({ term, courses: picked, credits: creditsUsed });
+    for (const id of picked) completed.add(id);
+    term = advance(term, state.willTakeSummer);
+  }
+
+  const finalResolved = resolveRequirements(program, trackId, catalog, completed);
+  for (const id of finalResolved.neededCourses) {
+    if (!unschedulable.includes(id)) unschedulable.push(id);
+  }
+
+  return {
+    terms,
+    graduationTerm: terms.length > 0 ? terms[terms.length - 1].term : null,
+    termsToGraduate: terms.length,
+    unschedulable,
+  };
+}
