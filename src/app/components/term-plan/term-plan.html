@@ -104,6 +104,9 @@
                   [confidence]="confidence(courseId)"
                   [assumedPrereqNote]="assumedPrereqNote(courseId)"
                 />
+                @if (isCritical(courseId)) {
+                  <span class="critical-label">critical path</span>
+                }
               </label>
             </li>
           }
