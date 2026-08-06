@@ -1,15 +1,86 @@
 @import 'tailwindcss';
 
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans:vf@latest/latin-wght-normal.woff2) format('woff2-variations');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/ibm-plex-mono@latest/latin-400-normal.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/ibm-plex-mono@latest/latin-500-normal.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/ibm-plex-mono@latest/latin-600-normal.woff2) format('woff2');
+}
+
 :root {
-  --bg: #0e1013;
-  --surface: #14171b;
-  --surface-raised: #1a1e23;
-  --border: #262b32;
-  --fg: #e8eaed;
-  --muted: #8a929c;
-  --accent: #4a9eff;
-  --alarm: #d1372e;
-  --warn: #c98a1c;
+  /* Ink & Ice palette */
+  --bg: #0a0f14;
+  --surface: #111820;
+  --surface-raised: #18212b;
+  --border: #24303c;
+  --fg: #e4edf4;
+  --muted: #91a3b2;
+  --muted-2: #5c6c79;
+  --accent: #5fe3d0;
+  --accent-dim: #1f5a54;
+  --text-on-accent: #04211d;
+  --alarm: #ff5a5a;
+  --warn: oklch(78% 0.16 70);
+  --warn-dim: oklch(32% 0.07 65);
+  --alarm-dim: oklch(30% 0.09 20);
+  --focus-ring: 0 0 0 3px oklch(78% 0.13 185 / 0.35);
+
+  /* type */
+  --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-data: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --text-display: 600 40px/1.1 var(--font-ui);
+  --text-title: 600 24px/1.25 var(--font-ui);
+  --text-subtitle: 600 17px/1.35 var(--font-ui);
+  --text-body: 400 15px/1.55 var(--font-ui);
+  --text-body-medium: 500 15px/1.55 var(--font-ui);
+  --text-caption: 500 12px/1.4 var(--font-ui);
+  --text-caption-upper: 600 11px/1.3 var(--font-ui);
+  --text-data-lg: 500 20px/1.2 var(--font-data);
+  --text-data: 500 13px/1.4 var(--font-data);
+  --text-data-sm: 400 11px/1.3 var(--font-data);
+  --tracking-caption: 0.06em;
+
+  /* spacing / shape */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-elevated: 0 4px 12px rgba(0, 0, 0, 0.5), 0 20px 48px rgba(0, 0, 0, 0.45);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --duration-fast: 120ms;
 }
 
 * {
@@ -25,12 +96,51 @@ body {
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-ui);
   font-size: 15px;
   line-height: 1.4;
 }
 
 code,
 .mono {
-  font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-family: var(--font-data);
+}
+
+input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.1em;
+  height: 1.1em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+input[type='checkbox']:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+input[type='checkbox']:checked::after {
+  content: '';
+  width: 0.3em;
+  height: 0.55em;
+  border: solid var(--text-on-accent);
+  border-width: 0 0.15em 0.15em 0;
+  transform: rotate(45deg) translate(-0.05em, -0.06em);
+}
+
+input[type='checkbox']:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+input[type='checkbox']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
