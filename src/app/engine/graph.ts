@@ -239,3 +239,34 @@ export function computeGraphMetrics(graph: CourseGraph): GraphMetrics {
 
   return { downstream, chainDepth };
 }
+
+export interface XrayEntry {
+  course: CourseId;
+  blocksCount: number;
+  chainDepth: number;
+  offeringScarcity: number;
+  bothTerms: boolean;
+  score: number;
+}
+
+/**
+ * Catalog-wide bottleneck ranking — no student data. Reuses the same structural metrics
+ * computeGraphMetrics already produces (fan-out, chain depth) plus term-offering scarcity, so it's
+ * cheap and doesn't depend on what a particular student has completed.
+ */
+export function computeXrayRanking(courses: Course[], metrics: GraphMetrics): XrayEntry[] {
+  const entries = courses.map((course): XrayEntry => {
+    const blocksCount = metrics.downstream.get(course.id)?.size ?? 0;
+    const depth = metrics.chainDepth.get(course.id) ?? 0;
+    const offeringScarcity = 1 / course.offering.terms.length;
+    return {
+      course: course.id,
+      blocksCount,
+      chainDepth: depth,
+      offeringScarcity,
+      bothTerms: course.offering.terms.length > 1,
+      score: blocksCount * offeringScarcity * (depth + 1),
+    };
+  });
+  return entries.sort((a, b) => b.score - a.score);
+}

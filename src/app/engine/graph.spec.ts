@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildGraph,
   computeGraphMetrics,
+  computeXrayRanking,
   extractPrereqCourseIds,
   pruneToRequired,
   topologicalOrder,
@@ -123,5 +124,27 @@ describe('computeGraphMetrics', () => {
     expect(metrics.chainDepth.get('A')).toBe(2);
     expect(metrics.chainDepth.get('B')).toBe(1);
     expect(metrics.chainDepth.get('C')).toBe(0);
+  });
+});
+
+describe('computeXrayRanking', () => {
+  it('ranks courses by blocks-count, scarcity, and chain depth without any student input', () => {
+    // A -> B -> C (A blocks 2, both terms). E is fall-only and blocks nothing.
+    const a = makeCourse('A');
+    const b = makeCourse('B', course('A'));
+    const c = makeCourse('C', course('B'));
+    const e = makeCourse('E', null, { offering: { terms: ['FALL'], source: 'DEFAULT_ASSUMED', confidence: 'LOW' } });
+    const graph = buildGraph([a, b, c, e]);
+    const metrics = computeGraphMetrics(graph);
+
+    const ranking = computeXrayRanking([...graph.courses.values()], metrics);
+
+    const byId = new Map(ranking.map((r) => [r.course, r]));
+    expect(byId.get('A')?.blocksCount).toBe(2);
+    expect(byId.get('A')?.bothTerms).toBe(true);
+    expect(byId.get('E')?.blocksCount).toBe(0);
+    expect(byId.get('E')?.bothTerms).toBe(false);
+    // Sorted descending by score.
+    expect(ranking[0].score).toBeGreaterThanOrEqual(ranking[ranking.length - 1].score);
   });
 });
