@@ -1,0 +1,17 @@
+:host {
+  position: fixed;
+  bottom: var(--space-5);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+}
+
+.toast {
+  background: var(--surface-raised);
+  border: 1px solid var(--accent);
+  color: var(--fg);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-elevated);
+  font: var(--text-body-medium);
+}

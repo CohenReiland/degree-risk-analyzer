@@ -40,6 +40,20 @@
   color: var(--muted-2);
 }
 
+.share-btn {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  padding: 0.4rem var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font: var(--text-body-medium);
+}
+
+.share-btn:hover {
+  border-color: var(--accent);
+}
+
 .help-btn {
   display: inline-flex;
   align-items: center;
