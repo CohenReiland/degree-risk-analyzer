@@ -89,21 +89,24 @@
 
 .tabs {
   display: flex;
-  gap: var(--space-2);
-  padding: var(--space-5) var(--space-6) 0;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-6) 0;
+  border-bottom: 1px solid var(--border);
 }
 
 .tabs button {
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
   color: var(--muted);
-  padding: 0.3rem var(--space-3);
-  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.1rem;
   cursor: pointer;
-  font: var(--text-caption);
+  font: var(--text-body-medium);
+  transition: color var(--duration-fast) var(--ease-out);
 }
 
 .tabs button.active {
   color: var(--fg);
-  border-color: var(--accent);
+  border-bottom-color: var(--accent);
 }
