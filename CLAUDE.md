@@ -246,15 +246,30 @@ before any future visual-alignment pass rather than re-deriving values from scre
   "you're clear to graduate" state, which does use accent as a celebratory highlight — that's an
   intentional one-off per the design brief, not a precedent for reusing accent as a fourth risk tier.
 
-**Net-new screens the design system's own handoff notes call for but that are *not* built** (flagged,
-not silently skipped — the handoff notes are external, not a repo file): an X-ray tab (catalog-wide
-bottleneck ranking, no student input), a
-cost-of-delay dollar figure next to the graduation date (needs a new cost-per-term input), and a
-"Share this plan" button + copy toast (the underlying URL-encoding already exists in
-`PlannerStore.loadFromUrl`/the router-sync effect — only the button/toast affordance is missing).
-*Worth prototyping later, not in scope now:* all three are real features/logic, not restyling, and
-conflict with this phase's "no logic changes" constraint — build them as their own scoped feature
-pass if requested, not folded into a future design-only pass.
+**Net-new screens the design system's own handoff notes called for** — an X-ray tab (catalog-wide
+bottleneck ranking, no student input), a cost-of-delay dollar figure next to the graduation date, and
+a "Share this plan" button + copy toast — **are now built**, in a separate feature pass after this
+phase's design/copy/empty-state polish, not folded into it:
+- **X-ray tab**: `computeXrayRanking` (`engine/graph.ts`) is a pure, student-independent function over
+  the same `GraphMetrics` (`downstream`/`chainDepth`) `computeGraphMetrics` already produces, plus
+  offering-term scarcity. `PlannerStore.xray` exposes it; `components/xray-list/` renders it as a 4th
+  tab. Score = `blocksCount * offeringScarcity * (chainDepth + 1)`.
+- **Cost of delay**: `PlannerStore.costPerTerm`/`setCostPerTerm` (user input, `plan-settings`) and
+  `costOfDelay` (computed: `costPerTerm * keystones()[0]?.delayIfFailed`, returning `null` — not `0`
+  — until a cost has been entered, so `risk-header` can omit the line rather than show a `$0`
+  placeholder). Uses the top-ranked keystone's `delayIfFailed`, not a sum across all critical-path
+  courses.
+- **Share this plan**: the URL-encoding was already done (`PlannerStore.loadFromUrl`/the router-sync
+  effect); this added the missing affordance — a header button that copies `window.location.href` and
+  a new `PlannerStore.toastMessage`/`showToastMessage` signal + `components/toast/` rendering it,
+  auto-clearing after ~2.5s. No new state service — the toast lives on `PlannerStore`, consistent with
+  "one state service."
+
+Live catalog ingestion (a *fourth* item from the same handoff notes) is **not** built — see
+`docs/11-catalog-ingestion-spec.md` for the full design (Stage-1 HTML extractor, the CORS
+serverless-function shape, new loading/review UI states). It stays a spec, not code, because it needs
+a live deployment target this phase still defers (below) — unlike the three items above, which run
+entirely client-side with no new infrastructure.
 
 ## Current scope (Polish phase — `docs/07-timeline.md`'s Aug 17–20 block)
 
@@ -282,10 +297,11 @@ In scope now:
 **Explicitly out of scope for this phase:** live deployment / hosting setup. Do not configure
 Vercel, Cloudflare Pages, or any other host, and do not assume a deployed URL exists — that's
 handled separately, later. Also still out of scope, unchanged from earlier phases: the live
-multi-school catalog-ingestion demo (P2/stretch, needs a Stage-1 HTML extractor that doesn't
-exist), and auth/database/live registration integration (never in scope, see `docs/01-scope.md`).
-The X-ray tab, cost-of-delay figure, and share-link toast are also out of scope here for the same
-reason — see "Design system source of truth" above for what they are and why they were deferred.
+multi-school catalog-ingestion demo (P2/stretch, needs a Stage-1 HTML extractor that doesn't exist —
+full design spec at `docs/11-catalog-ingestion-spec.md`, written but not implemented, since it needs
+the deployment step this paragraph defers), and auth/database/live registration integration (never in
+scope, see `docs/01-scope.md`). The X-ray tab, cost-of-delay figure, and share-link toast, previously
+listed here as deferred, are done — see "Design system source of truth" above for how.
 
 Never cut: the risk header + keystone list + preset students + offering editor. Those four are the
 product — see `docs/06-ui-spec.md`'s accessibility note that the keystone list and offering editor
