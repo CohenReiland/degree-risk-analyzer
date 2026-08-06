@@ -1,47 +1,49 @@
 :host {
   display: inline-flex;
   align-items: center;
-  gap: 0.4em;
+  gap: 0.5em;
 }
 
 .course-id {
-  font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-weight: 600;
+  font-family: var(--font-data);
+  font: var(--text-data);
 }
 
 .confidence {
-  font-size: 0.7em;
+  font: var(--text-data-sm);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 0.05em 0.4em;
-  border-radius: 2px;
-  border: 1px solid currentColor;
-  opacity: 0.75;
+  letter-spacing: var(--tracking-caption, 0.06em);
+  padding: 0.1em 0.55em;
+  border-radius: var(--radius-full, 999px);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
 }
 
 .confidence-high {
-  color: #2f6f4f;
+  color: var(--muted);
 }
 
 .confidence-reported,
 .confidence-medium {
-  color: var(--warn, #c98a1c);
+  color: var(--warn);
+  border-color: var(--warn-dim, var(--warn));
 }
 
 .confidence-assumed,
 .confidence-low {
-  color: var(--warn, #c98a1c);
+  color: var(--warn);
+  border-color: var(--warn-dim, var(--warn));
   border-style: dashed;
 }
 
 .assumed-prereq {
-  font-size: 0.7em;
+  font: var(--text-data-sm);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 0.05em 0.4em;
-  border-radius: 2px;
-  border: 1px dotted var(--warn, #c98a1c);
-  color: var(--warn, #c98a1c);
-  opacity: 0.75;
+  letter-spacing: var(--tracking-caption, 0.06em);
+  padding: 0.1em 0.55em;
+  border-radius: var(--radius-full, 999px);
+  background: var(--surface-raised);
+  border: 1px dashed var(--warn-dim, var(--warn));
+  color: var(--warn);
   cursor: help;
 }
