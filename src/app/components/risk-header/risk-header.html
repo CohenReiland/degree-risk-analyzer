@@ -1,4 +1,4 @@
-<header class="risk-header" [class]="'band-' + overallRisk().band.toLowerCase()">
+<header class="risk-header" [class]="'band-' + overallRisk().band.toLowerCase()" [class.complete]="isComplete()">
   <div class="headline">
     <div class="grad-line">
       <span class="eyebrow">{{ isComplete() ? "YOU'RE CLEAR TO GRADUATE" : 'ON TRACK FOR' }}</span>
@@ -15,8 +15,14 @@
   <p class="subline">
     @if (isComplete()) {
       Every degree requirement is satisfied. Congratulations.
+    } @else if (zeroSlackCount() === 0) {
+      {{ termsToGraduate() }} semester{{ termsToGraduate() === 1 ? '' : 's' }} remaining · Every remaining course has
+      room to slip a semester — nothing to worry about right now.
     } @else {
-      {{ termsToGraduate() }} semester{{ termsToGraduate() === 1 ? '' : 's' }} remaining · {{ subline() }}
+      {{ termsToGraduate() }} semester{{ termsToGraduate() === 1 ? '' : 's' }} remaining ·
+      <span class="risk-emphasis"
+        >{{ zeroSlackCount() }} remaining course{{ zeroSlackCount() === 1 ? '' : 's' }} with zero slack</span
+      >{{ sublineDetail() }}.
     }
   </p>
 </header>

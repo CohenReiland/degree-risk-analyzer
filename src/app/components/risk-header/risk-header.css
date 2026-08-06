@@ -1,25 +1,24 @@
 .risk-header {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid var(--border, #2a2f36);
-  background: var(--surface, #14171b);
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
 }
 
 .headline {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 1.75rem;
+  gap: var(--space-6);
 }
 
 .eyebrow {
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted, #8a929c);
-  margin-right: 0.5rem;
+  font: var(--text-caption-upper);
+  letter-spacing: var(--tracking-caption);
+  color: var(--muted);
+  margin-right: var(--space-2);
 }
 
 .grad-line,
@@ -29,35 +28,45 @@
 }
 
 .grad-term {
-  font-size: 2rem;
-  font-weight: 700;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-data);
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  font-weight: 600;
+  line-height: 1.05;
 }
 
 .risk-line .band {
-  font-size: 1.4rem;
-  font-weight: 700;
-  margin-right: 0.35rem;
+  font: var(--text-title);
+  margin-right: var(--space-2);
 }
 
 .risk-line .score {
-  color: var(--muted, #8a929c);
-  font-size: 1rem;
+  color: var(--muted);
+  font: var(--text-body);
 }
 
 .subline {
-  color: var(--muted, #8a929c);
-  font-size: 0.9rem;
+  color: var(--muted);
+  font: var(--text-body);
+}
+
+.risk-emphasis {
+  color: var(--alarm);
+  font-weight: 600;
 }
 
 .band-low .band {
-  color: var(--fg, #e8eaed);
+  color: var(--fg);
 }
 
 .band-moderate .band {
-  color: var(--warn, #c98a1c);
+  color: var(--warn);
 }
 
 .band-high .band {
-  color: var(--alarm, #d1372e);
+  color: var(--alarm);
+}
+
+.complete .eyebrow,
+.complete .grad-term {
+  color: var(--accent);
 }
