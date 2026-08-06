@@ -9,7 +9,8 @@
     @for (risk of visibleCourses(); track risk.course) {
       <li
         class="card"
-        [class.critical]="risk.slackTerms === 0"
+        [class]="'tier-' + tier(risk)"
+        [class.unschedulable]="!isFinite(risk.delayIfFailed)"
         [class.expanded]="expandedId() === risk.course"
         (click)="toggleExpanded(risk.course)"
       >
@@ -19,7 +20,7 @@
             [confidence]="confidence(risk.course)"
             [assumedPrereqNote]="risk.assumedPrereqNote"
           />
-          <span class="delay" [class.critical-text]="risk.slackTerms === 0">{{ delayLabel(risk) }}</span>
+          <span class="delay" [class]="'tier-text-' + tier(risk)">{{ delayLabel(risk) }}</span>
         </div>
         <p class="title">{{ courseTitle(risk.course) }}</p>
         <p class="meta">
