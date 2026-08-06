@@ -29,7 +29,7 @@ type SecondaryTab = 'graph' | 'courses' | 'plan';
   styleUrl: './app.css',
 })
 export class App {
-  protected readonly activeTab = signal<SecondaryTab>('courses');
+  protected readonly activeTab = signal<SecondaryTab>('graph');
 
   protected setTab(tab: SecondaryTab): void {
     this.activeTab.set(tab);
