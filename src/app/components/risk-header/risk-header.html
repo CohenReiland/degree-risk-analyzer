@@ -12,6 +12,11 @@
       </div>
     }
   </div>
+  @if (store.costOfDelay(); as cost) {
+    <p class="cost-of-delay">
+      Slipping on your riskiest course could cost you {{ cost | currency: 'USD' : 'symbol' : '1.0-0' }}.
+    </p>
+  }
   <p class="subline">
     @if (isComplete()) {
       Every degree requirement is satisfied. Congratulations.

@@ -49,6 +49,12 @@
   font: var(--text-body);
 }
 
+.cost-of-delay {
+  color: var(--muted);
+  font: var(--text-caption);
+  margin: 0;
+}
+
 .risk-emphasis {
   color: var(--alarm);
   font-weight: 600;

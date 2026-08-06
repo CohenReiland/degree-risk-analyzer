@@ -1,11 +1,12 @@
 import { Component, computed, inject } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
 
 import { GradTermDisplay } from '../grad-term-display/grad-term-display';
 import { PlannerStore } from '../../planner-store';
 
 @Component({
   selector: 'app-risk-header',
-  imports: [GradTermDisplay],
+  imports: [GradTermDisplay, CurrencyPipe],
   templateUrl: './risk-header.html',
   styleUrl: './risk-header.css',
 })

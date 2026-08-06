@@ -52,4 +52,15 @@
     />
     <span class="field-label">Willing to take summer courses</span>
   </label>
+
+  <label class="field">
+    <span class="field-label">Cost per term (optional)</span>
+    <input
+      type="number"
+      min="0"
+      placeholder="$"
+      [value]="store.costPerTerm() ?? ''"
+      (change)="onCostPerTermInput($event)"
+    />
+  </label>
 </section>
