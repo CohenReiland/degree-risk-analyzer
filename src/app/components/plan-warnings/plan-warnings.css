@@ -1,21 +1,21 @@
 .plan-warnings {
-  padding: 0.75rem 1.5rem;
-  border-bottom: 1px solid var(--border, #2a2f36);
-  background: var(--surface, #14171b);
+  padding: var(--space-3) var(--space-6);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
 }
 
 .plan-warnings ul {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
 }
 
 .plan-warnings li {
-  font-size: 0.85rem;
-  color: var(--warn, #c98a1c);
+  font: var(--text-body);
+  color: var(--warn);
   padding-left: 1.1rem;
   position: relative;
 }

@@ -1,40 +1,50 @@
 .preset-students {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  padding: 0 1.5rem 1.25rem;
+  gap: var(--space-3);
+  padding: 0 var(--space-6) var(--space-5);
 }
 
 .preset {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.15rem;
+  gap: var(--space-1);
   text-align: left;
-  background: var(--surface, #14171b);
-  border: 1px solid var(--border, #262b32);
-  border-radius: 4px;
-  padding: 0.5rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-3) var(--space-4);
   cursor: pointer;
   flex: 1 1 200px;
   max-width: 280px;
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 
 .preset:hover {
-  border-color: var(--accent, #4a9eff);
+  border-color: var(--accent);
+}
+
+.preset:active {
+  transform: scale(0.99);
 }
 
 .preset.active {
-  border-color: var(--accent, #4a9eff);
-  background: var(--surface-raised, #1a1e23);
+  border-color: var(--accent);
+  border-width: 1.5px;
+  background: var(--accent-dim);
+}
+
+.preset.active .label {
+  color: var(--accent);
 }
 
 .label {
-  font-weight: 600;
-  font-size: 0.85rem;
+  font: var(--text-body-medium);
 }
 
 .description {
-  font-size: 0.75rem;
-  color: var(--muted, #8a929c);
+  font: var(--text-caption);
+  color: var(--muted);
 }
