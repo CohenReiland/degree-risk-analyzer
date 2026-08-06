@@ -33,40 +33,44 @@
   </div>
 
   <div class="timeline">
-    @for (pastView of pastTermViews(); track termId(pastView.term)) {
-      <div
-        class="term past"
-        cdkDropList
-        [id]="termId(pastView.term)"
-        [cdkDropListData]="dropData(pastView.term)"
-        [cdkDropListConnectedTo]="allDropListIds()"
-        [cdkDropListEnterPredicate]="pastOrUnplacedPredicate"
-        (cdkDropListDropped)="onDrop($event)"
-      >
-        <div class="term-head">
-          <span class="term-name">{{ termLabel(pastView.term) }}</span>
+    @if (store.completed().size === 0) {
+      <p class="empty-history">No courses completed yet — here's the full plan from scratch.</p>
+    } @else {
+      @for (pastView of pastTermViews(); track termId(pastView.term)) {
+        <div
+          class="term past"
+          cdkDropList
+          [id]="termId(pastView.term)"
+          [cdkDropListData]="dropData(pastView.term)"
+          [cdkDropListConnectedTo]="allDropListIds()"
+          [cdkDropListEnterPredicate]="pastOrUnplacedPredicate"
+          (cdkDropListDropped)="onDrop($event)"
+        >
+          <div class="term-head">
+            <span class="term-name">{{ termLabel(pastView.term) }}</span>
+          </div>
+          <ul class="course-chips">
+            @for (courseId of pastView.courses; track courseId) {
+              <li class="chip" cdkDrag [cdkDragData]="courseId">
+                <label class="chip-check">
+                  <input type="checkbox" checked (change)="onToggleCompleted(courseId)" />
+                  <app-course-badge
+                    [courseId]="courseId"
+                    [confidence]="confidence(courseId)"
+                    [assumedPrereqNote]="assumedPrereqNote(courseId)"
+                  />
+                </label>
+              </li>
+            }
+            @if (pastView.courses.length === 0) {
+              <li class="chip empty">nothing recorded — drag a course here</li>
+            }
+          </ul>
         </div>
-        <ul class="course-chips">
-          @for (courseId of pastView.courses; track courseId) {
-            <li class="chip" cdkDrag [cdkDragData]="courseId">
-              <label class="chip-check">
-                <input type="checkbox" checked (change)="onToggleCompleted(courseId)" />
-                <app-course-badge
-                  [courseId]="courseId"
-                  [confidence]="confidence(courseId)"
-                  [assumedPrereqNote]="assumedPrereqNote(courseId)"
-                />
-              </label>
-            </li>
-          }
-          @if (pastView.courses.length === 0) {
-            <li class="chip empty">nothing recorded — drag a course here</li>
-          }
-        </ul>
-      </div>
+      }
     }
 
-    @if (pastTermViews().length > 0) {
+    @if (pastTermViews().length > 0 && store.completed().size > 0) {
       <div class="divider"><span>Now</span></div>
     }
 
@@ -96,7 +100,13 @@
         </div>
         <ul class="course-chips">
           @for (courseId of term.courses; track courseId) {
-            <li class="chip" [class]="'chip tier-' + tier(courseId)" cdkDrag [cdkDragData]="courseId">
+            <li
+              class="chip"
+              [class]="'chip tier-' + tier(courseId)"
+              [class.unschedulable]="isUnschedulable(courseId)"
+              cdkDrag
+              [cdkDragData]="courseId"
+            >
               <label class="chip-check">
                 <input type="checkbox" (change)="onToggleCompleted(courseId)" />
                 <app-course-badge
@@ -104,7 +114,9 @@
                   [confidence]="confidence(courseId)"
                   [assumedPrereqNote]="assumedPrereqNote(courseId)"
                 />
-                @if (tier(courseId) === 'critical') {
+                @if (isUnschedulable(courseId)) {
+                  <span class="unschedulable-label">⛔ unreachable</span>
+                } @else if (tier(courseId) === 'critical') {
                   <span class="critical-label">critical path</span>
                 }
               </label>

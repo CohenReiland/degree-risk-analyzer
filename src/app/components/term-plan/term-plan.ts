@@ -28,6 +28,7 @@ export class TermPlan {
 
   protected readonly terms = computed(() => this.store.baseline().terms);
   private readonly slackByCourse = computed(() => new Map(this.store.report().courses.map((c) => [c.course, c.slackTerms])));
+  private readonly unschedulableIds = computed(() => new Set(this.store.baseline().unschedulable));
 
   private readonly courseLookup = computed(() => {
     const map = new Map<string, Course>();
@@ -82,6 +83,10 @@ export class TermPlan {
   protected tier(courseId: string): RiskTier {
     const slack = this.slackByCourse().get(courseId);
     return slack === undefined ? 'stable' : riskTier(slack);
+  }
+
+  protected isUnschedulable(courseId: string): boolean {
+    return this.unschedulableIds().has(courseId);
   }
 
   protected confidence(courseId: string) {

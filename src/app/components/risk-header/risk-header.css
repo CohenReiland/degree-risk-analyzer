@@ -72,7 +72,19 @@
   color: var(--alarm);
 }
 
-.complete .eyebrow,
+.complete {
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  background: var(--surface-raised);
+}
+
+.complete .eyebrow {
+  font: var(--text-subtitle);
+  letter-spacing: normal;
+  color: var(--accent);
+}
+
 .complete .grad-term {
   color: var(--accent);
 }

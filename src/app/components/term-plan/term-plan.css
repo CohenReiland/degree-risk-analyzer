@@ -97,11 +97,31 @@ h2 {
   background: var(--alarm-dim);
 }
 
+.chip.unschedulable {
+  background: none;
+  border: 1px dashed var(--alarm);
+}
+
 .critical-label {
   margin-left: auto;
   font: var(--text-caption);
   color: var(--alarm);
   font-weight: 600;
+}
+
+.unschedulable-label {
+  margin-left: auto;
+  font: var(--text-caption);
+  color: var(--alarm);
+  font-weight: 600;
+}
+
+.empty-history {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font: var(--text-body);
+  font-style: italic;
+  margin: 0 0 var(--space-2);
 }
 
 .chip.filler {
