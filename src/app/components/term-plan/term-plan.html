@@ -1,0 +1,21 @@
+<section class="term-plan">
+  <h2>Plan</h2>
+  <div class="terms">
+    @for (term of terms(); track $index) {
+      <div class="term">
+        <div class="term-head">
+          <span class="term-name">{{ termLabel(term) }}</span>
+          <span class="term-credits">{{ term.credits }} cr</span>
+        </div>
+        <ul class="course-chips">
+          @for (courseId of term.courses; track courseId) {
+            <li class="chip" [class.critical]="isCritical(courseId)">{{ courseId }}</li>
+          }
+          @if (term.courses.length === 0) {
+            <li class="chip filler">general education</li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+</section>

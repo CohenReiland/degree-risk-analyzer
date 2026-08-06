@@ -1,0 +1,47 @@
+<div class="offering-editor">
+  <div class="bulk-presets">
+    <span class="eyebrow">Offering scenario</span>
+    <button
+      type="button"
+      class="preset-btn"
+      [class.active]="store.activeOfferingPreset() === 'OPTIMISTIC'"
+      (click)="applyOptimistic()"
+    >
+      Optimistic
+    </button>
+    <button
+      type="button"
+      class="preset-btn"
+      [class.active]="store.activeOfferingPreset() === 'REALISTIC'"
+      (click)="applyRealistic()"
+    >
+      Realistic
+    </button>
+  </div>
+
+  @if (selectedCourse(); as course) {
+    <div class="panel">
+      <div class="panel-head">
+        <app-course-badge [courseId]="course.id" [confidence]="course.offering.confidence" />
+        <button type="button" class="close" (click)="close()">×</button>
+      </div>
+      <p class="panel-title">{{ course.title }}</p>
+      <div class="term-toggles">
+        @for (term of terms; track term) {
+          <label class="term-toggle">
+            <input
+              type="checkbox"
+              [checked]="isChecked(term)"
+              [disabled]="isChecked(term) && course.offering.terms.length === 1"
+              (change)="toggleTerm(term)"
+            />
+            {{ term }}
+          </label>
+        }
+      </div>
+      @if (course.offering.note) {
+        <p class="note">{{ course.offering.note }}</p>
+      }
+    </div>
+  }
+</div>

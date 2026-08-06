@@ -1,2 +1,35 @@
-/* You can add global styles to this file, and also import other style files */
 @import 'tailwindcss';
+
+:root {
+  --bg: #0e1013;
+  --surface: #14171b;
+  --surface-raised: #1a1e23;
+  --border: #262b32;
+  --fg: #e8eaed;
+  --muted: #8a929c;
+  --accent: #4a9eff;
+  --alarm: #d1372e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+code,
+.mono {
+  font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}

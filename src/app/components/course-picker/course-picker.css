@@ -1,0 +1,67 @@
+.course-picker {
+  padding: 1.25rem 1.5rem;
+  max-width: 480px;
+}
+
+.search {
+  width: 100%;
+  background: var(--surface, #14171b);
+  border: 1px solid var(--border, #262b32);
+  border-radius: 4px;
+  color: var(--fg, #e8eaed);
+  padding: 0.4rem 0.6rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+}
+
+.group {
+  margin-bottom: 1rem;
+}
+
+.group-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.group-header h3 {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted, #8a929c);
+  margin: 0;
+}
+
+.select-all {
+  background: none;
+  border: none;
+  color: var(--accent, #4a9eff);
+  font-size: 0.75rem;
+  cursor: pointer;
+  padding: 0;
+}
+
+.course-list {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+}
+
+.course-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.course-id {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-weight: 600;
+  min-width: 5.5rem;
+}
+
+.course-title {
+  color: var(--muted, #8a929c);
+}

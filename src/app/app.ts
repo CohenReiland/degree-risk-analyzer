@@ -1,12 +1,25 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+
+import { RiskHeader } from './components/risk-header/risk-header';
+import { KeystoneList } from './components/keystone-list/keystone-list';
+import { PresetStudents } from './components/preset-students/preset-students';
+import { OfferingEditor } from './components/offering-editor/offering-editor';
+import { CoursePicker } from './components/course-picker/course-picker';
+import { TermPlan } from './components/term-plan/term-plan';
+import { PrereqGraph } from './components/prereq-graph/prereq-graph';
+
+type SecondaryTab = 'graph' | 'courses' | 'plan';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RiskHeader, KeystoneList, PresetStudents, OfferingEditor, CoursePicker, TermPlan, PrereqGraph],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
 export class App {
-  protected readonly title = signal('degree-risk-analyzer');
+  protected readonly activeTab = signal<SecondaryTab>('courses');
+
+  protected setTab(tab: SecondaryTab): void {
+    this.activeTab.set(tab);
+  }
 }

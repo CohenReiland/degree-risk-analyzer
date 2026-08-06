@@ -1,0 +1,63 @@
+.risk-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border, #2a2f36);
+  background: var(--surface, #14171b);
+}
+
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1.75rem;
+}
+
+.eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted, #8a929c);
+  margin-right: 0.5rem;
+}
+
+.grad-line,
+.risk-line {
+  display: flex;
+  align-items: baseline;
+}
+
+.grad-term {
+  font-size: 2rem;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.risk-line .band {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-right: 0.35rem;
+}
+
+.risk-line .score {
+  color: var(--muted, #8a929c);
+  font-size: 1rem;
+}
+
+.subline {
+  color: var(--muted, #8a929c);
+  font-size: 0.9rem;
+}
+
+.band-low .band {
+  color: var(--fg, #e8eaed);
+}
+
+.band-moderate .band {
+  color: #c98a1c;
+}
+
+.band-high .band {
+  color: var(--alarm, #d1372e);
+}

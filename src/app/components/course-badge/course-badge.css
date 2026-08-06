@@ -1,0 +1,35 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.course-id {
+  font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-weight: 600;
+}
+
+.confidence {
+  font-size: 0.7em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.05em 0.4em;
+  border-radius: 2px;
+  border: 1px solid currentColor;
+  opacity: 0.75;
+}
+
+.confidence-high {
+  color: #2f6f4f;
+}
+
+.confidence-reported,
+.confidence-medium {
+  color: #8a6d1c;
+}
+
+.confidence-assumed,
+.confidence-low {
+  color: #8a6d1c;
+  border-style: dashed;
+}
