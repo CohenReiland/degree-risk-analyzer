@@ -5,10 +5,13 @@
 > truth" section for the token/idiom detail this doc doesn't cover. The X-ray tab (P1) is built. The
 > empty/error states table below is implemented (`risk-header`'s celebratory clear-to-graduate
 > state, `term-plan`'s unschedulable-course marker and no-completed-courses message, `course-badge`
-> confidence badges). Copy pass against the table at the bottom is done. What's left against this
-> doc: a systematic pass confirming every row of the copy table below is reflected verbatim in the
-> UI (spot-checked so far, not exhaustively audited), and the mobile/accessibility section's claims
-> haven't been verified with real device/screen-reader testing — see `07-timeline.md`'s QA sweep.
+> confidence badges). Copy pass against the table at the bottom is done. Custom gen-ed cards on the
+> Plan tab are also built — see "Custom gen-ed cards on the Plan tab (built)" below; the manual
+> "Generate Schedule" button and click-to-inspect pieces of that same original idea remain unbuilt,
+> see the "Future idea" section further down. What's left against this doc: a systematic pass
+> confirming every row of the copy table below is reflected verbatim in the UI (spot-checked so far,
+> not exhaustively audited), and the mobile/accessibility section's claims haven't been verified
+> with real device/screen-reader testing — see `07-timeline.md`'s QA sweep.
 
 Design is 20% of the score, and the 2-minute video is the primary artifact most judges actually
 experience. Design the app around the demo path, not the other way around.
@@ -126,27 +129,34 @@ entire story without narration.
 
 ---
 
-## Future idea — manual plan generation and custom gen-ed cards on the Plan tab (not built, not scoped for this phase)
+## Custom gen-ed cards on the Plan tab (built)
+
+Originally spec'd as part of the "manual plan generation" future idea below; this piece was built
+first because it doesn't need that idea's harder architecture work (see the next section's intro).
+**No new tab** — it lives inside the existing `term-plan` (Plan tab) and replaces what was there.
+
+A card at the top of the Plan tab (`components/add-gen-ed-card/`) lets the student pick a credit
+count and click Add — it fills a term like any other scheduled course. This **fully replaced**
+`StudentState.genEdCreditsCompleted` and the old "gen-ed requirements collapse to one
+`CREDIT_BUCKET`" filler-scheduling logic in `engine/scheduler.ts` (per `CLAUDE.md`'s "Current
+simplifications" section): a `CustomCourse` (`{ id, credits }`) becomes a synthetic `Course` flagged
+`CUSTOM` and is scheduled into a term exactly like a real required course. Custom gen-ed cards are
+draggable/pinnable/completable on `term-plan` exactly like any other course card — same drag source,
+same `toggleCompleted`/`setPinnedTerm`/`pinWarnings` handling, plus their own delete control. Each
+preset seeds one pre-completed custom card carrying the credit total its old
+`genEdCreditsCompleted` value used to (18/30/33 for sophomore-on-track/junior-failed-gate/
+transfer-junior-standing). `CUSTOM`-flagged courses are excluded from the Keystone list and the
+X-ray tab — they're student-declared, not real catalog data.
+
+## Future idea — manual plan generation on the Plan tab (not built, not scoped for this phase)
 
 Raised post-polish-phase as a possible future direction. Not designed in full, not on
 `07-timeline.md`, and worth calling out specifically because it reverses a decision this doc just
 spent two sections praising: live recompute on `offering-editor`. **No new tab** — everything below
 lives inside the existing `term-plan` (Plan tab) and replaces pieces of what's there today, rather
-than adding alongside it. Whoever picks this up should not assume it is a small addition.
-
-### Custom gen-ed card
-
-A card, added directly on the Plan tab, where the student picks a credit count and clicks add — it
-then fills a term like any other scheduled course.
-
-This **fully replaces** `StudentState.genEdCreditsCompleted` (the "gen-ed requirements collapse to
-one `CREDIT_BUCKET`" simplification described in `CLAUDE.md`). Today a student enters one
-leftover-credit number and the scheduler bins-in filler credit against it. With this feature they'd
-instead add discrete custom cards directly into the plan, and the app would derive gen-ed progress
-from those cards instead of reading that one field — the single-number input and the
-`CREDIT_BUCKET` filler-scheduling logic in `engine/scheduler.ts` would need to be replaced, not
-layered alongside. Custom gen-ed cards are draggable/pinnable on `term-plan` exactly like any other
-course card — same drag source, same `setPinnedTerm`/`pinWarnings` handling.
+than adding alongside it. Whoever picks this up should not assume it is a small addition. (Custom
+gen-ed cards, originally part of this same idea, are now built — see the section above; what
+follows is only the two pieces that remain unbuilt.)
 
 ### Manual "Generate Schedule" — recompute stops being live, and is scoped to placement only
 
@@ -191,9 +201,10 @@ does not wait for "Generate Schedule" — only the resulting term-by-term reflow
   courses on `term-plan`, or whether those pins should survive it (see above). Not the same
   question as completion/offerings, which are now settled as always-immediate and never written by
   the button.
-- Does the X-ray tab (student-independent) need to account for custom gen-ed cards at all, or is
-  this purely a Plan/Courses-tab concept? Not yet decided — depends on details of how X-ray's
-  `computeXrayRanking` would need to treat a student-added card versus a catalog course.
+
+Resolved: whether the X-ray tab needs to account for custom gen-ed cards — no. `computeXrayRanking`
+excludes `CUSTOM`-flagged courses unconditionally (same reasoning as excluding `GRADUATE`/`ADMIN`
+flagged courses), since X-ray is meant to be a purely catalog-derived, student-independent view.
 
 ---
 

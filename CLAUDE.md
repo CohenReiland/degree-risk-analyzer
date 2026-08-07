@@ -2,28 +2,26 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-> **SCOPE NOTE (updated Aug 6):** Phase 1 (`src/app/engine/`), Phase 2 (the UI build), and Phase 3
+> **SCOPE NOTE (updated Aug 7):** Phase 1 (`src/app/engine/`), Phase 2 (the UI build), and Phase 3
 > (the offline Claude parser, `scripts/parse-prereqs.ts`, run for real against NDSU catalog data,
 > output committed — see "Data flow" below) are all complete and merged — pure TypeScript engine
-> with 159 passing specs (22 spec files, 1 skipped) as of `ng test`, full Angular UI wired to it.
+> with 168 passing specs (23 spec files, 1 skipped) as of `ng test`, full Angular UI wired to it.
 > The **Aug 17–20 polish phase** — design pass, copy pass, error/empty states — is *also* done: the
 > design-system alignment pass and the empty/error-state work below are both merged, and the X-ray
 > tab / cost-of-delay / share-link P1 stretch features are built on top of that. Actual build pace
 > ran far ahead of the calendar in `docs/07-timeline.md`; see that doc's status update for the full
-> picture. **One more feature is now queued ahead of submission mechanics:** manual "Generate
-> Schedule" plan placement + custom gen-ed cards, replacing live recompute and
-> `StudentState.genEdCreditsCompleted` on the Plan tab. Design is written but **not yet
-> implemented** — see `docs/06-ui-spec.md`'s "Future idea — manual plan generation and custom gen-ed
-> cards on the Plan tab" section and "Queued next" below for the full spec and the two open
-> questions it still leaves unresolved. **What's actually left, in priority order:**
-> 1. Build the Plan-tab manual scheduling + custom gen-ed cards feature (see "Queued next" below).
-> 2. A QA automation sweep (Playwright: mobile viewport checks, console-error sweep — no config
->    exists yet) and a manual incognito/slow-connection pass — run this *after* item 1 lands, so it
->    tests the final feature set rather than a moving target.
-> 3. Running `scripts/parse-prereqs.ts` against 2–3 other CourseLeaf schools for the scale-story
+> picture. **Custom gen-ed cards on the Plan tab are now built**, replacing
+> `StudentState.genEdCreditsCompleted` and the `CREDIT_BUCKET` filler mechanism entirely — see
+> "Current simplifications" and "Done, for reference" below. The other two pieces of that same
+> original idea — a manual "Generate Schedule" button and click-to-inspect reuse on the Plan tab —
+> are **not built** and remain an optional future enhancement, not a submission blocker; see "Queued
+> next (optional, not blocking)" below. **What's actually left, in priority order:**
+> 1. A QA automation sweep (Playwright: mobile viewport checks, console-error sweep — no config
+>    exists yet) and a manual incognito/slow-connection pass.
+> 2. Running `scripts/parse-prereqs.ts` against 2–3 other CourseLeaf schools for the scale-story
 >    screenshot (`docs/04-parser-spec.md`).
-> 4. The 500-word write-up and 2-minute demo video (`docs/09-submission-checklist.md`).
-> 5. Deployment and final submission.
+> 3. The 500-word write-up and 2-minute demo video (`docs/09-submission-checklist.md`).
+> 4. Deployment and final submission.
 >
 > **Deploying to a live URL is still explicitly deferred** — do not set up or touch hosting/
 > deployment until asked, even though it is now the last real blocker before submission.
@@ -117,18 +115,24 @@ when debugging the engine without going through the UI.
   calculation (full spec in `docs/03-risk-model.md`) would make the "N courses with zero slack"
   language in the risk header backed by real math instead of a proxy. Low priority — the current proxy
   is disclosed and already defensible — but worth a spike if a slow week ever shows up.
-- Gen-ed requirements collapse to one `CREDIT_BUCKET`, assumed takeable any term. The scheduler
-  biases this filler toward the first 4 terms of the *remaining* plan (roughly 2 years, matching how
-  real students clear gen-eds early) rather than spreading it wherever headroom exists for the whole
-  degree; leftover credits after that window still trickle in slowly so the bucket always empties.
-  `StudentState.genEdCreditsCompleted` lets a student subtract gen-ed credit already earned from the
-  target, entered as a single number, not individual courses.
-  **Queued for replacement, not just a future idea anymore:** the single-number field and its
-  `CREDIT_BUCKET` filler logic are being replaced by user-added "custom gen-ed cards" — discrete,
-  student-defined credit-bearing entries placed directly into the Plan tab like any other course
-  and summed for gen-ed progress instead of read from one field. This is a different approach than
-  the catalog-modeling idea below (no parser/catalog changes needed) and takes priority over it —
-  see "Queued next" further down and `docs/06-ui-spec.md`'s "Future idea" section for the full spec.
+- Gen-ed credit is tracked via student-added **custom gen-ed cards**, not a single completed-credit
+  number. `StudentState.genEdCreditsCompleted` and the old `CREDIT_BUCKET` filler-scheduling logic
+  in `engine/scheduler.ts` are gone; program `CREDIT_BUCKET` requirements are now fully inert (never
+  scheduled), but `SchedulingContext.totalGenEdCredits` still sums them as a reference target
+  (`components/add-gen-ed-card/` shows "N of ~39 credits added" against it). A custom card
+  (`CustomCourse` in `engine/types.ts`: just `{ id, credits }`) is converted to a synthetic `Course`
+  flagged `CUSTOM` (`customCourseToCourse` in `engine/scheduler.ts`) and scheduled into a term
+  exactly like any required course — draggable, pinnable, and completable on the Plan tab the same
+  way a real course is, via the same `toggleCompleted`/`setPinnedTerm`/`assignCompletedToTerm`
+  machinery (no special-casing needed, since those are already generic over `CourseId`).
+  `PlannerStore.customCourses`/`addCustomGenEdCard`/`removeCustomGenEdCard` hold and mutate the list,
+  layered onto the catalog the same way `offeringOverrides` already was — deliberately kept off
+  `StudentState` (see `docs/02-data-model.md`'s STATUS callout). `CUSTOM`-flagged courses are
+  excluded from `RiskReport.courses`/`keystones` (`risk.ts`) and from `computeXrayRanking`
+  (`graph.ts`) — they're student-declared, not real catalog data, and must never show up as a
+  risk/keystone/bottleneck row. Each preset seeds one pre-completed custom card
+  (`PRESET_CUSTOM_COURSES` in `src/app/data/preset-students.ts`) carrying the same credit totals the
+  old `genEdCreditsCompleted` values used (18/30/33).
   *Separately, still just an idea, not in scope:* tracking gen-ed progress at the individual
   **catalog** course level (which specific gen-ed a student took, not just a raw credit count) would
   need gen-ed courses added to the parsed catalog data and program requirements, which the parser
@@ -205,9 +209,9 @@ above.
 | 3 | `components/keystone-list/` | **The money component.** Ranked `CourseRisk[]` cards, sorted `delayIfFailed` desc, top 5 expandable. "Make it good, not fast." |
 | 4 | `components/preset-students/` | 3 buttons, written as characters (sophomore on-track / junior who failed a gate course / transfer with scattered credits) — this *is* the demo |
 | 5 | `components/course-picker/` | Searchable completion checkboxes, grouped by level |
-| 6 | `components/offering-editor/` | **The centerpiece interaction** (docs/06 promotes it above the graph). Fall/Spring/Summer toggle per course; the whole report recomputes live and the header's grad term animates (~400ms) to its new value. Two bulk presets: Optimistic (every course both terms) / Realistic (300/400s alternate, capstones locked). *This description is current-state; see "Queued next" below — the toggle itself will keep writing immediately, but the Plan tab's resulting term layout is moving behind a manual "Generate Schedule" button.* |
+| 6 | `components/offering-editor/` | **The centerpiece interaction** (docs/06 promotes it above the graph). Fall/Spring/Summer toggle per course; the whole report recomputes live and the header's grad term animates (~400ms) to its new value. Two bulk presets: Optimistic (every course both terms) / Realistic (300/400s alternate, capstones locked). *This description is current-state; see "Queued next (optional, not blocking)" below — if a manual "Generate Schedule" button is ever built, the toggle itself will keep writing immediately, but the Plan tab's resulting term layout would move behind that button.* |
 | 7 | `components/prereq-graph/` | Cytoscape.js + `cytoscape-dagre` wrapper. Critical path in red border/weight (`delayIfFailed > 0`, since A4 is skipped). Hover → highlight downstream subtree via `.successors()`. Init in `ngAfterViewInit` with a sized container; use an `effect()` that **restyles**, not rebuilds, on report change (rebuilding flickers). **Most cuttable piece** — the keystone list + offering editor already carry the demo without it. |
-| — | `components/term-plan/` | Secondary "Plan" tab — a continuous timeline: gen-ed progress, an "Unplaced" tray for completed courses with no assigned term, past terms (`entryTerm`..`startTerm`), a "Now" divider, then the projected schedule from `PlanResult` with critical-path courses marked. Every chip has a completion checkbox (same `toggleCompleted()` as the Courses tab) and is a CDK drag source; dropping reassigns via `assignCompletedToTerm`/`unassignCompleted` (past) or `setPinnedTerm` (future). **Being reworked** — see "Queued next" below: a manual "Generate Schedule" button, custom gen-ed cards, and click-to-inspect reusing the offering panel are all landing here. |
+| — | `components/term-plan/` | Secondary "Plan" tab — a continuous timeline: `components/add-gen-ed-card/` for adding custom gen-ed cards, an "Unplaced" tray for completed courses with no assigned term, past terms (`entryTerm`..`startTerm`), a "Now" divider, then the projected schedule from `PlanResult` with critical-path courses marked. Every chip has a completion checkbox (same `toggleCompleted()` as the Courses tab) and is a CDK drag source; dropping reassigns via `assignCompletedToTerm`/`unassignCompleted` (past) or `setPinnedTerm` (future) — custom gen-ed cards flow through all of this identically to a real course id, plus their own delete control (`removeCustomGenEdCard`). **Still queued, optional** — see "Queued next (optional, not blocking)" below: a manual "Generate Schedule" button and click-to-inspect reusing the offering panel are not built. |
 
 **Gate, Sunday night** (`docs/07`): can a stranger open the URL, click a preset, toggle a course
 fall-only, and watch the graduation term move? If yes, the submission exists; if no, stop
@@ -296,11 +300,12 @@ entirely client-side with no new infrastructure.
 
 ## Current scope (post-polish — everything through `docs/07-timeline.md`'s Aug 17–20 block is done)
 
-Engine (P0), UI (P0/P1), the offline Claude parser (P1-1), the design pass, the copy pass, and
-error/empty states are **all done and merged**. The app clears the "Sunday-night gate"
-(`docs/07-timeline.md`): a stranger can open it, click a preset, toggle a course fall-only, and
-watch the graduation term move. One more feature is queued on top of that baseline (below) before
-the remaining work becomes pure submission mechanics.
+Engine (P0), UI (P0/P1), the offline Claude parser (P1-1), the design pass, the copy pass,
+error/empty states, and custom gen-ed cards on the Plan tab are **all done and merged**. The app
+clears the "Sunday-night gate" (`docs/07-timeline.md`): a stranger can open it, click a preset,
+toggle a course fall-only, and watch the graduation term move. What's left is pure submission
+mechanics (below) plus one optional, non-blocking enhancement (see "Queued next (optional, not
+blocking)" further down).
 
 **Done, for reference (don't redo unless a real bug surfaces):**
 - **Design pass** — typography, spacing, color, mobile layout, aligned to the Critical Path Design
@@ -313,44 +318,48 @@ the remaining work becomes pure submission mechanics.
   callout, the "clear to graduate" celebratory state. See `06-ui-spec.md`'s empty/error table.
 - **X-ray tab, cost-of-delay figure, share-link toast** — see "Design system source of truth" above
   for how each was built.
+- **Custom gen-ed cards on the Plan tab** — see the "Current simplifications" gen-ed bullet above for
+  the full mechanism (`CustomCourse`, `customCourseToCourse`, `PlannerStore.customCourses`,
+  `components/add-gen-ed-card/`). This was the first, self-contained slice of the larger "manual plan
+  generation" idea in `docs/06-ui-spec.md`; the other two pieces of that idea (below) were
+  deliberately left out of this slice since they don't share its architecture.
 
-**Queued next (designed, not yet implemented) — Plan-tab manual scheduling + custom gen-ed cards:**
-Full design in `docs/06-ui-spec.md`'s "Future idea — manual plan generation and custom gen-ed cards
-on the Plan tab" section. No new tab — everything lands inside the existing `term-plan` component,
-replacing pieces of it rather than adding alongside:
+**Queued next (optional, not blocking) — Plan-tab manual "Generate Schedule" + click-to-inspect:**
+The two remaining pieces of `docs/06-ui-spec.md`'s "Future idea — manual plan generation and custom
+gen-ed cards on the Plan tab" section that custom gen-ed cards (above) did not need and did not
+build. Neither is required for submission — the app already clears the Sunday-night gate without
+them — so treat this as a nice-to-have, not a punch-list item:
 - A **"Generate Schedule" button** on the Plan tab. Term placement of not-yet-completed courses (and
-  unplaced custom gen-ed cards) stops recomputing live and only reflows when this is clicked.
-  **Scope is placement only** — it must never write `completed` or `offerings`; the completion
-  checkbox and Fall/Spring/Summer toggles keep applying immediately through their own controls, same
-  as today. Only the resulting term-by-term layout waits for the button.
-- **Custom gen-ed cards** — a card where the student picks a credit count and adds it directly into
-  the plan, filling a term like any real course, draggable/pinnable the same way. This **replaces**
-  `StudentState.genEdCreditsCompleted` and the `CREDIT_BUCKET` filler logic in `engine/scheduler.ts`
-  entirely, not alongside it (see the updated simplifications note above).
-- **Click-to-inspect on Plan tab** — clicking a `term-plan` card opens the same offering-term panel
-  that clicking a keystone row or graph node already opens, instead of a separate inspector.
-- Two open questions the design doesn't resolve yet, worth settling before writing code: whether the
-  reflow overrides a student's manually pinned/dragged placements, and whether the X-ray tab needs to
-  account for custom gen-ed cards at all.
+  unplaced custom gen-ed cards) would stop recomputing live and only reflow when this is clicked.
+  **Scope would be placement only** — it must never write `completed` or `offerings`; the completion
+  checkbox and Fall/Spring/Summer toggles would keep applying immediately through their own controls,
+  same as today. Only the resulting term-by-term layout would wait for the button.
+- **Click-to-inspect on Plan tab** — clicking a `term-plan` card would open the same offering-term
+  panel that clicking a keystone row or graph node already opens, instead of a separate inspector.
+- One open question the design doesn't resolve yet, worth settling before writing code: whether the
+  reflow overrides a student's manually pinned/dragged placements, or whether pins survive it. (The
+  other original open question — whether X-ray needs to account for custom gen-ed cards — is now
+  resolved: `computeXrayRanking` excludes `CUSTOM`-flagged courses unconditionally, see above.)
 - Architectural note: `PlannerStore.report` is currently one `computed()` derived from `studentState()`
   and `graph()` (see "`PlannerStore` — the one state service" above) — introducing a manual-trigger
   boundary for just the Plan tab's placement, while completion/offerings keep updating other views
-  (header, keystone list, graph, X-ray) live, means splitting that single reactive computation rather
-  than gating the whole store behind one button. Work this out before implementing, don't discover it
-  mid-build.
+  (header, keystone list, graph, X-ray) live, would mean splitting that single reactive computation
+  rather than gating the whole store behind one button. Work this out before implementing, don't
+  discover it mid-build. Custom gen-ed cards did not need this split — a custom card is just a new
+  kind of required course flowing through the existing live `report()`, the same way
+  `offeringOverrides` already does.
 
 **Actually still open, roughly in priority order:**
-1. **Build the queued feature above.**
-2. **QA sweep** — incognito, mobile viewport, slow-connection behavior. No Playwright config exists
+1. **QA sweep** — incognito, mobile viewport, slow-connection behavior. No Playwright config exists
    in the repo yet; automate what's automatable (viewport checks, console-error sweep) rather than
-   eyeballing. Run this after item 1 lands so it covers the final feature set.
-3. **Multi-school parser validation** — run `scripts/parse-prereqs.ts` against 2–3 other CourseLeaf
+   eyeballing.
+2. **Multi-school parser validation** — run `scripts/parse-prereqs.ts` against 2–3 other CourseLeaf
    schools and screenshot the output, per `docs/04-parser-spec.md`. No new code needed, just running
    the existing script against different raw strings; it's the strongest remaining piece of
    scale-story evidence for the write-up.
-4. **The write-up and video** — not started. `docs/09-submission-checklist.md` has the outline and
+3. **The write-up and video** — not started. `docs/09-submission-checklist.md` has the outline and
    script skeleton.
-5. **Deployment** — still explicitly deferred, see the scope note at the top of this file. This is
+4. **Deployment** — still explicitly deferred, see the scope note at the top of this file. This is
    the literal last blocker before a judge can open a URL, so it has to happen before submission
    regardless of how far ahead everything else is.
 
