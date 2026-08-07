@@ -1,7 +1,7 @@
 /**
  * The three demo preset students from docs/06-ui-spec.md's "Preset students" table.
  */
-import type { StudentState, TermRef } from '../engine/types';
+import type { CustomCourse, StudentState, TermRef } from '../engine/types';
 
 export type PresetId = 'sophomore-on-track' | 'junior-failed-gate' | 'transfer-junior-standing';
 
@@ -16,20 +16,20 @@ const BASE = {
   willTakeSummer: false,
 };
 
-// Gen-ed (CREDIT_BUCKET, 39 credits) is unconstrained filler the scheduler can pack into any term
-// with spare capacity — a deliberate, locked simplification (see CLAUDE.md's "Current
-// simplifications" and docs/03-risk-model.md's A4 note). At the default 15 credits/term, that
-// filler has enough slack to fully absorb a single course's setback for most students, so
-// delayIfFailed legitimately comes out at 0 even for genuinely important courses. A slightly
-// heavier 18-credit courseload — plausible for a junior/transfer trying to stay on pace — removes
-// enough of that slack for the real critical path to show through. sophomore-on-track keeps the 15
-// credit default since it's meant to read as the low-risk happy path either way.
+// Gen-ed credit load (formerly CREDIT_BUCKET filler, now a single pre-completed custom gen-ed card
+// per preset — see PRESET_CUSTOM_COURSES below) is a deliberate, locked simplification (see
+// CLAUDE.md's "Current simplifications" and docs/03-risk-model.md's A4 note). At the default 15
+// credits/term, a light courseload has enough slack to fully absorb a single course's setback for
+// most students, so delayIfFailed legitimately comes out at 0 even for genuinely important
+// courses. A slightly heavier 18-credit courseload — plausible for a junior/transfer trying to stay
+// on pace — removes enough of that slack for the real critical path to show through.
+// sophomore-on-track keeps the 15 credit default since it's meant to read as the low-risk happy
+// path either way.
 const CATCHING_UP_LOAD = 18;
 
 export const PRESET_STUDENTS: Record<PresetId, StudentState> = {
   'sophomore-on-track': {
     ...BASE,
-    genEdCreditsCompleted: 18, // roughly a year's worth done; freshman year is gen-ed-heavy
     completed: ['CSCI 160', 'CSCI 161', 'CSCI 213', 'CSCI 222', 'MATH 165', 'MATH 166'],
   },
   // Everything but CSCI 313 — the video's centerpiece. Courses that themselves require CSCI 313
@@ -37,7 +37,6 @@ export const PRESET_STUDENTS: Record<PresetId, StudentState> = {
   'junior-failed-gate': {
     ...BASE,
     maxCreditsPerTerm: CATCHING_UP_LOAD,
-    genEdCreditsCompleted: 30, // junior standing, most gen-ed cleared, ~9 of 39 remain
     completed: [
       'CSCI 160', 'CSCI 161', 'CSCI 213', 'CSCI 222', 'CSCI 336', 'CSCI 366', 'CSCI 372', 'CSCI 374',
       'CSCI 467', 'CSCI 474', 'MATH 165', 'MATH 166', 'STAT 367', 'STAT 368', 'MATH 129',
@@ -49,11 +48,20 @@ export const PRESET_STUDENTS: Record<PresetId, StudentState> = {
   'transfer-junior-standing': {
     ...BASE,
     maxCreditsPerTerm: CATCHING_UP_LOAD,
-    // Gen-eds transfer easily between institutions even when major-specific courses (CSCI 161/213)
-    // got skipped — exactly this preset's "scattered credits" premise.
-    genEdCreditsCompleted: 33,
     completed: ['CSCI 160', 'CSCI 222', 'CSCI 336', 'MATH 165', 'MATH 166', 'STAT 367'],
   },
+};
+
+// One lump pre-completed custom gen-ed card per preset, replacing the old genEdCreditsCompleted
+// single-number field. Same credit totals as before (see the comment above): 18 for
+// sophomore-on-track (roughly a year's worth, freshman year is gen-ed-heavy), 30 for
+// junior-failed-gate (junior standing, ~9 of 39 remain), 33 for transfer-junior-standing (gen-eds
+// transfer easily between institutions even when major-specific courses got skipped). Stable,
+// preset-scoped ids (not the runtime counter) keep this deterministic for tests.
+export const PRESET_CUSTOM_COURSES: Record<PresetId, CustomCourse[]> = {
+  'sophomore-on-track': [{ id: 'PRESET-GENED-sophomore-on-track', credits: 18 }],
+  'junior-failed-gate': [{ id: 'PRESET-GENED-junior-failed-gate', credits: 30 }],
+  'transfer-junior-standing': [{ id: 'PRESET-GENED-transfer-junior-standing', credits: 33 }],
 };
 
 export const DEFAULT_PRESET: PresetId = 'junior-failed-gate';
