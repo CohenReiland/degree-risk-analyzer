@@ -34,7 +34,6 @@ function makeState(overrides: Partial<StudentState> = {}): StudentState {
     startTerm: { year: 2026, term: 'FALL' },
     maxCreditsPerTerm: 15,
     willTakeSummer: false,
-    genEdCreditsCompleted: 0,
     ...overrides,
   };
 }
@@ -49,17 +48,19 @@ describe('engine against real NDSU CS B.S. seed data', () => {
     expect(courses.find((c) => c.id === 'CSCI 313')?.prereqRaw).toContain('CSCI 161');
   });
 
-  it('an empty completed set produces a full, unschedulable-free plan around 4 years (docs/03: baseline is 8 terms)', () => {
+  it('an empty completed set produces a full, unschedulable-free plan for the major-specific core', () => {
     const ctx = buildSchedulingContext(program, courses, 'standard');
     const result = schedule(makeState(), ctx);
 
     expect(result.unschedulable).toEqual([]);
-    // The exact term count is sensitive to scheduling-heuristic tie-breaks not fully pinned down
-    // by docs/03-risk-model.md (elective ordering, etc.); docs/03's target is 8 (four years,
-    // fall+spring only). We assert it lands in the right neighborhood rather than pinning the
-    // literal number, which would make this test brittle to reasonable heuristic changes.
-    expect(result.termsToGraduate).toBeGreaterThanOrEqual(7);
-    expect(result.termsToGraduate).toBeLessThanOrEqual(10);
+    // CREDIT_BUCKET (gen-ed filler) is now inert — see CLAUDE.md's "custom gen-ed cards" note —
+    // so this term count reflects only the major-specific COURSE/ONE_OF/CHOOSE_CREDITS core, not
+    // a full 4-year experience padded out with gen-ed credits (that padding is now a student-added
+    // custom gen-ed card, tested separately in scheduler.spec.ts). The exact term count is
+    // sensitive to scheduling-heuristic tie-breaks not fully pinned down by docs/03-risk-model.md
+    // (elective ordering, etc.), so we assert a neighborhood rather than a literal number.
+    expect(result.termsToGraduate).toBeGreaterThanOrEqual(4);
+    expect(result.termsToGraduate).toBeLessThanOrEqual(6);
   });
 
   it('a student who has everything but CSCI 445 (spring-only) needs 1-2 terms depending on parity', () => {
