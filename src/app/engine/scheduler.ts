@@ -11,6 +11,7 @@ import type {
   Course,
   CourseId,
   CoursePool,
+  CustomCourse,
   Program,
   Requirement,
   StudentState,
@@ -19,6 +20,24 @@ import type {
   PlanResult,
   PlannedTerm,
 } from './types';
+
+/** Converts a student-added custom gen-ed card into a real, schedulable `Course`. Offered every
+ *  term since it's unconstrained by definition — no prereqs/coreqs, no catalog data behind it. */
+export function customCourseToCourse(cc: CustomCourse): Course {
+  return {
+    id: cc.id,
+    subject: 'GENED',
+    number: cc.id,
+    title: 'Custom gen-ed credit',
+    credits: cc.credits,
+    prereq: null,
+    coreq: null,
+    prereqRaw: null,
+    coreqRaw: null,
+    offering: { terms: ['FALL', 'SPRING', 'SUMMER'], source: 'STUDENT_REPORTED', confidence: 'HIGH' },
+    flags: ['CUSTOM'],
+  };
+}
 
 // ---------------------------------------------------------------------------
 // Term arithmetic
@@ -120,11 +139,14 @@ function matchPool(pool: CoursePool, catalog: Map<CourseId, Course>): CourseId[]
   return [...ids];
 }
 
-/** Every course id any requirement could possibly need — used to prune the graph, not to schedule. */
+/** Every course id any requirement could possibly need — used to prune the graph, not to schedule.
+ *  `customCourseIds` are student-declared (custom gen-ed cards), not derived from any `Requirement`
+ *  node, so they're unioned in directly rather than resolved from `program`. */
 export function collectRequiredCourseIds(
   program: Program,
   trackId: string | undefined,
   catalog: Map<CourseId, Course>,
+  customCourseIds: Iterable<CourseId> = [],
 ): Set<CourseId> {
   const ids = new Set<CourseId>();
   for (const req of resolveTrackRequirements(program, trackId)) {
@@ -142,6 +164,7 @@ export function collectRequiredCourseIds(
         break;
     }
   }
+  for (const id of customCourseIds) ids.add(id);
   return ids;
 }
 
@@ -174,6 +197,7 @@ function resolveRequirements(
   trackId: string | undefined,
   catalog: Map<CourseId, Course>,
   completed: Set<CourseId>,
+  customCourseIds: Iterable<CourseId> = [],
 ): ResolvedRequirements {
   const neededCourses = new Set<CourseId>();
   const electivePools: ElectivePool[] = [];
@@ -205,8 +229,15 @@ function resolveRequirements(
       }
 
       case 'CREDIT_BUCKET':
-        break; // handled separately as unconstrained filler, see `totalGenEdCredits`
+        break; // inert — gen-ed progress now comes from custom gen-ed cards, not this bucket
     }
+  }
+
+  // Custom gen-ed cards (student-declared, not part of the program's requirement tree) are
+  // required exactly like a 'COURSE' requirement — this is what makes them flow through the
+  // normal eligibility/credit-cap/pin pipeline in schedule() with no special-casing there.
+  for (const id of customCourseIds) {
+    if (!completed.has(id)) neededCourses.add(id);
   }
 
   return { neededCourses, electivePools };
@@ -289,17 +320,33 @@ export interface SchedulingContext {
   trackId?: string;
   graph: CourseGraph;
   metrics: GraphMetrics;
-  /** Total CREDIT_BUCKET (gen-ed) credits for this program/track — single source of truth for both
-   *  the scheduler's own filler target and any UI display of the bucket total. */
+  /** Total CREDIT_BUCKET (gen-ed) credits for this program/track — no longer drives scheduling
+   *  (see customCourseIds below); kept only as a reference total for UI display, e.g. "N of ~39
+   *  credits added" against the sum of the student's custom gen-ed cards. */
   totalGenEdCredits: number;
+  /** Student-declared custom course ids (e.g. custom gen-ed cards) — required exactly like a
+   *  catalog 'COURSE' requirement, with no matching Requirement node. */
+  customCourseIds: Set<CourseId>;
 }
 
-export function buildSchedulingContext(program: Program, courses: Course[], trackId?: string): SchedulingContext {
+export function buildSchedulingContext(
+  program: Program,
+  courses: Course[],
+  trackId?: string,
+  customCourseIds: Iterable<CourseId> = [],
+): SchedulingContext {
   const fullGraph = buildGraph(courses);
-  const requiredIds = collectRequiredCourseIds(program, trackId, fullGraph.courses);
+  const requiredIds = collectRequiredCourseIds(program, trackId, fullGraph.courses, customCourseIds);
   const graph = pruneToRequired(fullGraph, requiredIds);
   const metrics = computeGraphMetrics(graph);
-  return { program, trackId, graph, metrics, totalGenEdCredits: totalGenEdCredits(program, trackId) };
+  return {
+    program,
+    trackId,
+    graph,
+    metrics,
+    totalGenEdCredits: totalGenEdCredits(program, trackId),
+    customCourseIds: new Set(customCourseIds),
+  };
 }
 
 export interface ScheduleOptions {
@@ -316,15 +363,6 @@ export interface ScheduleOptions {
 }
 
 const MAX_TERMS = 20;
-/** ~2 years (Fall+Spring) of the *remaining* plan — gen eds concentrate here, not calendar-aware. */
-const GEN_ED_FRONT_LOAD_TERMS = 4;
-/** Within the front-load window, reserve this fraction of a term's credit cap for gen-ed BEFORE
- *  required/elective courses claim the rest — a real priority claim, not just leftover headroom.
- *  Capped modestly (and only for 4 terms) so it can only ever nudge required coursework by roughly
- *  a term at worst, never spiral: unlike a post-window throttle, this can't make graduation slower
- *  than the un-front-loaded baseline, because outside the window gen-ed filler is byte-identical to
- *  the original always-fill-leftover-headroom behavior. */
-const GEN_ED_RESERVE_FRACTION = 0.3;
 
 export function schedule(state: StudentState, ctx: SchedulingContext, options: ScheduleOptions = {}): PlanResult {
   const { program, trackId, graph, metrics } = ctx;
@@ -337,13 +375,12 @@ export function schedule(state: StudentState, ctx: SchedulingContext, options: S
   const completed = new Set<CourseId>([...state.completed, ...state.inProgress]);
   let term = state.startTerm;
   const terms: PlannedTerm[] = [];
-  let genEdRemaining = Math.max(0, ctx.totalGenEdCredits - state.genEdCreditsCompleted);
   const unschedulable: CourseId[] = [];
 
   for (let guard = 0; guard < MAX_TERMS; guard++) {
-    const resolved = resolveRequirements(program, trackId, catalog, completed);
+    const resolved = resolveRequirements(program, trackId, catalog, completed, ctx.customCourseIds);
     const requirementsRemain =
-      resolved.neededCourses.size > 0 || resolved.electivePools.some((p) => p.creditsNeeded > 0) || genEdRemaining > 0;
+      resolved.neededCourses.size > 0 || resolved.electivePools.some((p) => p.creditsNeeded > 0);
     if (!requirementsRemain) break;
 
     const remainingForDepth = new Set<CourseId>(resolved.neededCourses);
@@ -401,17 +438,6 @@ export function schedule(state: StudentState, ctx: SchedulingContext, options: S
       creditsUsed += course.credits;
     }
 
-    // Reserve a modest slice of this term's remaining credits for gen-ed before required/elective
-    // courses claim the rest, but only within the front-load window — outside it, this adds nothing
-    // beyond whatever pins already claimed, so the filler pass below is unchanged from the original
-    // implementation.
-    const genEdReserve =
-      guard < GEN_ED_FRONT_LOAD_TERMS
-        ? Math.min(genEdRemaining, Math.max(0, Math.floor(state.maxCreditsPerTerm * GEN_ED_RESERVE_FRACTION) - creditsUsed))
-        : 0;
-    creditsUsed += genEdReserve;
-    genEdRemaining -= genEdReserve;
-
     const eligibleRequired = [...resolved.neededCourses]
       .filter((id) => isEligible(id, picked))
       .sort((a, b) => {
@@ -449,16 +475,10 @@ export function schedule(state: StudentState, ctx: SchedulingContext, options: S
       }
     }
 
-    if (genEdRemaining > 0 && creditsUsed < state.maxCreditsPerTerm) {
-      const filler = Math.min(genEdRemaining, state.maxCreditsPerTerm - creditsUsed);
-      creditsUsed += filler;
-      genEdRemaining -= filler;
-    }
-
     if (picked.length === 0 && resolved.neededCourses.size > 0) {
       const anyEverOffered = [...resolved.neededCourses].some((id) => (catalog.get(id)?.offering.terms.length ?? 0) > 0);
       if (!anyEverOffered) break; // nothing in remaining can ever be scheduled
-      // else: nothing offered *this* term specifically — record the (possibly filler-only) term and advance
+      // else: nothing offered *this* term specifically — record the empty term and advance
     }
 
     terms.push({ term, courses: picked, credits: creditsUsed });
@@ -466,7 +486,7 @@ export function schedule(state: StudentState, ctx: SchedulingContext, options: S
     term = advance(term, state.willTakeSummer);
   }
 
-  const finalResolved = resolveRequirements(program, trackId, catalog, completed);
+  const finalResolved = resolveRequirements(program, trackId, catalog, completed, ctx.customCourseIds);
   for (const id of finalResolved.neededCourses) {
     if (!unschedulable.includes(id)) unschedulable.push(id);
   }
