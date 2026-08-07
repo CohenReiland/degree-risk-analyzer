@@ -126,6 +126,77 @@ entire story without narration.
 
 ---
 
+## Future idea — manual plan generation and custom gen-ed cards on the Plan tab (not built, not scoped for this phase)
+
+Raised post-polish-phase as a possible future direction. Not designed in full, not on
+`07-timeline.md`, and worth calling out specifically because it reverses a decision this doc just
+spent two sections praising: live recompute on `offering-editor`. **No new tab** — everything below
+lives inside the existing `term-plan` (Plan tab) and replaces pieces of what's there today, rather
+than adding alongside it. Whoever picks this up should not assume it is a small addition.
+
+### Custom gen-ed card
+
+A card, added directly on the Plan tab, where the student picks a credit count and clicks add — it
+then fills a term like any other scheduled course.
+
+This **fully replaces** `StudentState.genEdCreditsCompleted` (the "gen-ed requirements collapse to
+one `CREDIT_BUCKET`" simplification described in `CLAUDE.md`). Today a student enters one
+leftover-credit number and the scheduler bins-in filler credit against it. With this feature they'd
+instead add discrete custom cards directly into the plan, and the app would derive gen-ed progress
+from those cards instead of reading that one field — the single-number input and the
+`CREDIT_BUCKET` filler-scheduling logic in `engine/scheduler.ts` would need to be replaced, not
+layered alongside. Custom gen-ed cards are draggable/pinnable on `term-plan` exactly like any other
+course card — same drag source, same `setPinnedTerm`/`pinWarnings` handling.
+
+### Manual "Generate Schedule" — recompute stops being live, and is scoped to placement only
+
+Today, per "The offering editor" above, *every* state change (completing a course, toggling an
+offering term) recomputes `PlannerStore.report` immediately and animates the header. This idea
+reverses that for the *plan layout* specifically: **term placement no longer updates until the
+student clicks a "Generate Schedule" button.** The button reflows the entire remaining plan —
+moving not-yet-completed required courses (and unplaced custom gen-ed cards) to new terms as
+needed — but its write scope stops there.
+
+**Generate Schedule must never change completion status or offered terms.** Marking a course
+complete (the checkbox) and toggling Fall/Spring/Summer on a course keep applying immediately,
+through their own controls, exactly as they do today — Generate Schedule only *reads* the current
+`completed` set and `offerings` map to decide where courses land; it does not write to either.
+Concretely: `schedule()`/`buildSchedulingContext()` stay pure functions of that state, and the
+button is the only thing invoking them — but nothing about completion or offerings routes through
+the button itself.
+
+This still trades against what this doc calls "the single most persuasive second of the demo" — a
+graduation date animating live as an offering toggle flips — since the *term-by-term layout* no
+longer moves until Generate Schedule is clicked, even though the toggle itself still registers
+instantly. Before building this, decide whether that demo moment survives becoming "toggle, see it
+register, then click Generate to see the plan actually shift" instead of one continuous animation.
+Not resolved here — flagging it so it isn't lost. Also still unresolved: whether the reflow is
+meant to override a student's manually pinned/dragged term placements, or whether pins should
+survive it.
+
+### Click-to-inspect on the Plan tab
+
+Clicking a course card in `term-plan` should open the same top-of-page offering-term panel that
+clicking a keystone row or graph node already opens (see "The offering editor" above) — one panel
+reused across Graph, Keystone list, and Plan, rather than a separate Plan-specific inspector.
+
+Separately, each plan card keeps its own small, dedicated "mark complete" control — a checkbox,
+distinct from the offering panel — so completing a course stays a single click on the card itself
+without first opening the term panel. That checkbox writes `completed` immediately, per above; it
+does not wait for "Generate Schedule" — only the resulting term-by-term reflow does.
+
+### Open questions this idea doesn't answer yet
+
+- Whether a full reflow on "Generate Schedule" is meant to override manually pinned/dragged
+  courses on `term-plan`, or whether those pins should survive it (see above). Not the same
+  question as completion/offerings, which are now settled as always-immediate and never written by
+  the button.
+- Does the X-ray tab (student-independent) need to account for custom gen-ed cards at all, or is
+  this purely a Plan/Courses-tab concept? Not yet decided — depends on details of how X-ray's
+  `computeXrayRanking` would need to treat a student-added card versus a catalog course.
+
+---
+
 ## Visual direction
 
 Avoid the default AI-app look. Specifically avoid: purple-to-blue gradients, glassmorphism cards,
