@@ -32,7 +32,6 @@ function makeState(overrides: Partial<StudentState> = {}): StudentState {
     startTerm: { year: 2026, term: 'FALL' },
     maxCreditsPerTerm: 3,
     willTakeSummer: false,
-    genEdCreditsCompleted: 0,
     ...overrides,
   };
 }
@@ -93,24 +92,23 @@ describe('delayIfFailed / generateRiskReport', () => {
     expect(delay).toBe(2);
   });
 
-  it('a course with slack (plenty of terms before it is needed) reports delayIfFailed 0 and slackTerms > 0', () => {
-    // B depends on A but is not needed until far later; A itself has generous offering and no one
-    // depends on it besides B, and B has its own slack before the (very far away) graduation term.
+  it('a course with slack (plenty of independent required courses to absorb a delay) reports delayIfFailed 0 and slackTerms > 0', () => {
+    // A has generous offering and no dependents. Several other independent, equally-unconstrained
+    // required courses fill out the rest of the plan (one per term, since maxCreditsPerTerm only
+    // fits one at a time) — that gives the scheduler enough freed-up terms elsewhere to absorb A
+    // being pushed back a term without changing the overall termsToGraduate.
     const a = makeCourse('A');
-    const filler = makeCourse('FILLER', {});
+    const buffers = ['B1', 'B2', 'B3', 'B4', 'B5'].map((id) => makeCourse(id));
     const program: Program = {
       id: 'p',
       institution: 'Test U',
       name: 'Test Program',
       catalogYear: '2026',
       degreeType: 'B.S.',
-      minTotalCredits: 3,
-      requirements: [
-        { kind: 'COURSE', course: 'A' },
-        { kind: 'CREDIT_BUCKET', credits: 30, label: 'Gen ed filler' },
-      ],
+      minTotalCredits: 18,
+      requirements: [a, ...buffers].map((c) => ({ kind: 'COURSE' as const, course: c.id })),
     };
-    const ctx = buildSchedulingContext(program, [a, filler]);
+    const ctx = buildSchedulingContext(program, [a, ...buffers]);
     const state = makeState({ maxCreditsPerTerm: 3 });
     const report = generateRiskReport(state, ctx);
     const aRisk = report.courses.find((c) => c.course === 'A')!;
@@ -174,6 +172,26 @@ describe('delayIfFailed / generateRiskReport', () => {
     const report = generateRiskReport(makeState(), ctx);
     expect(report.warnings.some((w) => w.includes('MISSING 999'))).toBe(true);
     expect(report.warnings.some((w) => w.includes('A') && w.includes('assumed'))).toBe(true);
+  });
+
+  it('excludes CUSTOM-flagged courses from courses/keystones even when scheduled in the baseline', () => {
+    const a = makeCourse('A');
+    const custom = makeCourse('CUSTOM-GENED-1', { flags: ['CUSTOM'] });
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a, custom], undefined, ['CUSTOM-GENED-1']);
+    const report = generateRiskReport(makeState({ maxCreditsPerTerm: 6 }), ctx);
+
+    expect(report.baseline.terms.some((t) => t.courses.includes('CUSTOM-GENED-1'))).toBe(true);
+    expect(report.courses.some((c) => c.course === 'CUSTOM-GENED-1')).toBe(false);
+    expect(report.keystones.some((c) => c.course === 'CUSTOM-GENED-1')).toBe(false);
   });
 });
 

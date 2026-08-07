@@ -255,7 +255,9 @@ export interface XrayEntry {
  * cheap and doesn't depend on what a particular student has completed.
  */
 export function computeXrayRanking(courses: Course[], metrics: GraphMetrics): XrayEntry[] {
-  const entries = courses.map((course): XrayEntry => {
+  // CUSTOM-flagged courses (student-added gen-ed cards) are not real catalog data — X-ray is a
+  // student-independent bottleneck view of the major and must never surface one.
+  const entries = courses.filter((course) => !course.flags.includes('CUSTOM')).map((course): XrayEntry => {
     const blocksCount = metrics.downstream.get(course.id)?.size ?? 0;
     const depth = metrics.chainDepth.get(course.id) ?? 0;
     const offeringScarcity = 1 / course.offering.terms.length;

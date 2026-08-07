@@ -147,4 +147,15 @@ describe('computeXrayRanking', () => {
     // Sorted descending by score.
     expect(ranking[0].score).toBeGreaterThanOrEqual(ranking[ranking.length - 1].score);
   });
+
+  it('excludes CUSTOM-flagged courses from the ranking', () => {
+    const a = makeCourse('A');
+    const custom = makeCourse('CUSTOM-GENED-1', null, { flags: ['CUSTOM'] });
+    const graph = buildGraph([a, custom]);
+    const metrics = computeGraphMetrics(graph);
+
+    const ranking = computeXrayRanking([...graph.courses.values()], metrics);
+
+    expect(ranking.some((r) => r.course === 'CUSTOM-GENED-1')).toBe(false);
+  });
 });
