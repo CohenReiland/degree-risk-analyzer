@@ -1,5 +1,15 @@
 # 02 — Data Model
 
+> **STATUS:** Implemented essentially as spec'd — `src/app/engine/types.ts` matches every type
+> below. A few additions made during the build, not originally spec'd here: `CourseFlag` gained
+> `STUB` (referenced-but-missing courses, per the canonicalization rule below), `Course` gained
+> `aliases?: CourseId[]`, `StudentState` gained `genEdCreditsCompleted: number` (the single-number
+> gen-ed-credit-completed control described in `CLAUDE.md`), `PlanResult` gained `pinWarnings:
+> string[]` (soft-validation notes for the Plan tab's drag-to-pin interaction) and
+> `graduationTerm` is nullable, and `CourseRisk` gained `assumedPrereqNote: string | null`. None of
+> these are breaking changes to the shapes below, just extensions — treat this file as accurate and
+> check `types.ts` directly only if you need the exact current field list.
+
 Design principle: **the schema is the scale story.** If a new school is a JSON file conforming to
 this, the product is portable by construction. Every type below is institution-agnostic.
 

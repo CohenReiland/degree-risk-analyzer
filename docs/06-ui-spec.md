@@ -1,5 +1,15 @@
 # 06 — UI Spec
 
+> **STATUS:** All P0 regions (header, graph, keystone list, offering editor, preset students) are
+> built and aligned to the Critical Path Design System — see `CLAUDE.md`'s "Design system source of
+> truth" section for the token/idiom detail this doc doesn't cover. The X-ray tab (P1) is built. The
+> empty/error states table below is implemented (`risk-header`'s celebratory clear-to-graduate
+> state, `term-plan`'s unschedulable-course marker and no-completed-courses message, `course-badge`
+> confidence badges). Copy pass against the table at the bottom is done. What's left against this
+> doc: a systematic pass confirming every row of the copy table below is reflected verbatim in the
+> UI (spot-checked so far, not exhaustively audited), and the mobile/accessibility section's claims
+> haven't been verified with real device/screen-reader testing — see `07-timeline.md`'s QA sweep.
+
 Design is 20% of the score, and the 2-minute video is the primary artifact most judges actually
 experience. Design the app around the demo path, not the other way around.
 

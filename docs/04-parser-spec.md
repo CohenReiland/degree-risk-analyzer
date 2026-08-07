@@ -1,5 +1,14 @@
 # 04 — Catalog Parser Spec
 
+> **STATUS:** Stage 1 (structural extraction) was done by hand for NDSU CSCI, not by a coded
+> extractor — that coded version now has a full spec at `docs/11-catalog-ingestion-spec.md` but
+> isn't built. Stage 2 (Claude prereq-string → tree, validation gate, caching) **is** built and has
+> been run for real: `scripts/parse-prereqs.ts` + `src/app/parsing/validate.ts`, output committed at
+> `src/assets/data/ndsu-cs-bs.courses.parsed.json`. The "action item" below — testing against 2-3
+> other CourseLeaf schools and screenshotting the output — has **not** been done yet; it's the
+> single highest-value remaining task for the write-up's scale claim, since it needs no new code,
+> just running the existing script against different raw strings.
+
 **This document contains the single strongest competitive advantage in the project.** Read the
 CourseLeaf section before deciding to cut it.
 

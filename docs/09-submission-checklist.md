@@ -1,11 +1,18 @@
 # 09 — Submission Checklist
 
+> **STATUS (Aug 6):** The app itself (engine, UI, parser, X-ray, cost of delay, share link) is
+> done — see `07-timeline.md`. None of the five required items below are done yet: no write-up
+> draft, no video, no deployed URL, no finalized tools list. These five are now the entire critical
+> path to submission. The tools list further down is stale (written before the Angular pivot) —
+> corrected version below.
+
 Five required items per the official FAQ. Missing any one disqualifies.
 
 - [ ] **Title and category** → "Critical Path" / Category 01: Degree Planning & Discovery
 - [ ] **500-word write-up** — what you built, the problem, who it's for
 - [ ] **2-minute demo video** — YouTube, Vimeo, or Loom
-- [ ] **Working link a judge can open** — live URL (plus the public GitHub repo)
+- [ ] **Working link a judge can open** — live URL (plus the public GitHub repo) — blocked on
+      deployment, see `07-timeline.md`
 - [ ] **List of every tool used**, AI included
 
 Eligibility confirmed: 18+, enrolled at a US institution, solo entry allowed, project built inside
@@ -90,10 +97,16 @@ limits builds credibility with judges who are higher-ed professionals and will s
 
 ## Tools list (draft — keep updated as you build)
 
-- Next.js, React, TypeScript, Tailwind CSS
-- React Flow (`@xyflow/react`), Dagre
-- Vercel (hosting)
-- **Claude (Anthropic API)** — prerequisite text parsing
+> Corrected below — the previous version of this list predated the Angular pivot and named the
+> wrong framework/graph library entirely.
+
+- Angular 19+ (standalone components, signals), TypeScript
+- Cytoscape.js + `cytoscape-dagre` — prereq graph rendering and layout
+- Tailwind CSS (installed; app styling is primarily hand-written CSS against design tokens)
+- Vitest — test runner (via `@angular/build:unit-test`)
+- Hosting: **not yet chosen** — deployment is deliberately deferred, fill this in once it happens
+- **Claude (Anthropic API, `claude-sonnet-4-6`)** — prerequisite text parsing (offline, build-time
+  script only, never in the request path)
 - **Claude Code** — development assistance
 - Data source: NDSU Academic Catalog 2025-2026 (CourseLeaf), publicly available
 

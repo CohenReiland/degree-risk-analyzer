@@ -1,5 +1,31 @@
 # 07 — Timeline
 
+> **STATUS UPDATE (Aug 6):** The plan below was written against a calendar that assumed roughly
+> 1–2 dev-hours per weeknight. Actual pace ran far ahead of that: everything scheduled through
+> **Aug 20** (engine, full UI build, offline Claude parser, design pass, copy pass, error/empty
+> states, plus all of the P1 stretch features — X-ray, cost of delay, shareable URL) is **already
+> done**, as of Aug 6, three days after the Aug 3 kickoff. The day-by-day breakdown below is kept for
+> the historical record and because the risk register and "one rule" at the bottom are still good
+> advice, but it no longer describes what's left to do. See "What's actually left" just below for
+> that.
+>
+> **What's actually left:**
+> - **Deployment** — still deliberately not started (`CLAUDE.md`'s scope note defers it explicitly).
+>   This needs to happen before submission regardless of how early the app is otherwise ready;
+>   there's no rubric credit for a URL nobody can open.
+> - **QA sweep automation** — `docs/06-ui-spec.md`'s incognito/mobile/slow-connection checks and a
+>   Playwright pass for viewport + console-error sweeps. Not started; no Playwright config exists
+>   in the repo yet.
+> - **Multi-school parser validation** — running `scripts/parse-prereqs.ts` against 2-3 other
+>   CourseLeaf schools and screenshotting the output, per `docs/04-parser-spec.md`. Highest-value
+>   remaining task for the write-up's scale claim; needs no new code.
+> - **The 500-word write-up and 2-minute video** — not started. Per the original plan these were
+>   meant to happen during the Aug 12–16 trip; given the compressed timeline they can start whenever
+>   convenient, but should still happen close to submission so the video reflects the final UI.
+> - **Submission itself** — `docs/09-submission-checklist.md`'s final checklist.
+> - Everything else in this document's day-by-day plan (Aug 4 through Aug 20) is done and doesn't
+>   need revisiting unless a bug surfaces.
+
 **Hard constraints:**
 - Away **Aug 12–16**, no meaningful dev time
 - Weeknights are **1–2 hours**, variable

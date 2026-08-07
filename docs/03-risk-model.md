@@ -1,5 +1,13 @@
 # 03 — Risk Model
 
+> **STATUS:** A0–A3 and A5–A6 are all implemented and tested (`engine/prereq.ts`, `graph.ts`,
+> `scheduler.ts`, `risk.ts`, plus `computeXrayRanking` in `graph.ts` for A6). A4 (true backward-pass
+> CPM slack) was skipped for MVP exactly as the time-budget shortcut below recommends — critical
+> path is derived from `delayIfFailed > 0`. It's noted in `CLAUDE.md` as a low-priority future
+> prototype, not a gap in this phase. All of the "test cases to write first" below exist as real
+> specs across `prereq.spec.ts`, `graph.spec.ts`, `scheduler.spec.ts`, `risk.spec.ts`, and
+> `ndsu-integration.spec.ts` (159 passing specs total as of Aug 6).
+
 This is the intellectual core. Build it first, before any UI. If this works, there is a product;
 if it does not, there is a pretty graph nobody needs.
 

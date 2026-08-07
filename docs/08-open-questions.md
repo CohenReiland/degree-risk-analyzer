@@ -102,6 +102,15 @@ weight.
 
 ## Still open
 
-- Q4 — solo or recruit someone for the design pass
+> **STATUS (Aug 6):** All three below are still genuinely open — none of these were resolved by
+> code, and code can't resolve them. Q4 is close to moot now: the design pass Q4 originally
+> floated splitting off to a teammate is already done solo (see `CLAUDE.md`'s design-system
+> section), so the main remaining argument for recruiting is gone. Q6 and Q7 are still live,
+> pre-submission decisions.
+
+- Q4 — solo or recruit someone for the design pass. Largely moot now — the design pass this
+  question was about is already done. Revisit only if there's a different reason to want a
+  teammate (e.g. splitting the write-up/video work).
 - Q6 — final name (working title: Critical Path)
-- Q7 — whether to email the department (recommended: yes, this week)
+- Q7 — whether to email the department (recommended: yes, this week) — no evidence in the repo
+  this was sent; still worth doing before the write-up, since a reply either way is quotable.

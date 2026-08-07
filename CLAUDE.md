@@ -2,13 +2,24 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-> **SCOPE NOTE:** Phase 1 (`src/app/engine/`) and Phase 2 (the UI build) are both complete and
-> merged — pure TypeScript engine with 45 passing specs, full Angular UI wired to it. Phase 3, the
-> Aug 10–11 parser, is also done: `scripts/parse-prereqs.ts` is built, has been run for real against
-> the NDSU catalog data, and its output is committed (see "Data flow" below). This file now covers
-> the **Aug 17–20 polish phase** per `docs/07-timeline.md`: a design pass, a copy pass, and
-> error/empty states — no logic changes. **Deploying to a live URL is explicitly deferred** (not
-> part of this phase's scope) — do not set up or touch hosting/deployment until asked.
+> **SCOPE NOTE (updated Aug 6):** Phase 1 (`src/app/engine/`), Phase 2 (the UI build), and Phase 3
+> (the offline Claude parser, `scripts/parse-prereqs.ts`, run for real against NDSU catalog data,
+> output committed — see "Data flow" below) are all complete and merged — pure TypeScript engine
+> with 159 passing specs (22 spec files, 1 skipped) as of `ng test`, full Angular UI wired to it.
+> The **Aug 17–20 polish phase** — design pass, copy pass, error/empty states — is *also* done: the
+> design-system alignment pass and the empty/error-state work below are both merged, and the X-ray
+> tab / cost-of-delay / share-link P1 stretch features are built on top of that. Actual build pace
+> ran far ahead of the calendar in `docs/07-timeline.md`; see that doc's status update for the full
+> picture. **What's actually left, in priority order:**
+> 1. A QA automation sweep (Playwright: mobile viewport checks, console-error sweep — no config
+>    exists yet) and a manual incognito/slow-connection pass.
+>    2. Running `scripts/parse-prereqs.ts` against 2–3 other CourseLeaf schools for the scale-story
+>    screenshot (`docs/04-parser-spec.md`).
+>    3. The 500-word write-up and 2-minute demo video (`docs/09-submission-checklist.md`).
+>    4. Deployment and final submission.
+>
+> **Deploying to a live URL is still explicitly deferred** — do not set up or touch hosting/
+> deployment until asked, even though it is now the last real blocker before submission.
 
 ## What this is
 
@@ -271,37 +282,46 @@ serverless-function shape, new loading/review UI states). It stays a spec, not c
 a live deployment target this phase still defers (below) — unlike the three items above, which run
 entirely client-side with no new infrastructure.
 
-## Current scope (Polish phase — `docs/07-timeline.md`'s Aug 17–20 block)
+## Current scope (post-polish — everything through `docs/07-timeline.md`'s Aug 17–20 block is done)
 
-Engine (P0), UI (P0/P1), and the offline Claude parser (P1-1) are all done and merged. What's left
-before submission is **polish, not new features** — the app already clears the "Sunday-night gate"
+Engine (P0), UI (P0/P1), the offline Claude parser (P1-1), the design pass, the copy pass, and
+error/empty states are **all done and merged**. The app clears the "Sunday-night gate"
 (`docs/07-timeline.md`): a stranger can open it, click a preset, toggle a course fall-only, and
-watch the graduation term move.
+watch the graduation term move. What's left is no longer feature work or polish — it's the
+submission mechanics themselves.
 
-In scope now:
-- **Design pass** — typography, spacing, color, mobile layout. No logic changes. Re-check against
-  `docs/06-ui-spec.md`'s visual direction (see above): restrained palette, alarm red reserved for
-  the critical path only, monospace course codes, no decorative animation. The alignment against the
-  Critical Path Design System project (see "Design system source of truth" above) — token values,
-  three-tier risk color, Card/Switch/Tabs idioms — is done; remaining design-pass work is incremental
-  polish against that same source, not a new token/idiom pass.
-- **Copy pass** — every label/message read like a person telling a friend something useful, not a
-  dashboard. Full before/after table in `docs/06-ui-spec.md`. Never imply judgment of the student —
-  a course is a bottleneck, the student isn't "at risk."
-- **Error and empty states** — what renders before a preset is picked, what a course search with no
-  matches looks like, what an unschedulable/cycle warning looks like in the UI. These are gaps, not
-  regressions: Phase 2 optimized for the demo path, not every edge.
-- **QA sweep** — incognito, mobile viewport, slow-connection behavior. Automate what's automatable
-  (Playwright: viewport checks, console-error sweep) rather than eyeballing.
+**Done, for reference (don't redo unless a real bug surfaces):**
+- **Design pass** — typography, spacing, color, mobile layout, aligned to the Critical Path Design
+  System project (see "Design system source of truth" above): token values, three-tier risk color,
+  Card/Switch/Tabs idioms.
+- **Copy pass** — every label/message reads like a person telling a friend something useful, per
+  the before/after table in `docs/06-ui-spec.md`. Never imply judgment of the student — a course is
+  a bottleneck, the student isn't "at risk."
+- **Error and empty states** — what renders before a preset is picked, an unschedulable-course
+  callout, the "clear to graduate" celebratory state. See `06-ui-spec.md`'s empty/error table.
+- **X-ray tab, cost-of-delay figure, share-link toast** — see "Design system source of truth" above
+  for how each was built.
 
-**Explicitly out of scope for this phase:** live deployment / hosting setup. Do not configure
-Vercel, Cloudflare Pages, or any other host, and do not assume a deployed URL exists — that's
-handled separately, later. Also still out of scope, unchanged from earlier phases: the live
-multi-school catalog-ingestion demo (P2/stretch, needs a Stage-1 HTML extractor that doesn't exist —
-full design spec at `docs/11-catalog-ingestion-spec.md`, written but not implemented, since it needs
-the deployment step this paragraph defers), and auth/database/live registration integration (never in
-scope, see `docs/01-scope.md`). The X-ray tab, cost-of-delay figure, and share-link toast, previously
-listed here as deferred, are done — see "Design system source of truth" above for how.
+**Actually still open, roughly in priority order:**
+1. **QA sweep** — incognito, mobile viewport, slow-connection behavior. No Playwright config exists
+   in the repo yet; automate what's automatable (viewport checks, console-error sweep) rather than
+   eyeballing.
+2. **Multi-school parser validation** — run `scripts/parse-prereqs.ts` against 2–3 other CourseLeaf
+   schools and screenshot the output, per `docs/04-parser-spec.md`. No new code needed, just running
+   the existing script against different raw strings; it's the strongest remaining piece of
+   scale-story evidence for the write-up.
+3. **The write-up and video** — not started. `docs/09-submission-checklist.md` has the outline and
+   script skeleton.
+4. **Deployment** — still explicitly deferred, see the scope note at the top of this file. This is
+   the literal last blocker before a judge can open a URL, so it has to happen before submission
+   regardless of how far ahead everything else is.
+
+**Still explicitly out of scope, unchanged from earlier phases:** live deployment / hosting setup
+until asked (see the scope note at top); the live multi-school catalog-ingestion demo (P2/stretch,
+needs a Stage-1 HTML extractor that doesn't exist — full design spec at
+`docs/11-catalog-ingestion-spec.md`, written but not implemented, since it needs the deployment step
+this file defers); and auth/database/live registration integration (never in scope, see
+`docs/01-scope.md`).
 
 Never cut: the risk header + keystone list + preset students + offering editor. Those four are the
 product — see `docs/06-ui-spec.md`'s accessibility note that the keystone list and offering editor

@@ -1,5 +1,18 @@
 # 05 — Architecture (Angular)
 
+> **STATUS:** Stack, repo layout, and the engine/UI split are all implemented as described below —
+> Angular 19+ standalone components, signals-only state in `PlannerStore`, pure `engine/` with no
+> Angular imports, Cytoscape + dagre for the graph. One deviation from this doc worth knowing: the
+> stack table below lists Tailwind CSS for styling; Tailwind is installed and imported
+> (`@import 'tailwindcss'` in `src/styles.css`) but components don't use its utility classes in
+> templates — actual styling is hand-written CSS keyed to a design-token system (`--bg`, `--fg`,
+> `--accent`, etc. in `src/styles.css`) aligned to the Critical Path Design System, see `CLAUDE.md`'s
+> "Design system source of truth" section. Tailwind is effectively vestigial at this point; worth a
+> driveby removal if anyone touches build config, not worth a special pass on its own.
+> `@angular/cdk` was added later for the Plan tab's drag-and-drop, which this doc doesn't mention.
+> **Deployment (the last row of the stack table, and the deployment checklist at the bottom) has not
+> happened** — deliberately deferred per `CLAUDE.md`'s scope note, not a gap in this phase's work.
+
 Guiding constraint: **a judge must open one URL and have it work.** No login, no database, no
 setup, no cold start.
 
