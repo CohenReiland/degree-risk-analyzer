@@ -1,4 +1,4 @@
-.gen-ed-progress {
+.add-gen-ed-card {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -11,8 +11,12 @@
   white-space: nowrap;
 }
 
-.gen-ed-progress input[type='number'] {
-  width: 4.5rem;
+.unit {
+  white-space: nowrap;
+}
+
+.add-gen-ed-card input[type='number'] {
+  width: 4rem;
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -22,12 +26,27 @@
   font-family: var(--font-ui);
 }
 
-.gen-ed-progress input:focus {
+.add-gen-ed-card input:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: var(--focus-ring);
 }
 
+.add-gen-ed-card button {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  padding: 0.25rem var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font: var(--text-caption);
+}
+
+.add-gen-ed-card button:hover {
+  border-color: var(--accent);
+}
+
 .of-total {
   white-space: nowrap;
+  margin-left: auto;
 }

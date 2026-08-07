@@ -1,0 +1,12 @@
+<div class="add-gen-ed-card">
+  <span class="label">General education</span>
+  <input
+    type="number"
+    min="1"
+    [value]="creditInput()"
+    (change)="onCreditInputChange($event)"
+  />
+  <span class="unit">credits</span>
+  <button type="button" (click)="addCard()">Add</button>
+  <span class="of-total">{{ addedCredits() }} of ~{{ total() }} credits added</span>
+</div>
