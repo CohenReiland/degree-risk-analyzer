@@ -2,11 +2,11 @@ import { Service, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { NDSU_CS_BS_COURSES, NDSU_CS_BS_PROGRAM } from './data/ndsu-cs-bs.dataset';
-import { DEFAULT_PRESET, PRESET_ENTRY_TERMS, PRESET_STUDENTS, type PresetId } from './data/preset-students';
-import { advance, buildSchedulingContext, termKey } from './engine/scheduler';
+import { DEFAULT_PRESET, PRESET_CUSTOM_COURSES, PRESET_ENTRY_TERMS, PRESET_STUDENTS, type PresetId } from './data/preset-students';
+import { advance, buildSchedulingContext, customCourseToCourse, termKey } from './engine/scheduler';
 import { generateRiskReport } from './engine/risk';
 import { computeXrayRanking } from './engine/graph';
-import type { Course, CourseId, Offering, RiskReport, StudentState, Term, TermRef } from './engine/types';
+import type { Course, CourseId, CustomCourse, Offering, RiskReport, StudentState, Term, TermRef } from './engine/types';
 
 type OfferingPresetId = 'OPTIMISTIC' | 'REALISTIC';
 
@@ -61,7 +61,7 @@ export class PlannerStore {
   readonly trackId = signal<string | undefined>('standard');
   readonly maxCreditsPerTerm = signal(15);
   readonly willTakeSummer = signal(false);
-  readonly genEdCreditsCompleted = signal(0);
+  readonly customCourses = signal<CustomCourse[]>([]);
   readonly startTerm = signal<TermRef>({ year: 2026, term: 'FALL' });
   readonly offeringOverrides = signal<Map<CourseId, Term[]>>(new Map());
   readonly activePreset = signal<PresetId | null>(null);
@@ -73,8 +73,13 @@ export class PlannerStore {
   readonly costPerTerm = signal<number | null>(null);
   readonly toastMessage = signal<string | null>(null);
 
-  readonly courses = computed<Course[]>(() => applyOfferingOverrides(NDSU_CS_BS_COURSES, this.offeringOverrides()));
-  readonly ctx = computed(() => buildSchedulingContext(NDSU_CS_BS_PROGRAM, this.courses(), this.trackId()));
+  readonly courses = computed<Course[]>(() => [
+    ...applyOfferingOverrides(NDSU_CS_BS_COURSES, this.offeringOverrides()),
+    ...this.customCourses().map(customCourseToCourse),
+  ]);
+  readonly ctx = computed(() =>
+    buildSchedulingContext(NDSU_CS_BS_PROGRAM, this.courses(), this.trackId(), this.customCourses().map((c) => c.id)),
+  );
   readonly studentState = computed<StudentState>(() => ({
     completed: [...this.completed()],
     inProgress: [...this.inProgress()],
@@ -83,7 +88,6 @@ export class PlannerStore {
     startTerm: this.startTerm(),
     maxCreditsPerTerm: this.maxCreditsPerTerm(),
     willTakeSummer: this.willTakeSummer(),
-    genEdCreditsCompleted: this.genEdCreditsCompleted(),
   }));
   readonly report = computed<RiskReport>(() =>
     generateRiskReport(this.studentState(), this.ctx(), { pinnedTerm: this.pinnedTerms() }),
@@ -179,12 +183,13 @@ export class PlannerStore {
     this.startTerm.set(state.startTerm);
     this.maxCreditsPerTerm.set(state.maxCreditsPerTerm);
     this.willTakeSummer.set(state.willTakeSummer);
-    this.genEdCreditsCompleted.set(state.genEdCreditsCompleted);
     this.entryTerm.set(PRESET_ENTRY_TERMS[preset]);
     this.offeringOverrides.set(new Map());
     this.activeOfferingPreset.set(null);
     this.pinnedTerms.set(new Map());
     this.completedTermAssignments.set(new Map());
+    this.customCourses.set(PRESET_CUSTOM_COURSES[preset]);
+    this.completed.update((set) => new Set([...set, ...PRESET_CUSTOM_COURSES[preset].map((c) => c.id)]));
     this.activePreset.set(preset);
   }
 
@@ -231,8 +236,25 @@ export class PlannerStore {
     this.activePreset.set(null);
   }
 
-  setGenEdCreditsCompleted(n: number): void {
-    this.genEdCreditsCompleted.set(Math.max(0, n));
+  private nextCustomCourseSeq = 1;
+
+  addCustomGenEdCard(credits: number): void {
+    if (!Number.isFinite(credits) || credits <= 0) return;
+    const id = `CUSTOM-GENED-${this.nextCustomCourseSeq++}`;
+    this.customCourses.update((list) => [...list, { id, credits }]);
+    this.activePreset.set(null);
+  }
+
+  removeCustomGenEdCard(id: CourseId): void {
+    this.customCourses.update((list) => list.filter((c) => c.id !== id));
+    this.completed.update((set) => {
+      if (!set.has(id)) return set;
+      const next = new Set(set);
+      next.delete(id);
+      return next;
+    });
+    this.pinnedTerms.update((m) => dropKey(m, id));
+    this.completedTermAssignments.update((m) => dropKey(m, id));
     this.activePreset.set(null);
   }
 

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { PlannerStore } from './planner-store';
-import { PRESET_ENTRY_TERMS, PRESET_STUDENTS } from './data/preset-students';
+import { PRESET_CUSTOM_COURSES, PRESET_ENTRY_TERMS, PRESET_STUDENTS } from './data/preset-students';
 
 describe('PlannerStore', () => {
   let service: PlannerStore;
@@ -31,7 +31,10 @@ describe('PlannerStore', () => {
     expect(service.activePreset()).toBe('sophomore-on-track');
     expect(service.offeringOverrides().size).toBe(0);
     expect([...service.completed()].sort()).toEqual(
-      ['CSCI 160', 'CSCI 161', 'CSCI 213', 'CSCI 222', 'MATH 165', 'MATH 166'].sort(),
+      [
+        'CSCI 160', 'CSCI 161', 'CSCI 213', 'CSCI 222', 'MATH 165', 'MATH 166',
+        'PRESET-GENED-sophomore-on-track',
+      ].sort(),
     );
   });
 
@@ -68,25 +71,42 @@ describe('PlannerStore', () => {
     expect(after).toBeGreaterThanOrEqual(before);
   });
 
-  it('setGenEdCreditsCompleted updates the signal, clears the active preset, and recomputes the report', () => {
+  it('addCustomGenEdCard appends a card, clears activePreset, and changes report output', () => {
     const before = service.report().baseline.termsToGraduate;
-    service.setGenEdCreditsCompleted(999); // far more than the bucket — should never inflate terms
-    expect(service.genEdCreditsCompleted()).toBe(999);
+    service.addCustomGenEdCard(30);
+    expect(service.customCourses().length).toBe(PRESET_CUSTOM_COURSES['junior-failed-gate'].length + 1);
     expect(service.activePreset()).toBeNull();
     const after = service.report().baseline.termsToGraduate;
-    expect(after).toBeLessThanOrEqual(before);
+    expect(after).toBeGreaterThanOrEqual(before);
   });
 
-  it('setGenEdCreditsCompleted clamps a negative value to 0', () => {
-    service.setGenEdCreditsCompleted(-10);
-    expect(service.genEdCreditsCompleted()).toBe(0);
+  it('addCustomGenEdCard ignores non-positive or non-finite credit counts', () => {
+    const before = service.customCourses().length;
+    service.addCustomGenEdCard(0);
+    service.addCustomGenEdCard(-5);
+    service.addCustomGenEdCard(NaN);
+    expect(service.customCourses().length).toBe(before);
   });
 
-  it('applyPreset overwrites startTerm/maxCreditsPerTerm/willTakeSummer/genEdCreditsCompleted after a manual override', () => {
+  it('removeCustomGenEdCard removes the card and clears completed/pinnedTerms/completedTermAssignments referencing it', () => {
+    service.addCustomGenEdCard(6);
+    const id = service.customCourses().at(-1)!.id;
+    service.toggleCompleted(id);
+    service.setPinnedTerm(id, { year: 2028, term: 'FALL' });
+    service.assignCompletedToTerm(id, { year: 2025, term: 'FALL' });
+
+    service.removeCustomGenEdCard(id);
+
+    expect(service.customCourses().some((c) => c.id === id)).toBe(false);
+    expect(service.completed().has(id)).toBe(false);
+    expect(service.pinnedTerms().has(id)).toBe(false);
+    expect(service.completedTermAssignments().has(id)).toBe(false);
+  });
+
+  it('applyPreset overwrites startTerm/maxCreditsPerTerm/willTakeSummer after a manual override, and seeds customCourses', () => {
     service.setWillTakeSummer(true);
     service.setMaxCreditsPerTerm(3);
     service.setStartTerm({ year: 2099, term: 'SPRING' });
-    service.setGenEdCreditsCompleted(0);
 
     service.applyPreset('sophomore-on-track');
 
@@ -94,7 +114,10 @@ describe('PlannerStore', () => {
     expect(service.startTerm()).toEqual(preset.startTerm);
     expect(service.maxCreditsPerTerm()).toBe(preset.maxCreditsPerTerm);
     expect(service.willTakeSummer()).toBe(preset.willTakeSummer);
-    expect(service.genEdCreditsCompleted()).toBe(preset.genEdCreditsCompleted);
+    expect(service.customCourses()).toEqual(PRESET_CUSTOM_COURSES['sophomore-on-track']);
+    for (const c of PRESET_CUSTOM_COURSES['sophomore-on-track']) {
+      expect(service.completed().has(c.id)).toBe(true);
+    }
   });
 
   it('applyOfferingPreset(REALISTIC) never downgrades the catalog-explicit capstones', () => {
