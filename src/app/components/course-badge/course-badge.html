@@ -1,4 +1,4 @@
-<span class="course-id">{{ courseId() }}</span>
+<span class="course-id">{{ label() ?? courseId() }}</span>
 @if (confidenceLabel(); as label) {
   <span class="confidence" [class]="'confidence-' + confidence()?.toLowerCase()">{{ label }}</span>
 }

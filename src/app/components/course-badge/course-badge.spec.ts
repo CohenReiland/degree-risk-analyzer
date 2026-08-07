@@ -44,4 +44,15 @@ describe('CourseBadge', () => {
     expect(fixture.nativeElement.querySelector('.confidence')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.assumed-prereq')).not.toBeNull();
   });
+
+  it('renders courseId by default when label is unset', () => {
+    expect(fixture.nativeElement.querySelector('.course-id').textContent.trim()).toBe('CSCI 313');
+  });
+
+  it('renders label instead of courseId when set', async () => {
+    fixture.componentRef.setInput('label', 'Gen-ed (6 cr)');
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('.course-id').textContent.trim()).toBe('Gen-ed (6 cr)');
+  });
 });
