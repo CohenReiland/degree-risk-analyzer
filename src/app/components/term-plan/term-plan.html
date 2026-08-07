@@ -1,7 +1,7 @@
 <section class="term-plan">
   <h2>Plan</h2>
 
-  <app-gen-ed-progress />
+  <app-add-gen-ed-card />
 
   <div
     class="unplaced"
@@ -22,8 +22,12 @@
               [courseId]="courseId"
               [confidence]="confidence(courseId)"
               [assumedPrereqNote]="assumedPrereqNote(courseId)"
+              [label]="displayLabel(courseId)"
             />
           </label>
+          @if (isCustom(courseId)) {
+            <button type="button" class="remove-custom" title="Remove this gen-ed card" (click)="removeCustom(courseId)">×</button>
+          }
         </li>
       }
       @if (unplacedCompleted().length === 0) {
@@ -58,8 +62,12 @@
                     [courseId]="courseId"
                     [confidence]="confidence(courseId)"
                     [assumedPrereqNote]="assumedPrereqNote(courseId)"
+                    [label]="displayLabel(courseId)"
                   />
                 </label>
+                @if (isCustom(courseId)) {
+                  <button type="button" class="remove-custom" title="Remove this gen-ed card" (click)="removeCustom(courseId)">×</button>
+                }
               </li>
             }
             @if (pastView.courses.length === 0) {
@@ -113,6 +121,7 @@
                   [courseId]="courseId"
                   [confidence]="confidence(courseId)"
                   [assumedPrereqNote]="assumedPrereqNote(courseId)"
+                  [label]="displayLabel(courseId)"
                 />
                 @if (isUnschedulable(courseId)) {
                   <span class="unschedulable-label">⛔ unreachable</span>
@@ -120,10 +129,13 @@
                   <span class="critical-label">critical path</span>
                 }
               </label>
+              @if (isCustom(courseId)) {
+                <button type="button" class="remove-custom" title="Remove this gen-ed card" (click)="removeCustom(courseId)">×</button>
+              }
             </li>
           }
           @if (term.courses.length === 0) {
-            <li class="chip filler">general education</li>
+            <li class="chip empty">nothing planned this term</li>
           }
         </ul>
       </div>

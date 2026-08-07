@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { DragDropModule, type CdkDrag, type CdkDragDrop } from '@angular/cdk/drag-drop';
 
 import { CourseBadge } from '../course-badge/course-badge';
-import { GenEdProgress } from '../gen-ed-progress/gen-ed-progress';
+import { AddGenEdCard } from '../add-gen-ed-card/add-gen-ed-card';
 import { PlannerStore } from '../../planner-store';
 import { termKey } from '../../engine/scheduler';
 import { riskTier, type RiskTier } from '../../risk-tier';
@@ -19,7 +19,7 @@ type DropTarget = TermRef | 'unplaced';
 
 @Component({
   selector: 'app-term-plan',
-  imports: [CourseBadge, GenEdProgress, DragDropModule],
+  imports: [CourseBadge, AddGenEdCard, DragDropModule],
   templateUrl: './term-plan.html',
   styleUrl: './term-plan.css',
 })
@@ -90,7 +90,22 @@ export class TermPlan {
   }
 
   protected confidence(courseId: string) {
+    if (this.isCustom(courseId)) return null;
     return this.courseLookup().get(courseId)?.offering.confidence ?? null;
+  }
+
+  protected isCustom(courseId: CourseId): boolean {
+    return this.courseLookup().get(courseId)?.flags.includes('CUSTOM') ?? false;
+  }
+
+  protected displayLabel(courseId: CourseId): string | null {
+    const course = this.courseLookup().get(courseId);
+    if (!course || !course.flags.includes('CUSTOM')) return null;
+    return `Gen-ed (${course.credits} cr)`;
+  }
+
+  protected removeCustom(courseId: CourseId): void {
+    this.store.removeCustomGenEdCard(courseId);
   }
 
   protected assumedPrereqNote(courseId: string): string | null {
