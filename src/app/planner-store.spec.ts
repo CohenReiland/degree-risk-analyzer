@@ -2,7 +2,60 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { PlannerStore } from './planner-store';
-import { PRESET_CUSTOM_COURSES, PRESET_ENTRY_TERMS, PRESET_STUDENTS } from './data/preset-students';
+import { NDSU_CS_BS_PRESETS } from './data/ndsu-cs-bs.presets';
+import { SchoolRegistry } from './data/school-registry';
+import type { SchoolDataset } from './data/school-dataset';
+
+const presetById = (id: string) => NDSU_CS_BS_PRESETS.find((p) => p.id === id)!;
+
+const FAKE_SCHOOL: SchoolDataset = {
+  id: 'fake-u-cs-bs',
+  label: 'Fake U Computer Science',
+  institution: 'Fake University',
+  courses: [
+    {
+      id: 'FAKE 101',
+      subject: 'FAKE',
+      number: '101',
+      title: 'Intro to Fake',
+      credits: 3,
+      prereq: null,
+      coreq: null,
+      prereqRaw: null,
+      coreqRaw: null,
+      offering: { terms: ['FALL', 'SPRING'], source: 'DEFAULT_ASSUMED', confidence: 'LOW' },
+      flags: [],
+    },
+  ],
+  program: {
+    id: 'fake-u-cs-bs',
+    institution: 'Fake University',
+    name: 'Fake Computer Science',
+    catalogYear: '2025-2026',
+    degreeType: 'B.S.',
+    minTotalCredits: 3,
+    requirements: [{ kind: 'COURSE', course: 'FAKE 101' }],
+  },
+  presets: [
+    {
+      id: 'fresh-start',
+      label: 'Fresh start',
+      description: 'Nothing completed.',
+      state: {
+        completed: [],
+        inProgress: [],
+        trackId: undefined,
+        startTerm: { year: 2027, term: 'FALL' },
+        maxCreditsPerTerm: 15,
+        willTakeSummer: false,
+      },
+      customCourses: [],
+      entryTerm: { year: 2027, term: 'FALL' },
+    },
+  ],
+  defaultPresetId: 'fresh-start',
+  origin: 'IMPORTED',
+};
 
 describe('PlannerStore', () => {
   let service: PlannerStore;
@@ -74,7 +127,7 @@ describe('PlannerStore', () => {
   it('addCustomGenEdCard appends a card, clears activePreset, and changes report output', () => {
     const before = service.report().baseline.termsToGraduate;
     service.addCustomGenEdCard(30);
-    expect(service.customCourses().length).toBe(PRESET_CUSTOM_COURSES['junior-failed-gate'].length + 1);
+    expect(service.customCourses().length).toBe(presetById('junior-failed-gate').customCourses.length + 1);
     expect(service.activePreset()).toBeNull();
     const after = service.report().baseline.termsToGraduate;
     expect(after).toBeGreaterThanOrEqual(before);
@@ -110,12 +163,12 @@ describe('PlannerStore', () => {
 
     service.applyPreset('sophomore-on-track');
 
-    const preset = PRESET_STUDENTS['sophomore-on-track'];
+    const preset = presetById('sophomore-on-track').state;
     expect(service.startTerm()).toEqual(preset.startTerm);
     expect(service.maxCreditsPerTerm()).toBe(preset.maxCreditsPerTerm);
     expect(service.willTakeSummer()).toBe(preset.willTakeSummer);
-    expect(service.customCourses()).toEqual(PRESET_CUSTOM_COURSES['sophomore-on-track']);
-    for (const c of PRESET_CUSTOM_COURSES['sophomore-on-track']) {
+    expect(service.customCourses()).toEqual(presetById('sophomore-on-track').customCourses);
+    for (const c of presetById('sophomore-on-track').customCourses) {
       expect(service.completed().has(c.id)).toBe(true);
     }
   });
@@ -180,7 +233,7 @@ describe('PlannerStore', () => {
 
     service.applyPreset('sophomore-on-track');
 
-    expect(service.entryTerm()).toEqual(PRESET_ENTRY_TERMS['sophomore-on-track']);
+    expect(service.entryTerm()).toEqual(presetById('sophomore-on-track').entryTerm);
     expect(service.completedTermAssignments().size).toBe(0);
   });
 
@@ -280,5 +333,94 @@ describe('PlannerStore', () => {
 
     const stillPlaced = service.generatedPlan()!.terms.some((t) => t.courses.includes(id));
     expect(stillPlaced).toBe(false);
+  });
+
+  describe('multi-school', () => {
+    afterEach(() => {
+      // registry.add() persists to the real jsdom localStorage, which outlives a single TestBed —
+      // scrub it so FAKE_SCHOOL doesn't leak into later tests in this file.
+      localStorage.removeItem('criticalpath.schools.v1');
+    });
+
+    it('setProgramId to an unknown id sets missingSchoolId and leaves the current school untouched', () => {
+      service.setProgramId('does-not-exist');
+      expect(service.missingSchoolId()).toBe('does-not-exist');
+      expect(service.programId()).toBe('ndsu-cs-bs');
+    });
+
+    it('setProgramId to a registered school swaps the dataset and resets student-specific state', () => {
+      const registry = TestBed.inject(SchoolRegistry);
+      registry.add(FAKE_SCHOOL);
+      service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
+
+      service.setProgramId('fake-u-cs-bs');
+
+      expect(service.programId()).toBe('fake-u-cs-bs');
+      expect(service.missingSchoolId()).toBeNull();
+      expect(service.dataset().id).toBe('fake-u-cs-bs');
+      expect(service.courses().map((c) => c.id)).toEqual(['FAKE 101']);
+      expect(service.pinnedTerms().size).toBe(0);
+      expect(service.activePreset()).toBe('fresh-start');
+    });
+
+    it('applyPreset no-ops with a toast when the preset id does not exist on the active school', () => {
+      const before = service.completed();
+      service.applyPreset('not-a-real-preset');
+      expect(service.completed()).toBe(before);
+      expect(service.toastMessage()).toContain('not-a-real-preset');
+    });
+  });
+
+  describe('URL round-trip with the g (school) param', () => {
+    function encodeTestState(state: { c: string[]; g?: string; p?: string }): string {
+      const json = JSON.stringify(state);
+      const base64 = btoa(encodeURIComponent(json));
+      return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    afterEach(() => {
+      window.history.pushState({}, '', '/');
+      localStorage.removeItem('criticalpath.schools.v1');
+    });
+
+    // Each case needs a brand-new PlannerStore constructed AFTER the URL is set, since
+    // loadFromUrl() only runs once, in the constructor — TestBed.inject would otherwise just
+    // return the already-constructed singleton from the outer beforeEach.
+    function freshServiceAfter(setup: () => void): PlannerStore {
+      setup();
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [provideRouter([])] });
+      return TestBed.inject(PlannerStore);
+    }
+
+    it('a share link with no g param stays on the default school (existing NDSU links unchanged)', () => {
+      const token = encodeTestState({ c: ['CSCI 160'] });
+      const freshService = freshServiceAfter(() => window.history.pushState({}, '', `/?s=${token}`));
+
+      expect(freshService.programId()).toBe('ndsu-cs-bs');
+      expect(freshService.completed().has('CSCI 160')).toBe(true);
+      expect(freshService.missingSchoolId()).toBeNull();
+    });
+
+    it('a share link naming a registered school switches to it on load', () => {
+      const token = encodeTestState({ c: [], g: 'fake-u-cs-bs' });
+      const freshService = freshServiceAfter(() => {
+        // Registered directly to localStorage (bypassing a TestBed-scoped SchoolRegistry
+        // instance) so it's already there when the fresh PlannerStore's own SchoolRegistry loads.
+        localStorage.setItem('criticalpath.schools.v1', JSON.stringify({ version: 1, schools: [FAKE_SCHOOL] }));
+        window.history.pushState({}, '', `/?s=${token}`);
+      });
+
+      expect(freshService.programId()).toBe('fake-u-cs-bs');
+      expect(freshService.missingSchoolId()).toBeNull();
+    });
+
+    it('a share link naming an unregistered school falls back to the default and sets missingSchoolId', () => {
+      const token = encodeTestState({ c: [], g: 'some-school-i-never-imported' });
+      const freshService = freshServiceAfter(() => window.history.pushState({}, '', `/?s=${token}`));
+
+      expect(freshService.programId()).toBe('ndsu-cs-bs');
+      expect(freshService.missingSchoolId()).toBe('some-school-i-never-imported');
+    });
   });
 });

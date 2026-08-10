@@ -1,8 +1,7 @@
 import { Service, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { NDSU_CS_BS_COURSES, NDSU_CS_BS_PROGRAM } from './data/ndsu-cs-bs.dataset';
-import { DEFAULT_PRESET, PRESET_CUSTOM_COURSES, PRESET_ENTRY_TERMS, PRESET_STUDENTS, type PresetId } from './data/preset-students';
+import { DEFAULT_SCHOOL_ID, SchoolRegistry } from './data/school-registry';
 import { advance, buildSchedulingContext, customCourseToCourse, termKey } from './engine/scheduler';
 import { generateRiskReport } from './engine/risk';
 import { computeXrayRanking } from './engine/graph';
@@ -14,7 +13,9 @@ interface EncodedState {
   c: CourseId[];
   o?: [CourseId, Term[]][];
   t?: string;
-  p?: PresetId;
+  p?: string;
+  /** School id, omitted when it's the default (NDSU) so existing share links stay unchanged. */
+  g?: string;
 }
 
 function encodeState(state: EncodedState): string {
@@ -54,17 +55,18 @@ function dropKey<T>(map: Map<CourseId, T>, id: CourseId): Map<CourseId, T> {
 export class PlannerStore {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly registry = inject(SchoolRegistry);
 
   readonly completed = signal<Set<CourseId>>(new Set());
   readonly inProgress = signal<Set<CourseId>>(new Set());
-  readonly programId = signal('ndsu-cs-bs');
+  readonly programId = signal(DEFAULT_SCHOOL_ID);
   readonly trackId = signal<string | undefined>('standard');
   readonly maxCreditsPerTerm = signal(15);
   readonly willTakeSummer = signal(false);
   readonly customCourses = signal<CustomCourse[]>([]);
   readonly startTerm = signal<TermRef>({ year: 2026, term: 'FALL' });
   readonly offeringOverrides = signal<Map<CourseId, Term[]>>(new Map());
-  readonly activePreset = signal<PresetId | null>(null);
+  readonly activePreset = signal<string | null>(null);
   readonly activeOfferingPreset = signal<OfferingPresetId | null>(null);
   readonly selectedCourseId = signal<CourseId | null>(null);
   readonly pinnedTerms = signal<Map<CourseId, TermRef>>(new Map());
@@ -72,17 +74,25 @@ export class PlannerStore {
   readonly completedTermAssignments = signal<Map<CourseId, TermRef>>(new Map());
   readonly costPerTerm = signal<number | null>(null);
   readonly toastMessage = signal<string | null>(null);
+  /** Set whenever a shared link or setProgramId() names a school id the registry doesn't have
+   *  (e.g. someone else's imported-school link opened on a device that never imported it). Drives
+   *  a banner; the store falls back to the default school rather than crashing. */
+  readonly missingSchoolId = signal<string | null>(null);
   /** null = never generated yet. Frozen snapshot of `baseline` that term-plan renders — only
    *  updates on generateSchedule() or a direct placement action (pin/drag), not on every
    *  completion/offering-term edit. See CLAUDE.md's "Generate Schedule" section. */
   readonly generatedPlan = signal<PlanResult | null>(null);
 
+  /** The active school's full dataset (catalog + program + presets). Falls back to the default
+   *  school if programId names something the registry doesn't have. */
+  readonly dataset = computed(() => this.registry.get(this.programId()) ?? this.registry.get(DEFAULT_SCHOOL_ID)!);
+
   readonly courses = computed<Course[]>(() => [
-    ...applyOfferingOverrides(NDSU_CS_BS_COURSES, this.offeringOverrides()),
+    ...applyOfferingOverrides(this.dataset().courses, this.offeringOverrides()),
     ...this.customCourses().map(customCourseToCourse),
   ]);
   readonly ctx = computed(() =>
-    buildSchedulingContext(NDSU_CS_BS_PROGRAM, this.courses(), this.trackId(), this.customCourses().map((c) => c.id)),
+    buildSchedulingContext(this.dataset().program, this.courses(), this.trackId(), this.customCourses().map((c) => c.id)),
   );
   readonly studentState = computed<StudentState>(() => ({
     completed: [...this.completed()],
@@ -128,7 +138,7 @@ export class PlannerStore {
 
   constructor() {
     if (!this.loadFromUrl()) {
-      this.applyPreset(DEFAULT_PRESET);
+      this.applyPreset(this.dataset().defaultPresetId);
     }
 
     effect(() => {
@@ -136,6 +146,7 @@ export class PlannerStore {
         c: [...this.completed()].sort(),
         t: this.trackId() !== 'standard' ? this.trackId() : undefined,
         p: this.activePreset() ?? undefined,
+        g: this.programId() !== DEFAULT_SCHOOL_ID ? this.programId() : undefined,
       };
       const overrideEntries = [...this.offeringOverrides().entries()];
       if (overrideEntries.length > 0) encoded.o = overrideEntries;
@@ -157,6 +168,16 @@ export class PlannerStore {
     if (!token) return false;
     const decoded = decodeState(token);
     if (!decoded) return false;
+
+    // programId is set first so `dataset` (and everything downstream of it) is already correct
+    // before any of the other signals below are read.
+    if (decoded.g) {
+      if (this.registry.has(decoded.g)) {
+        this.programId.set(decoded.g);
+      } else {
+        this.missingSchoolId.set(decoded.g);
+      }
+    }
 
     this.completed.set(new Set(decoded.c));
     this.offeringOverrides.set(new Map(decoded.o ?? []));
@@ -192,23 +213,49 @@ export class PlannerStore {
     }
   }
 
-  applyPreset(preset: PresetId): void {
-    const state = PRESET_STUDENTS[preset];
-    this.completed.set(new Set(state.completed));
-    this.inProgress.set(new Set(state.inProgress));
-    this.trackId.set(state.trackId);
-    this.startTerm.set(state.startTerm);
-    this.maxCreditsPerTerm.set(state.maxCreditsPerTerm);
-    this.willTakeSummer.set(state.willTakeSummer);
-    this.entryTerm.set(PRESET_ENTRY_TERMS[preset]);
+  applyPreset(presetId: string): void {
+    const preset = this.dataset().presets.find((p) => p.id === presetId);
+    if (!preset) {
+      this.showToastMessage(`No preset "${presetId}" for this school.`);
+      return;
+    }
+    this.completed.set(new Set(preset.state.completed));
+    this.inProgress.set(new Set(preset.state.inProgress));
+    this.trackId.set(preset.state.trackId);
+    this.startTerm.set(preset.state.startTerm);
+    this.maxCreditsPerTerm.set(preset.state.maxCreditsPerTerm);
+    this.willTakeSummer.set(preset.state.willTakeSummer);
+    this.entryTerm.set(preset.entryTerm);
     this.offeringOverrides.set(new Map());
     this.activeOfferingPreset.set(null);
     this.pinnedTerms.set(new Map());
     this.completedTermAssignments.set(new Map());
-    this.customCourses.set(PRESET_CUSTOM_COURSES[preset]);
-    this.completed.update((set) => new Set([...set, ...PRESET_CUSTOM_COURSES[preset].map((c) => c.id)]));
-    this.activePreset.set(preset);
+    this.customCourses.set(preset.customCourses);
+    this.completed.update((set) => new Set([...set, ...preset.customCourses.map((c) => c.id)]));
+    this.activePreset.set(presetId);
     this.generateSchedule();
+  }
+
+  /** Switches the active school. Resets every student-specific signal — none of a previous
+   *  school's completions/pins/custom cards make sense against a different catalog — then applies
+   *  the new school's default preset so the view is never left empty. */
+  setProgramId(id: string): void {
+    if (!this.registry.has(id)) {
+      this.missingSchoolId.set(id);
+      return;
+    }
+    this.missingSchoolId.set(null);
+    this.programId.set(id);
+    this.completed.set(new Set());
+    this.inProgress.set(new Set());
+    this.offeringOverrides.set(new Map());
+    this.pinnedTerms.set(new Map());
+    this.completedTermAssignments.set(new Map());
+    this.customCourses.set([]);
+    this.selectedCourseId.set(null);
+    this.generatedPlan.set(null);
+    this.trackId.set(this.dataset().program.tracks?.[0]?.id ?? undefined);
+    this.applyPreset(this.dataset().defaultPresetId);
   }
 
   setOfferingTerms(id: CourseId, terms: Term[]): void {
@@ -219,7 +266,7 @@ export class PlannerStore {
 
   applyOfferingPreset(preset: OfferingPresetId): void {
     const overrides = new Map<CourseId, Term[]>();
-    for (const course of NDSU_CS_BS_COURSES) {
+    for (const course of this.dataset().courses) {
       if (preset === 'OPTIMISTIC') {
         overrides.set(course.id, ['FALL', 'SPRING']);
         continue;
