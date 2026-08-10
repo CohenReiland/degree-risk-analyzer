@@ -3,6 +3,16 @@
 
   <app-add-gen-ed-card />
 
+  <div class="generate-bar">
+    <button type="button" class="generate" (click)="generate()">Generate Schedule</button>
+    @if (store.planIsStale()) {
+      <span class="stale-note">Your plan has changed — click Generate Schedule to update the layout below.</span>
+    }
+  </div>
+  @if (store.generatedPlan() === null) {
+    <p class="empty-plan">Click "Generate Schedule" to lay out your remaining courses.</p>
+  }
+
   <div
     class="unplaced"
     cdkDropList
@@ -23,6 +33,8 @@
               [confidence]="confidence(courseId)"
               [assumedPrereqNote]="assumedPrereqNote(courseId)"
               [label]="displayLabel(courseId)"
+              [class.inspectable]="!isCustom(courseId)"
+              (click)="inspect($event, courseId)"
             />
           </label>
           @if (isCustom(courseId)) {
@@ -63,6 +75,8 @@
                     [confidence]="confidence(courseId)"
                     [assumedPrereqNote]="assumedPrereqNote(courseId)"
                     [label]="displayLabel(courseId)"
+                    [class.inspectable]="!isCustom(courseId)"
+                    (click)="inspect($event, courseId)"
                   />
                 </label>
                 @if (isCustom(courseId)) {
@@ -122,6 +136,8 @@
                   [confidence]="confidence(courseId)"
                   [assumedPrereqNote]="assumedPrereqNote(courseId)"
                   [label]="displayLabel(courseId)"
+                  [class.inspectable]="!isCustom(courseId)"
+                  (click)="inspect($event, courseId)"
                 />
                 @if (isUnschedulable(courseId)) {
                   <span class="unschedulable-label">⛔ unreachable</span>

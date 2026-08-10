@@ -9,6 +9,44 @@ h2 {
   margin: 0 0 var(--space-3);
 }
 
+.generate-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.generate {
+  font: var(--text-body);
+  font-weight: 600;
+  color: var(--fg);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem var(--space-3);
+  cursor: pointer;
+}
+
+.generate:hover {
+  border-color: var(--accent);
+}
+
+.stale-note {
+  font: var(--text-caption);
+  color: var(--warn);
+}
+
+.empty-plan {
+  color: var(--muted);
+  font: var(--text-body);
+  font-style: italic;
+  margin: 0 0 var(--space-3);
+}
+
+app-course-badge.inspectable {
+  cursor: pointer;
+}
+
 .unplaced {
   border: 1px dashed var(--border);
   border-radius: var(--radius-md);

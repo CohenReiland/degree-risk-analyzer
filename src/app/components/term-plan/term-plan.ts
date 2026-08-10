@@ -26,9 +26,9 @@ type DropTarget = TermRef | 'unplaced';
 export class TermPlan {
   protected readonly store = inject(PlannerStore);
 
-  protected readonly terms = computed(() => this.store.baseline().terms);
+  protected readonly terms = computed(() => this.store.generatedPlan()?.terms ?? []);
   private readonly slackByCourse = computed(() => new Map(this.store.report().courses.map((c) => [c.course, c.slackTerms])));
-  private readonly unschedulableIds = computed(() => new Set(this.store.baseline().unschedulable));
+  private readonly unschedulableIds = computed(() => new Set(this.store.generatedPlan()?.unschedulable ?? []));
 
   private readonly courseLookup = computed(() => {
     const map = new Map<string, Course>();
@@ -56,7 +56,7 @@ export class TermPlan {
     return [...this.store.completed()].filter((id) => !assigned.has(id)).sort();
   });
 
-  protected readonly pinWarnings = computed(() => this.store.baseline().pinWarnings);
+  protected readonly pinWarnings = computed(() => this.store.generatedPlan()?.pinWarnings ?? []);
 
   protected readonly allDropListIds = computed(() => [
     'unplaced',
@@ -106,6 +106,21 @@ export class TermPlan {
 
   protected removeCustom(courseId: CourseId): void {
     this.store.removeCustomGenEdCard(courseId);
+  }
+
+  protected generate(): void {
+    this.store.generateSchedule();
+  }
+
+  /** Custom gen-ed cards have no meaningful offering terms to inspect (always offered every term,
+   *  no real prereqs) — clicking one still must not fall through to the browser's native
+   *  label-click-toggles-checkbox behavior, so preventDefault/stopPropagation always run first;
+   *  only opening the offering-editor panel itself is skipped for a custom id. */
+  protected inspect(event: Event, courseId: CourseId): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.isCustom(courseId)) return;
+    this.store.selectCourse(courseId);
   }
 
   protected assumedPrereqNote(courseId: string): string | null {
