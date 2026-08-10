@@ -14,6 +14,8 @@
 import parsedCourses from '../../assets/data/ndsu-cs-bs.courses.parsed.json';
 import programSeed from '../../assets/data/ndsu-cs-bs.program.json';
 import type { Course, Offering, Program } from '../engine/types';
+import type { SchoolDataset } from './school-dataset';
+import { NDSU_CS_BS_DEFAULT_PRESET_ID, NDSU_CS_BS_PRESETS } from './ndsu-cs-bs.presets';
 
 /** Real catalog provenance per docs/10-offering-strategy.md — everything else defaults. */
 const OFFERING_OVERRIDES: Record<string, Offering> = {
@@ -74,3 +76,14 @@ export const NDSU_CS_BS_COURSES: Course[] = applyOfferingOverrides([
   ...MANUAL_STUB_COURSES,
 ]);
 export const NDSU_CS_BS_PROGRAM: Program = programSeed as unknown as Program;
+
+export const NDSU_CS_BS_DATASET: SchoolDataset = {
+  id: 'ndsu-cs-bs',
+  label: 'NDSU Computer Science',
+  institution: NDSU_CS_BS_PROGRAM.institution,
+  courses: NDSU_CS_BS_COURSES,
+  program: NDSU_CS_BS_PROGRAM,
+  presets: NDSU_CS_BS_PRESETS,
+  defaultPresetId: NDSU_CS_BS_DEFAULT_PRESET_ID,
+  origin: 'BUILT_IN',
+};
