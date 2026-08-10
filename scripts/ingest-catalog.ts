@@ -1,0 +1,287 @@
+/**
+ * Node end-to-end catalog ingestion pipeline — fetches a school's course-description page (and
+ * optionally its curriculum/degree-requirements page), runs the exact same extraction/parsing
+ * pipeline the runtime import flow uses (extract-courses.ts, parse-runner.ts, extract-program.ts,
+ * program-prompt.ts, validate-program.ts), and writes a SchoolDataset to disk. There's no CORS
+ * problem in Node, so this doubles as (a) the multi-school validation pass docs/04-parser-spec.md
+ * calls for, and (b) the tool for pre-baking a demo-safety-net BUILT_IN dataset
+ * (src/app/data/school-registry.ts's BUILT_IN_DATASETS).
+ *
+ * Unlike scripts/parse-prereqs.ts (which only re-parses an already hand-transcribed seed file),
+ * this script runs the *entire* pipeline starting from a live URL — the offline mirror of what a
+ * judge pasting a URL into the "Add a school" dialog gets at runtime, sharing every extraction/
+ * parse/validate module with it so an offline-ingested school and a live-imported one never
+ * disagree on how a page gets turned into data.
+ *
+ *   npm run ingest:catalog -- --url <course-description-url> --school <slug> \
+ *     [--program-url <curriculum-url>] [--label "Display Name"]
+ *
+ * Example:
+ *   npm run ingest:catalog -- \
+ *     --url https://catalog.boisestate.edu/course-catalog/descriptions/cs/ \
+ *     --school boisestate-cs \
+ *     --program-url https://catalog.boisestate.edu/undergraduate/engineering/computer-science/computer-science-bs/ \
+ *     --label "Boise State Computer Science"
+ *
+ * Requires ANTHROPIC_API_KEY (see .env.example) — costs money (one Claude call per unique
+ * prereq/coreq string, plus one call for the program if --program-url is given), so this is a
+ * "run it deliberately, review the output" tool, never invoked automatically. Writes:
+ *
+ *   src/assets/data/<slug>.courses.parsed.json   the parsed Course[] (for inspection/diffing)
+ *   src/assets/data/<slug>.program.json          the Program draft — auto-detected from
+ *                                                 --program-url if given and it validates, else a
+ *                                                 "every extracted course is required" fallback
+ *                                                 (mirrors requirement-picker.ts's E1 default)
+ *   src/app/data/<slug>.dataset.ts               a BUILT_IN SchoolDataset module, following the
+ *                                                 ndsu-cs-bs.dataset.ts pattern exactly
+ *
+ * The dataset module is written but NOT wired in automatically. Auto-detected program
+ * requirements are exactly as trustworthy as the runtime "Try auto-detect" flow — i.e. reviewed,
+ * never blindly trusted — so read <slug>.program.json first, then add one import + one array
+ * entry to src/app/data/school-registry.ts's BUILT_IN_DATASETS list.
+ */
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import Anthropic from '@anthropic-ai/sdk';
+
+import { ParseCache } from './parse-prereqs/cache';
+import { SYSTEM_PROMPT, buildBatchMessage } from '../src/app/parsing/prereq-prompt';
+import { PROGRAM_SYSTEM_PROMPT, buildProgramMessage, type ProgramPromptInput } from '../src/app/parsing/program-prompt';
+import { runPrereqParse, type ParseTransport } from '../src/app/ingestion/parse-runner';
+import { extractCoursesFromHtml } from '../src/app/ingestion/extract-courses';
+import { extractProgramRowsFromHtml } from '../src/app/ingestion/extract-program';
+import { extractedToCourse } from '../src/app/ingestion/build-course';
+import { validateProgram } from '../src/app/parsing/validate-program';
+import { derivePresets } from '../src/app/ingestion/derive-presets';
+import type { Course, Program } from '../src/app/engine/types';
+import type { SchoolDataset } from '../src/app/data/school-dataset';
+
+const MODEL = process.env['ANTHROPIC_MODEL'] ?? 'claude-sonnet-4-5';
+const DATA_DIR = join(process.cwd(), 'src', 'assets', 'data');
+const DATASET_DIR = join(process.cwd(), 'src', 'app', 'data');
+
+interface CliArgs {
+  url: string;
+  school: string;
+  programUrl: string | null;
+  label: string | null;
+}
+
+function parseArgs(argv: string[]): CliArgs {
+  const get = (flag: string): string | null => {
+    const idx = argv.indexOf(flag);
+    return idx !== -1 ? (argv[idx + 1] ?? null) : null;
+  };
+  const url = get('--url');
+  const school = get('--school');
+  if (!url || !school) {
+    throw new Error(
+      'Usage: npm run ingest:catalog -- --url <course-description-url> --school <slug> ' +
+        '[--program-url <curriculum-url>] [--label "Display Name"]',
+    );
+  }
+  return { url, school, programUrl: get('--program-url'), label: get('--label') };
+}
+
+function apiKey(): string {
+  const key = process.env['ANTHROPIC_API_KEY'];
+  if (!key) {
+    throw new Error(
+      'ANTHROPIC_API_KEY is not set. Copy .env.example to .env and fill in a real key, then re-run ' +
+        '`npm run ingest:catalog` (it loads .env automatically via --env-file-if-exists).',
+    );
+  }
+  return key;
+}
+
+async function fetchText(url: string): Promise<string> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`GET ${url} -> ${res.status} ${res.statusText}`);
+  return res.text();
+}
+
+/** Same shape api/fetch-catalog.ts's re-validation and catalog-url.ts's client check both enforce
+ *  — kept independent (not imported) since this is the one caller allowed to fetch a URL directly. */
+function domainAndSubjectFromUrl(url: string): { domain: string; subject: string } {
+  const match = /^https:\/\/catalog\.([a-z0-9.-]+)\/course-catalog\/descriptions\/([a-z0-9-]+)\/?$/i.exec(url.trim());
+  if (!match) throw new Error(`--url doesn't look like a CourseLeaf course-description page: ${url}`);
+  return { domain: match[1].toLowerCase(), subject: match[2].toLowerCase() };
+}
+
+function slugifyDomain(domain: string): string {
+  return domain
+    .replace(/\.(edu|com|org|net|us|ca)$/i, '')
+    .replace(/[^a-z0-9]+/gi, '-')
+    .toLowerCase();
+}
+
+function makePrereqTransport(client: Anthropic): ParseTransport {
+  return async (inputs: string[]): Promise<string> => {
+    const response = await client.messages.create({
+      model: MODEL,
+      max_tokens: 4096,
+      system: SYSTEM_PROMPT,
+      messages: [{ role: 'user', content: buildBatchMessage(inputs) }],
+    });
+    const textBlock = response.content.find((block) => block.type === 'text');
+    if (!textBlock || textBlock.type !== 'text') throw new Error('no text block in Claude response');
+    return textBlock.text;
+  };
+}
+
+async function callClaudeForProgram(client: Anthropic, input: ProgramPromptInput): Promise<string> {
+  const response = await client.messages.create({
+    model: MODEL,
+    max_tokens: 8192,
+    system: PROGRAM_SYSTEM_PROMPT,
+    messages: [{ role: 'user', content: buildProgramMessage(input) }],
+  });
+  const textBlock = response.content.find((block) => block.type === 'text');
+  if (!textBlock || textBlock.type !== 'text') throw new Error('no text block in Claude response');
+  return textBlock.text;
+}
+
+/** E1's "select every course" fallback (mirrors requirement-picker.ts's build()), used whenever
+ *  --program-url is omitted or its auto-detect result fails validation — every ingested school
+ *  gets a usable Program either way, the same graceful-degradation guarantee the runtime import
+ *  flow makes. */
+function fallbackProgram(id: string, institution: string, subject: string, courses: Course[]): Program {
+  const minTotalCredits = 120;
+  const selectedCredits = courses.reduce((sum, c) => sum + c.credits, 0);
+  const genEdCredits = Math.max(0, minTotalCredits - selectedCredits);
+  return {
+    id,
+    institution,
+    name: `${subject.toUpperCase()} (auto-selected — review before trusting)`,
+    catalogYear: `${new Date().getFullYear()}-${new Date().getFullYear() + 1}`,
+    degreeType: 'B.S.',
+    minTotalCredits,
+    requirements: [
+      ...courses.map((c) => ({ kind: 'COURSE' as const, course: c.id })),
+      ...(genEdCredits > 0 ? [{ kind: 'CREDIT_BUCKET' as const, credits: genEdCredits, label: 'General education' }] : []),
+    ],
+  };
+}
+
+function writeDatasetModule(school: string, dataset: SchoolDataset): string {
+  const path = join(DATASET_DIR, `${school}.dataset.ts`);
+  const constName = `${school.toUpperCase().replace(/-/g, '_')}_DATASET`;
+  const contents = `/**
+ * Auto-generated by scripts/ingest-catalog.ts against ${dataset.sourceUrl}.
+ * NOT wired in automatically — read ${school}.program.json first (auto-detected requirements are
+ * exactly as trustworthy as the runtime "Try auto-detect" flow, i.e. reviewed, not blind), then add
+ * this dataset to src/app/data/school-registry.ts's BUILT_IN_DATASETS array.
+ */
+import type { Course, Program } from '../engine/types';
+import type { SchoolDataset } from './school-dataset';
+import { derivePresets } from '../ingestion/derive-presets';
+import parsedCourses from '../../assets/data/${school}.courses.parsed.json';
+import programSeed from '../../assets/data/${school}.program.json';
+
+export const ${constName}_COURSES: Course[] = parsedCourses as unknown as Course[];
+export const ${constName}_PROGRAM: Program = programSeed as unknown as Program;
+
+export const ${constName}: SchoolDataset = {
+  id: ${constName}_PROGRAM.id,
+  label: ${JSON.stringify(dataset.label)},
+  institution: ${constName}_PROGRAM.institution,
+  courses: ${constName}_COURSES,
+  program: ${constName}_PROGRAM,
+  presets: derivePresets(${constName}_PROGRAM, ${constName}_COURSES),
+  defaultPresetId: 'fresh-start',
+  origin: 'BUILT_IN',
+  sourceUrl: ${JSON.stringify(dataset.sourceUrl)},
+  importedAt: ${JSON.stringify(dataset.importedAt)},
+};
+`;
+  writeFileSync(path, contents);
+  return path;
+}
+
+async function main(): Promise<void> {
+  const { url, school, programUrl, label } = parseArgs(process.argv.slice(2));
+  const client = new Anthropic({ apiKey: apiKey() });
+
+  const { domain, subject } = domainAndSubjectFromUrl(url);
+  console.log(`Fetching ${url} ...`);
+  const html = await fetchText(url);
+
+  const extracted = extractCoursesFromHtml(html);
+  if (extracted.length === 0) {
+    throw new Error('No courses found on that page — is it really a course-description page?');
+  }
+  console.log(`Extracted ${extracted.length} courses.`);
+
+  const uniqueInputs = [
+    ...new Set(extracted.flatMap((c) => [c.prereqRaw, c.coreqRaw]).filter((s): s is string => s !== null)),
+  ];
+  const cache = new ParseCache(join(process.cwd(), 'scripts', 'parse-prereqs', `.cache.${school}.json`));
+  console.log(`Parsing ${uniqueInputs.length} unique prereq/coreq strings...`);
+  const parsedByRaw = await runPrereqParse(uniqueInputs, makePrereqTransport(client), cache, {
+    onLog: (msg) => console.log(`  ${msg}`),
+  });
+  const courses = extracted.map((c) => extractedToCourse(c, parsedByRaw));
+
+  const institution = label ?? domain;
+  const id = `${slugifyDomain(domain)}-${subject}`;
+  const knownCourseIds = courses.map((c) => c.id);
+
+  let program: Program;
+  if (programUrl) {
+    console.log(`Fetching ${programUrl} for auto-detect...`);
+    try {
+      const programHtml = await fetchText(programUrl);
+      const rows = extractProgramRowsFromHtml(programHtml);
+      if (rows.length === 0) throw new Error('no requirement tables found on --program-url');
+      const text = await callClaudeForProgram(client, { domain, subject, knownCourseIds, rows });
+      const raw = JSON.parse(text) as unknown;
+      const result = validateProgram(raw, new Set(knownCourseIds));
+      if (!result.ok) throw new Error(`auto-detect validation failed: ${result.reason}`);
+      program = result.program;
+      console.log('Auto-detected program requirements — still review before trusting (see the .program.json file).');
+    } catch (err) {
+      console.warn(`Auto-detect failed (${(err as Error).message}); falling back to "every course required".`);
+      program = fallbackProgram(id, institution, subject, courses);
+    }
+  } else {
+    program = fallbackProgram(id, institution, subject, courses);
+  }
+
+  const coursesPath = join(DATA_DIR, `${school}.courses.parsed.json`);
+  const programPath = join(DATA_DIR, `${school}.program.json`);
+  writeFileSync(coursesPath, JSON.stringify(courses, null, 2) + '\n');
+  writeFileSync(programPath, JSON.stringify(program, null, 2) + '\n');
+
+  const dataset: SchoolDataset = {
+    id: program.id,
+    label: label ?? `${institution} ${subject.toUpperCase()}`,
+    institution,
+    courses,
+    program,
+    presets: derivePresets(program, courses),
+    defaultPresetId: 'fresh-start',
+    origin: 'BUILT_IN',
+    sourceUrl: url,
+    importedAt: new Date().toISOString(),
+  };
+  const modulePath = writeDatasetModule(school, dataset);
+
+  const ambiguous = courses.filter((c) => c.flags.includes('PREREQ_AMBIGUOUS')).length;
+  const unparsed = courses.filter((c) => c.flags.includes('PREREQ_UNPARSED')).length;
+
+  console.log(`\nWrote:`);
+  console.log(`  ${coursesPath}`);
+  console.log(`  ${programPath}`);
+  console.log(`  ${modulePath}`);
+  console.log(
+    `\n${courses.length} courses (${courses.length - ambiguous - unparsed} clean, ${ambiguous} ambiguous, ${unparsed} unparsed).`,
+  );
+  console.log(
+    `\nNext step: review ${programPath}, then add "${school}" to BUILT_IN_DATASETS in src/app/data/school-registry.ts if it should ship as a fallback.`,
+  );
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});
