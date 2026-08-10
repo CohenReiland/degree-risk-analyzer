@@ -148,59 +148,62 @@ preset seeds one pre-completed custom card carrying the credit total its old
 transfer-junior-standing). `CUSTOM`-flagged courses are excluded from the Keystone list and the
 X-ray tab — they're student-declared, not real catalog data.
 
-## Future idea — manual plan generation on the Plan tab (not built, not scoped for this phase)
+## Manual plan generation on the Plan tab (built)
 
-Raised post-polish-phase as a possible future direction. Not designed in full, not on
-`07-timeline.md`, and worth calling out specifically because it reverses a decision this doc just
-spent two sections praising: live recompute on `offering-editor`. **No new tab** — everything below
-lives inside the existing `term-plan` (Plan tab) and replaces pieces of what's there today, rather
-than adding alongside it. Whoever picks this up should not assume it is a small addition. (Custom
-gen-ed cards, originally part of this same idea, are now built — see the section above; what
-follows is only the two pieces that remain unbuilt.)
+The second and final slice of the same idea the section above started. **No new tab** —
+everything below lives inside the existing `term-plan` (Plan tab) and replaces pieces of what was
+there before, rather than adding alongside it. It deliberately reverses a decision this doc spent
+two earlier sections praising — live recompute on `offering-editor` — but only for the Plan tab's
+own term-by-term layout; every other view (header, keystone list, graph, X-ray) is still fully
+live, unchanged from "The offering editor" above.
 
 ### Manual "Generate Schedule" — recompute stops being live, and is scoped to placement only
 
-Today, per "The offering editor" above, *every* state change (completing a course, toggling an
-offering term) recomputes `PlannerStore.report` immediately and animates the header. This idea
-reverses that for the *plan layout* specifically: **term placement no longer updates until the
-student clicks a "Generate Schedule" button.** The button reflows the entire remaining plan —
-moving not-yet-completed required courses (and unplaced custom gen-ed cards) to new terms as
-needed — but its write scope stops there.
+Per "The offering editor" above, *every* state change (completing a course, toggling an offering
+term) still recomputes `PlannerStore.report` immediately and animates the header — that did not
+change. What changed is the Plan tab specifically: **term placement of not-yet-completed courses
+only updates when the student clicks the "Generate Schedule" button.** `PlannerStore.generatedPlan`
+is a frozen `PlanResult | null` snapshot, set only by `generateSchedule()`
+(`generatedPlan.set(this.report().baseline)`) — never as a side effect of a `computed()`. `term-plan`
+reads `generatedPlan` instead of the live `report().baseline` for its grid, unschedulable-course
+list, and pin-warnings banner; `PlannerStore.planIsStale` (a reference check against the live
+`report().baseline`, cheap thanks to `computed()` memoization) drives a "Your plan has changed —
+click Generate Schedule to update the layout below" banner whenever an edit has outpaced the last
+generation.
 
-**Generate Schedule must never change completion status or offered terms.** Marking a course
-complete (the checkbox) and toggling Fall/Spring/Summer on a course keep applying immediately,
-through their own controls, exactly as they do today — Generate Schedule only *reads* the current
-`completed` set and `offerings` map to decide where courses land; it does not write to either.
-Concretely: `schedule()`/`buildSchedulingContext()` stay pure functions of that state, and the
-button is the only thing invoking them — but nothing about completion or offerings routes through
-the button itself.
+**Generate Schedule never changes completion status or offered terms**, exactly as scoped: marking
+a course complete (the checkbox) and toggling Fall/Spring/Summer on a course keep applying
+immediately, through their own controls. `schedule()`/`buildSchedulingContext()` remain pure
+functions of that state; `generateSchedule()` only reads `report().baseline` (itself already
+computed from the live `completed`/`offerings` state) and snapshots it — it never writes to either.
 
-This still trades against what this doc calls "the single most persuasive second of the demo" — a
-graduation date animating live as an offering toggle flips — since the *term-by-term layout* no
-longer moves until Generate Schedule is clicked, even though the toggle itself still registers
-instantly. Before building this, decide whether that demo moment survives becoming "toggle, see it
-register, then click Generate to see the plan actually shift" instead of one continuous animation.
-Not resolved here — flagging it so it isn't lost. Also still unresolved: whether the reflow is
-meant to override a student's manually pinned/dragged term placements, or whether pins should
-survive it.
+**Both open questions below are resolved.** The demo-moment tradeoff resolved in the more
+generous direction: the Plan tab auto-generates on preset load and on a shared-URL load
+(`applyPreset()`/`loadFromUrl()` both call `generateSchedule()` as their last step), so the grid is
+never empty on first view — the button only starts mattering once the student edits something
+afterward. And pins/drags apply immediately rather than waiting for the button:
+`setPinnedTerm()`/`unpinTerm()` call `generateSchedule()` internally, so dragging a chip to a new
+term (or into/out of the unplaced tray or a past term) updates the grid right away, same as before
+this feature. `assignCompletedToTerm()`/`unassignCompleted()` deliberately do **not** trigger a
+regenerate — they mutate `completedTermAssignments`, a presentation-only signal for which historical
+term slot a completed course displays in, not part of `StudentState`/engine input, so it can't make
+the frozen layout stale in the first place. `removeCustomGenEdCard()` also scrubs the deleted id out
+of `generatedPlan` directly, so a deleted card can't leave a dangling chip in an already-generated
+grid until the next click.
 
 ### Click-to-inspect on the Plan tab
 
-Clicking a course card in `term-plan` should open the same top-of-page offering-term panel that
-clicking a keystone row or graph node already opens (see "The offering editor" above) — one panel
-reused across Graph, Keystone list, and Plan, rather than a separate Plan-specific inspector.
+Clicking a course card in `term-plan` opens the same top-of-page offering-term panel that clicking
+a keystone row or graph node already opens (see "The offering editor" above) — one panel reused
+across Graph, Keystone list, and Plan, via the same `PlannerStore.selectedCourseId`/`selectCourse(id)`
+mechanism `keystone-list` and `prereq-graph` already used. Custom gen-ed cards are excluded — a
+synthetic, always-offered-every-term card has no offering terms worth inspecting, so clicking one
+suppresses the browser's native label-click-toggles-checkbox behavior but does not open the panel.
 
-Separately, each plan card keeps its own small, dedicated "mark complete" control — a checkbox,
-distinct from the offering panel — so completing a course stays a single click on the card itself
-without first opening the term panel. That checkbox writes `completed` immediately, per above; it
-does not wait for "Generate Schedule" — only the resulting term-by-term reflow does.
-
-### Open questions this idea doesn't answer yet
-
-- Whether a full reflow on "Generate Schedule" is meant to override manually pinned/dragged
-  courses on `term-plan`, or whether those pins should survive it (see above). Not the same
-  question as completion/offerings, which are now settled as always-immediate and never written by
-  the button.
+Each plan card keeps its own small, dedicated "mark complete" checkbox, distinct from the offering
+panel, so completing a course stays a single click on the card itself without first opening the
+term panel. That checkbox writes `completed` immediately, per above; it does not wait for
+"Generate Schedule" — only the resulting term-by-term reflow does.
 
 Resolved: whether the X-ray tab needs to account for custom gen-ed cards — no. `computeXrayRanking`
 excludes `CUSTOM`-flagged courses unconditionally (same reasoning as excluding `GRADUATE`/`ADMIN`

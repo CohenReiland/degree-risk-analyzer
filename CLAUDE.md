@@ -2,20 +2,19 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-> **SCOPE NOTE (updated Aug 7):** Phase 1 (`src/app/engine/`), Phase 2 (the UI build), and Phase 3
+> **SCOPE NOTE (updated Aug 10):** Phase 1 (`src/app/engine/`), Phase 2 (the UI build), and Phase 3
 > (the offline Claude parser, `scripts/parse-prereqs.ts`, run for real against NDSU catalog data,
 > output committed — see "Data flow" below) are all complete and merged — pure TypeScript engine
-> with 168 passing specs (23 spec files, 1 skipped) as of `ng test`, full Angular UI wired to it.
+> with 177 passing specs (23 spec files, 1 skipped) as of `ng test`, full Angular UI wired to it.
 > The **Aug 17–20 polish phase** — design pass, copy pass, error/empty states — is *also* done: the
 > design-system alignment pass and the empty/error-state work below are both merged, and the X-ray
 > tab / cost-of-delay / share-link P1 stretch features are built on top of that. Actual build pace
 > ran far ahead of the calendar in `docs/07-timeline.md`; see that doc's status update for the full
-> picture. **Custom gen-ed cards on the Plan tab are now built**, replacing
-> `StudentState.genEdCreditsCompleted` and the `CREDIT_BUCKET` filler mechanism entirely — see
-> "Current simplifications" and "Done, for reference" below. The other two pieces of that same
-> original idea — a manual "Generate Schedule" button and click-to-inspect reuse on the Plan tab —
-> are **not built** and remain an optional future enhancement, not a submission blocker; see "Queued
-> next (optional, not blocking)" below. **What's actually left, in priority order:**
+> picture. **The entire "manual plan generation" idea on the Plan tab is now built**, in two slices:
+> custom gen-ed cards (replacing `StudentState.genEdCreditsCompleted` and the `CREDIT_BUCKET` filler
+> mechanism entirely), and the "Generate Schedule" button + click-to-inspect — see "Current
+> simplifications" and "Done, for reference" below for both. **What's actually left, in priority
+> order:**
 > 1. A QA automation sweep (Playwright: mobile viewport checks, console-error sweep — no config
 >    exists yet) and a manual incognito/slow-connection pass.
 > 2. Running `scripts/parse-prereqs.ts` against 2–3 other CourseLeaf schools for the scale-story
@@ -140,6 +139,33 @@ when debugging the engine without going through the UI.
   the same underlying gap without that cost.
 - Term offering data (`Offering.terms`) defaults to `['FALL','SPRING']` with `DEFAULT_ASSUMED`/`LOW`
   confidence when not otherwise known — this is a first-class, visible assumption, not a silent guess.
+- **The Plan tab's term layout is a manually-generated snapshot, not a live view.** Every other view
+  (header, keystone list, graph, X-ray) still recomputes live off `PlannerStore.report()` on every
+  edit. `term-plan` instead reads `PlannerStore.generatedPlan` — a `PlanResult | null` signal that
+  only advances via `generateSchedule()` (`generatedPlan.set(this.report().baseline)`), never as a
+  side effect of a `computed()`. `generateSchedule()` is called: explicitly by the Plan tab's
+  "Generate Schedule" button; internally by `applyPreset()` and the constructor's `loadFromUrl()`
+  success path, so picking a preset or opening a shared link still shows a populated grid
+  immediately; and internally by the three direct-placement mutators — `setPinnedTerm`, `unpinTerm`,
+  and drag-and-drop's underlying calls to them — so dragging a chip updates the grid right away, the
+  same as it always has. It is deliberately **not** called from `toggleCompleted`, `setOfferingTerms`,
+  `addCustomGenEdCard`, or any of the other "upstream" setters (`setMaxCreditsPerTerm`,
+  `setWillTakeSummer`, `setStartTerm`, `setEntryTerm`, `setTrackId`) — completing a course or editing
+  offering terms still applies immediately (the checkbox ticks, the header/keystones update live),
+  but the Plan tab's chip *positions* stay frozen until Generate Schedule is clicked again.
+  `PlannerStore.planIsStale` (`generatedPlan() !== null && generatedPlan() !== report().baseline`) is
+  a cheap reference check — Angular's computed memoization means `report()` only returns a new object
+  when a real dependency changed — and drives the Plan tab's "Your plan has changed" banner.
+  `removeCustomGenEdCard` additionally scrubs the deleted id out of `generatedPlan.terms` directly
+  (not just `completed`/`pinnedTerms`/`completedTermAssignments`), so deleting a placed/pinned custom
+  card can't leave a dangling chip referencing a course that no longer exists in `store.courses()`.
+  This resolves two design questions `docs/06-ui-spec.md` originally left open: **pins/drags apply
+  immediately** rather than also waiting for the button (a drag that didn't visibly move would read
+  as broken), and **the Plan tab auto-generates on preset load** so it's never empty on first view.
+  Click-to-inspect reuses this same live/frozen split cleanly, since it doesn't touch either signal —
+  clicking a real course's badge (guarded off for `CUSTOM`-flagged chips, which have no offering
+  terms worth editing) just calls the existing `store.selectCourse(id)`, opening the same
+  `offering-editor` panel a keystone row or graph node already opens.
 
 ### Data flow (build time vs runtime)
 
@@ -209,9 +235,9 @@ above.
 | 3 | `components/keystone-list/` | **The money component.** Ranked `CourseRisk[]` cards, sorted `delayIfFailed` desc, top 5 expandable. "Make it good, not fast." |
 | 4 | `components/preset-students/` | 3 buttons, written as characters (sophomore on-track / junior who failed a gate course / transfer with scattered credits) — this *is* the demo |
 | 5 | `components/course-picker/` | Searchable completion checkboxes, grouped by level |
-| 6 | `components/offering-editor/` | **The centerpiece interaction** (docs/06 promotes it above the graph). Fall/Spring/Summer toggle per course; the whole report recomputes live and the header's grad term animates (~400ms) to its new value. Two bulk presets: Optimistic (every course both terms) / Realistic (300/400s alternate, capstones locked). *This description is current-state; see "Queued next (optional, not blocking)" below — if a manual "Generate Schedule" button is ever built, the toggle itself will keep writing immediately, but the Plan tab's resulting term layout would move behind that button.* |
+| 6 | `components/offering-editor/` | **The centerpiece interaction** (docs/06 promotes it above the graph). Fall/Spring/Summer toggle per course; the whole report recomputes live and the header's grad term animates (~400ms) to its new value. Two bulk presets: Optimistic (every course both terms) / Realistic (300/400s alternate, capstones locked). Also doubles as the click-to-inspect panel for the Plan tab (see the `term-plan` row below) via `PlannerStore.selectedCourseId`/`selectCourse(id)` — it's mounted once, globally, in `app.html`, and self-gates its detail panel on whether a course is selected. The offering toggle itself still writes immediately regardless of which tab is open; only the Plan tab's own term layout is gated behind Generate Schedule. |
 | 7 | `components/prereq-graph/` | Cytoscape.js + `cytoscape-dagre` wrapper. Critical path in red border/weight (`delayIfFailed > 0`, since A4 is skipped). Hover → highlight downstream subtree via `.successors()`. Init in `ngAfterViewInit` with a sized container; use an `effect()` that **restyles**, not rebuilds, on report change (rebuilding flickers). **Most cuttable piece** — the keystone list + offering editor already carry the demo without it. |
-| — | `components/term-plan/` | Secondary "Plan" tab — a continuous timeline: `components/add-gen-ed-card/` for adding custom gen-ed cards, an "Unplaced" tray for completed courses with no assigned term, past terms (`entryTerm`..`startTerm`), a "Now" divider, then the projected schedule from `PlanResult` with critical-path courses marked. Every chip has a completion checkbox (same `toggleCompleted()` as the Courses tab) and is a CDK drag source; dropping reassigns via `assignCompletedToTerm`/`unassignCompleted` (past) or `setPinnedTerm` (future) — custom gen-ed cards flow through all of this identically to a real course id, plus their own delete control (`removeCustomGenEdCard`). **Still queued, optional** — see "Queued next (optional, not blocking)" below: a manual "Generate Schedule" button and click-to-inspect reusing the offering panel are not built. |
+| — | `components/term-plan/` | Secondary "Plan" tab — a continuous timeline: `components/add-gen-ed-card/` for adding custom gen-ed cards, an "Unplaced" tray for completed courses with no assigned term, past terms (`entryTerm`..`startTerm`), a "Now" divider, then the projected schedule from `PlannerStore.generatedPlan` (a frozen snapshot of `PlanResult`, not the live `baseline`) with critical-path courses marked. Every chip has a completion checkbox (same `toggleCompleted()` as the Courses tab) and is a CDK drag source; dropping reassigns via `assignCompletedToTerm`/`unassignCompleted` (past) or `setPinnedTerm` (future) — custom gen-ed cards flow through all of this identically to a real course id, plus their own delete control (`removeCustomGenEdCard`). Clicking a chip's badge (not custom cards) calls `store.selectCourse(id)` to open the shared offering-editor panel. See "Current simplifications" and "Done, for reference" below for the full `generateSchedule()`/`planIsStale` mechanism. |
 
 **Gate, Sunday night** (`docs/07`): can a stranger open the URL, click a preset, toggle a course
 fall-only, and watch the graduation term move? If yes, the submission exists; if no, stop
@@ -301,11 +327,11 @@ entirely client-side with no new infrastructure.
 ## Current scope (post-polish — everything through `docs/07-timeline.md`'s Aug 17–20 block is done)
 
 Engine (P0), UI (P0/P1), the offline Claude parser (P1-1), the design pass, the copy pass,
-error/empty states, and custom gen-ed cards on the Plan tab are **all done and merged**. The app
+error/empty states, and the full "manual plan generation on the Plan tab" idea (custom gen-ed
+cards, the Generate Schedule button, and click-to-inspect) are **all done and merged**. The app
 clears the "Sunday-night gate" (`docs/07-timeline.md`): a stranger can open it, click a preset,
 toggle a course fall-only, and watch the graduation term move. What's left is pure submission
-mechanics (below) plus one optional, non-blocking enhancement (see "Queued next (optional, not
-blocking)" further down).
+mechanics (below) — there is no longer an optional/queued enhancement sitting ahead of it.
 
 **Done, for reference (don't redo unless a real bug surfaces):**
 - **Design pass** — typography, spacing, color, mobile layout, aligned to the Critical Path Design
@@ -321,33 +347,15 @@ blocking)" further down).
 - **Custom gen-ed cards on the Plan tab** — see the "Current simplifications" gen-ed bullet above for
   the full mechanism (`CustomCourse`, `customCourseToCourse`, `PlannerStore.customCourses`,
   `components/add-gen-ed-card/`). This was the first, self-contained slice of the larger "manual plan
-  generation" idea in `docs/06-ui-spec.md`; the other two pieces of that idea (below) were
-  deliberately left out of this slice since they don't share its architecture.
-
-**Queued next (optional, not blocking) — Plan-tab manual "Generate Schedule" + click-to-inspect:**
-The two remaining pieces of `docs/06-ui-spec.md`'s "Future idea — manual plan generation and custom
-gen-ed cards on the Plan tab" section that custom gen-ed cards (above) did not need and did not
-build. Neither is required for submission — the app already clears the Sunday-night gate without
-them — so treat this as a nice-to-have, not a punch-list item:
-- A **"Generate Schedule" button** on the Plan tab. Term placement of not-yet-completed courses (and
-  unplaced custom gen-ed cards) would stop recomputing live and only reflow when this is clicked.
-  **Scope would be placement only** — it must never write `completed` or `offerings`; the completion
-  checkbox and Fall/Spring/Summer toggles would keep applying immediately through their own controls,
-  same as today. Only the resulting term-by-term layout would wait for the button.
-- **Click-to-inspect on Plan tab** — clicking a `term-plan` card would open the same offering-term
-  panel that clicking a keystone row or graph node already opens, instead of a separate inspector.
-- One open question the design doesn't resolve yet, worth settling before writing code: whether the
-  reflow overrides a student's manually pinned/dragged placements, or whether pins survive it. (The
-  other original open question — whether X-ray needs to account for custom gen-ed cards — is now
-  resolved: `computeXrayRanking` excludes `CUSTOM`-flagged courses unconditionally, see above.)
-- Architectural note: `PlannerStore.report` is currently one `computed()` derived from `studentState()`
-  and `graph()` (see "`PlannerStore` — the one state service" above) — introducing a manual-trigger
-  boundary for just the Plan tab's placement, while completion/offerings keep updating other views
-  (header, keystone list, graph, X-ray) live, would mean splitting that single reactive computation
-  rather than gating the whole store behind one button. Work this out before implementing, don't
-  discover it mid-build. Custom gen-ed cards did not need this split — a custom card is just a new
-  kind of required course flowing through the existing live `report()`, the same way
-  `offeringOverrides` already does.
+  generation" idea in `docs/06-ui-spec.md`.
+- **Plan-tab "Generate Schedule" button + click-to-inspect** — the second and final slice of that
+  same idea. See the "The Plan tab's term layout is a manually-generated snapshot" bullet under
+  "Current simplifications" above for the full `PlannerStore.generatedPlan`/`generateSchedule()`/
+  `planIsStale` mechanism, and the `term-plan`/`offering-editor` rows in the component table above
+  for how the UI wires into it. Both design questions the docs originally left open are resolved:
+  pins/drags apply immediately rather than waiting for the button, and the Plan tab auto-generates on
+  preset load so it's never empty on first view — see `docs/06-ui-spec.md`'s "Manual plan generation
+  on the Plan tab (built)" section for the full writeup.
 
 **Actually still open, roughly in priority order:**
 1. **QA sweep** — incognito, mobile viewport, slow-connection behavior. No Playwright config exists
