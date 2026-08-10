@@ -22,24 +22,6 @@
   color: var(--fg);
 }
 
-.program-label {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font: var(--text-body);
-  color: var(--muted);
-  padding: 0.35rem var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-}
-
-.chevron {
-  font-size: 0.7em;
-  color: var(--muted-2);
-}
-
 .share-btn {
   background: var(--surface-raised);
   border: 1px solid var(--border);
