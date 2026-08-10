@@ -1,0 +1,42 @@
+<div class="switcher">
+  <button
+    type="button"
+    class="program-label"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="isOpen()"
+    (click)="toggle()"
+  >
+    {{ store.dataset().label }} <span class="chevron">▾</span>
+  </button>
+
+  @if (isOpen()) {
+    <ul class="popover" role="listbox">
+      @for (school of registry.all(); track school.id) {
+        <li role="option" [attr.aria-selected]="school.id === store.programId()">
+          <button type="button" class="school-row" (click)="select(school.id)">
+            <span class="check">{{ school.id === store.programId() ? '✓' : '' }}</span>
+            <span class="name">{{ school.label }}</span>
+            @if (school.origin === 'IMPORTED') {
+              <span class="tag">imported</span>
+              <button
+                type="button"
+                class="remove"
+                title="Remove this imported school"
+                aria-label="Remove {{ school.label }}"
+                (click)="remove($event, school.id)"
+              >
+                ✕
+              </button>
+            }
+          </button>
+        </li>
+      }
+      <li class="divider" role="separator"></li>
+      <li role="option">
+        <button type="button" class="school-row add-row" (click)="startImport()">
+          Add a school from its catalog URL…
+        </button>
+      </li>
+    </ul>
+  }
+</div>
