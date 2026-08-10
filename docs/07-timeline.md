@@ -13,9 +13,9 @@
 > - **Deployment** — still deliberately not started (`CLAUDE.md`'s scope note defers it explicitly).
 >   This needs to happen before submission regardless of how early the app is otherwise ready;
 >   there's no rubric credit for a URL nobody can open.
-> - **QA sweep automation** — `docs/06-ui-spec.md`'s incognito/mobile/slow-connection checks and a
->   Playwright pass for viewport + console-error sweeps. Not started; no Playwright config exists
->   in the repo yet.
+> - **QA sweep** — the automatable half (Playwright: mobile viewport + console-error sweeps) is
+>   done, `e2e/` + `playwright.config.ts`, run via `npm run e2e`. The incognito/slow-connection
+>   checks in `docs/06-ui-spec.md` remain a manual pass, not yet done.
 > - **Multi-school parser validation** — running `scripts/parse-prereqs.ts` against 2-3 other
 >   CourseLeaf schools and screenshotting the output, per `docs/04-parser-spec.md`. Highest-value
 >   remaining task for the write-up's scale claim; needs no new code.

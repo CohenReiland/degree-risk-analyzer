@@ -15,8 +15,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 > mechanism entirely), and the "Generate Schedule" button + click-to-inspect — see "Current
 > simplifications" and "Done, for reference" below for both. **What's actually left, in priority
 > order:**
-> 1. A QA automation sweep (Playwright: mobile viewport checks, console-error sweep — no config
->    exists yet) and a manual incognito/slow-connection pass.
+> 1. A manual incognito/slow-connection pass (`docs/09-submission-checklist.md`). The Playwright
+>    mobile-viewport + console-error automation is done — see "Done, for reference" below.
 > 2. Running `scripts/parse-prereqs.ts` against 2–3 other CourseLeaf schools for the scale-story
 >    screenshot (`docs/04-parser-spec.md`).
 > 3. The 500-word write-up and 2-minute demo video (`docs/09-submission-checklist.md`).
@@ -356,11 +356,23 @@ mechanics (below) — there is no longer an optional/queued enhancement sitting 
   pins/drags apply immediately rather than waiting for the button, and the Plan tab auto-generates on
   preset load so it's never empty on first view — see `docs/06-ui-spec.md`'s "Manual plan generation
   on the Plan tab (built)" section for the full writeup.
+- **Playwright QA sweep** — the automatable half of the QA sweep, per `docs/07-timeline.md`.
+  `e2e/console-error-sweep.spec.ts` loads the app, clicks all 3 presets and all 4 tabs (including
+  Graph — new coverage `app.spec.ts`'s Vitest unit test can't provide, since jsdom has no real
+  canvas context for Cytoscape and that test deliberately avoids the graph tab), and asserts zero
+  `console.error`/`pageerror` events. `e2e/mobile-viewport.spec.ts` asserts the Keystone list is the
+  default mobile view, the layout is column-stacked below the 900px breakpoint (`src/app/app.css`),
+  and there's no horizontal overflow at phone width. Both run via `npm run e2e`
+  (`playwright.config.ts`: two projects, `desktop`/`Desktop Chrome` and `mobile`/`Pixel 7`, auto-boots
+  `ng serve` on port 4200 via the existing `start` script). Uses Playwright's role/text locators
+  (`getByRole('tab', ...)`, `getByRole('button', ...)`) — no `data-testid` convention was introduced,
+  since every element under test already has a stable accessible name. The manual
+  incognito/slow-connection pass is separate and still pending, see "Actually still open" below.
 
 **Actually still open, roughly in priority order:**
-1. **QA sweep** — incognito, mobile viewport, slow-connection behavior. No Playwright config exists
-   in the repo yet; automate what's automatable (viewport checks, console-error sweep) rather than
-   eyeballing.
+1. **Manual incognito/slow-connection pass** — `docs/09-submission-checklist.md`'s checklist. The
+   automatable half (mobile viewport + console-error sweep) is done via Playwright, see "Done, for
+   reference" below.
 2. **Multi-school parser validation** — run `scripts/parse-prereqs.ts` against 2–3 other CourseLeaf
    schools and screenshot the output, per `docs/04-parser-spec.md`. No new code needed, just running
    the existing script against different raw strings; it's the strongest remaining piece of
