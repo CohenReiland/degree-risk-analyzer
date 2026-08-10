@@ -1,0 +1,124 @@
+/**
+ * Stage 4 (E2, auto-detect): deterministic pre-extraction of a CourseLeaf curriculum page's
+ * requirement rows, ahead of handing them to Claude (parsing/program-prompt.ts) to structure into
+ * a real Program. This is the curriculum-page counterpart to extract-courses.ts's course-
+ * description-page extractor, and follows the same philosophy: dumb, regex/string-based,
+ * deterministic extraction that runs identically in the browser, under Vitest, and in a plain
+ * Node script — the *interpretation* (which rows are a track, what the program's minTotalCredits
+ * should be, etc.) is deliberately left to the LLM step and the human review screen, not decided
+ * here.
+ *
+ * Targets `table.sc_courselist`, the row/column markup CourseLeaf's shared curriculum-publishing
+ * template emits — verified against NDSU's live Computer Science B.S. page (see
+ * testing/courseleaf-program-sample.ts for the exact captured markup this was built against):
+ *   - tr.areaheader        -> a section/track heading, not itself a requirement
+ *   - tr.orclass            -> an alternative to the immediately preceding COURSE row (an OR
+ *                              bundle); one row can itself bundle multiple AND-joined courses
+ *                              ("CSCI 227 & CSCI 228" as a single option)
+ *   - tr.listsum            -> a subtotal footer, not a requirement
+ *   - plain tr w/ a course code link -> a required course
+ *   - plain tr w/ only a courselistcomment + hourscol figure, no course code -> a bucketed
+ *     elective category (the gen-ed table's "Category C: Communication, 12 credits" rows)
+ * sc_courselist/codecol/hourscol/orclass/areaheader/listsum/bubblelink are CourseLeaf's own
+ * vendor classes (bubblelink in particular backs their own tooltip JS), not an NDSU customization,
+ * so this shape is expected to generalize — but only NDSU was directly verified in this pass
+ * (network access to other CourseLeaf catalogs was unavailable in this environment). That's
+ * exactly why Stage 4's auto-parser is gated behind "Try auto-detect" with a mandatory review
+ * screen and a fallback to the manual requirement picker on anything that doesn't look right,
+ * rather than trusted blindly like Stage 0's course extractor is.
+ */
+
+export type RequirementRowKind = 'HEADER' | 'COURSE' | 'CATEGORY' | 'SUBTOTAL';
+
+export interface ExtractedRequirementRow {
+  kind: RequirementRowKind;
+  text: string;
+  /** COURSE rows only: one or more alternatives; each alternative is an AND-bundle of course ids
+   *  ("CSCI 160" -> [["CSCI 160"]]; "CSCI 160 or CSCI 227 & CSCI 228" -> [["CSCI 160"], ["CSCI
+   *  227", "CSCI 228"]]). */
+  options?: string[][];
+  credits?: number | null;
+}
+
+const TABLE_RE = /<table[^>]*class="[^"]*\bsc_courselist\b[^"]*"[^>]*>([\s\S]*?)<\/table>/gi;
+const ROW_RE = /<tr\b([^>]*)>([\s\S]*?)<\/tr>/gi;
+const CLASS_RE = /class="([^"]*)"/;
+const CODE_RE = /class="bubblelink code"[^>]*>([A-Z]{2,5})&nbsp;(\d{3}[A-Z]?)</gi;
+const HOURS_RE = /class="hourscol"[^>]*>([^<]*)</i;
+const COMMENT_RE = /class="courselistcomment[^"]*"[^>]*>([^<]*)</i;
+
+function stripTags(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseCourseCodes(rowHtml: string): string[] {
+  const codes: string[] = [];
+  const re = new RegExp(CODE_RE.source, 'gi');
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(rowHtml))) codes.push(`${m[1]} ${m[2]}`);
+  return codes;
+}
+
+function parseCredits(rowHtml: string): number | null {
+  const hoursText = HOURS_RE.exec(rowHtml)?.[1]?.trim() ?? '';
+  const m = /\d+/.exec(hoursText);
+  return m ? parseInt(m[0], 10) : null;
+}
+
+export function extractProgramRowsFromHtml(html: string): ExtractedRequirementRow[] {
+  const rows: ExtractedRequirementRow[] = [];
+  const tableRe = new RegExp(TABLE_RE.source, 'gi');
+  let tableMatch: RegExpExecArray | null;
+
+  while ((tableMatch = tableRe.exec(html))) {
+    const rowRe = new RegExp(ROW_RE.source, 'gi');
+    let rowMatch: RegExpExecArray | null;
+    let currentCourseRow: ExtractedRequirementRow | null = null;
+
+    while ((rowMatch = rowRe.exec(tableMatch[1]))) {
+      const [, attrs, body] = rowMatch;
+      const classAttr = CLASS_RE.exec(attrs)?.[1] ?? '';
+
+      if (classAttr.includes('listsum')) {
+        rows.push({ kind: 'SUBTOTAL', text: stripTags(body), credits: parseCredits(body) });
+        currentCourseRow = null;
+        continue;
+      }
+
+      if (classAttr.includes('areaheader')) {
+        rows.push({ kind: 'HEADER', text: stripTags(body) });
+        currentCourseRow = null;
+        continue;
+      }
+
+      const codes = parseCourseCodes(body);
+
+      if (classAttr.includes('orclass')) {
+        if (codes.length > 0 && currentCourseRow?.options) {
+          currentCourseRow.options.push(codes);
+        }
+        continue;
+      }
+
+      if (codes.length > 0) {
+        currentCourseRow = { kind: 'COURSE', text: stripTags(body), options: [codes], credits: parseCredits(body) };
+        rows.push(currentCourseRow);
+        continue;
+      }
+
+      currentCourseRow = null;
+      const comment = COMMENT_RE.exec(body)?.[1]?.trim();
+      const credits = parseCredits(body);
+      if (comment && credits !== null) {
+        rows.push({ kind: 'CATEGORY', text: comment, credits });
+      }
+    }
+  }
+
+  return rows;
+}
