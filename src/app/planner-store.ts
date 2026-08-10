@@ -6,7 +6,7 @@ import { DEFAULT_PRESET, PRESET_CUSTOM_COURSES, PRESET_ENTRY_TERMS, PRESET_STUDE
 import { advance, buildSchedulingContext, customCourseToCourse, termKey } from './engine/scheduler';
 import { generateRiskReport } from './engine/risk';
 import { computeXrayRanking } from './engine/graph';
-import type { Course, CourseId, CustomCourse, Offering, RiskReport, StudentState, Term, TermRef } from './engine/types';
+import type { Course, CourseId, CustomCourse, Offering, PlanResult, RiskReport, StudentState, Term, TermRef } from './engine/types';
 
 type OfferingPresetId = 'OPTIMISTIC' | 'REALISTIC';
 
@@ -72,6 +72,10 @@ export class PlannerStore {
   readonly completedTermAssignments = signal<Map<CourseId, TermRef>>(new Map());
   readonly costPerTerm = signal<number | null>(null);
   readonly toastMessage = signal<string | null>(null);
+  /** null = never generated yet. Frozen snapshot of `baseline` that term-plan renders — only
+   *  updates on generateSchedule() or a direct placement action (pin/drag), not on every
+   *  completion/offering-term edit. See CLAUDE.md's "Generate Schedule" section. */
+  readonly generatedPlan = signal<PlanResult | null>(null);
 
   readonly courses = computed<Course[]>(() => [
     ...applyOfferingOverrides(NDSU_CS_BS_COURSES, this.offeringOverrides()),
@@ -95,6 +99,10 @@ export class PlannerStore {
   readonly keystones = computed(() => this.report().keystones);
   readonly baseline = computed(() => this.report().baseline);
   readonly xray = computed(() => computeXrayRanking([...this.ctx().graph.courses.values()], this.ctx().metrics));
+  /** True once a schedule has been generated but a later edit (completion, offering terms, a new
+   *  custom card) has made it stale. Relies on computed memoization: report() returns the same
+   *  cached object until a real dependency changes, so this is a cheap reference check. */
+  readonly planIsStale = computed(() => this.generatedPlan() !== null && this.generatedPlan() !== this.report().baseline);
 
   /** null (not 0) whenever no cost has been entered, so the UI can omit the line entirely rather
    *  than render a misleading $0 placeholder. */
@@ -154,7 +162,16 @@ export class PlannerStore {
     this.offeringOverrides.set(new Map(decoded.o ?? []));
     this.trackId.set(decoded.t ?? 'standard');
     this.activePreset.set(decoded.p ?? null);
+    this.generateSchedule();
     return true;
+  }
+
+  /** Snapshots the current live baseline into generatedPlan — the only thing that advances the
+   *  Plan tab's frozen layout. Called explicitly by the button, and internally by direct placement
+   *  actions (pin/drag) so those still show up immediately; NOT by completion or offering-term
+   *  edits, which must leave the layout stale until this is called again. */
+  generateSchedule(): void {
+    this.generatedPlan.set(this.report().baseline);
   }
 
   toggleCompleted(id: CourseId): void {
@@ -191,6 +208,7 @@ export class PlannerStore {
     this.customCourses.set(PRESET_CUSTOM_COURSES[preset]);
     this.completed.update((set) => new Set([...set, ...PRESET_CUSTOM_COURSES[preset].map((c) => c.id)]));
     this.activePreset.set(preset);
+    this.generateSchedule();
   }
 
   setOfferingTerms(id: CourseId, terms: Term[]): void {
@@ -256,6 +274,11 @@ export class PlannerStore {
     this.pinnedTerms.update((m) => dropKey(m, id));
     this.completedTermAssignments.update((m) => dropKey(m, id));
     this.activePreset.set(null);
+    // Scrub the id out of the frozen grid too — otherwise a deleted card can leave a dangling
+    // chip in generatedPlan until the next Generate Schedule click.
+    this.generatedPlan.update((plan) =>
+      plan ? { ...plan, terms: plan.terms.map((t) => ({ ...t, courses: t.courses.filter((c) => c !== id) })) } : plan,
+    );
   }
 
   setTrackId(id: string): void {
@@ -270,11 +293,13 @@ export class PlannerStore {
   setPinnedTerm(id: CourseId, term: TermRef): void {
     this.pinnedTerms.update((m) => new Map(m).set(id, term));
     this.activePreset.set(null); // this changes engine output, unlike the historical bookkeeping below
+    this.generateSchedule(); // direct placement action — reflects immediately, unlike completion/offering edits
   }
 
   unpinTerm(id: CourseId): void {
     this.pinnedTerms.update((m) => dropKey(m, id));
     this.activePreset.set(null);
+    this.generateSchedule();
   }
 
   setEntryTerm(term: TermRef): void {
@@ -283,7 +308,9 @@ export class PlannerStore {
   }
 
   /** Purely presentational — doesn't clear activePreset, matches selectCourse's convention, since
-   *  it never changes engine output (only which historical term slot a completed course displays in). */
+   *  it never changes engine output (only which historical term slot a completed course displays
+   *  in) and never touches generatedPlan for the same reason: completedTermAssignments isn't part
+   *  of StudentState, so it can't make the frozen future-term layout stale or need regenerating. */
   assignCompletedToTerm(id: CourseId, term: TermRef): void {
     if (!this.completed().has(id)) return; // only completed courses can occupy a history slot
     this.completedTermAssignments.update((m) => new Map(m).set(id, term));
