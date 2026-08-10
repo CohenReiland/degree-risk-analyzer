@@ -31,12 +31,16 @@ spot-check Campus Connection's guest search by hand. None of them block the buil
 
 ---
 
-## ~~Q2 — Live catalog ingestion~~ RESOLVED — demoted to P2
+## ~~Q2 — Live catalog ingestion~~ RESOLVED — demoted to P2, then reversed and built anyway
 
 At 1-2 hrs per weeknight the budget is ~30 hours total, which does not cover a live ingestion
 feature with its own UI, loading states, and a serverless CORS proxy. Instead: run the Claude
 parser as a **build-time script**, point it at 2-3 other CourseLeaf schools, screenshot the output.
-Roughly 80% of the scale credit for 20% of the cost.
+Roughly 80% of the scale credit for 20% of the cost. **Update:** once P0/P1 were done with real
+headroom left, this got reversed by explicit instruction and built in full — see
+`docs/11-catalog-ingestion-spec.md`. The build-time-script fallback wasn't wasted: it's still what
+`scripts/ingest-catalog.ts` does for the offline multi-school validation pass, it just isn't the
+*only* path anymore — a live import at runtime works too.
 
 ---
 

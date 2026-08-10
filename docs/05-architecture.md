@@ -12,6 +12,12 @@
 > `@angular/cdk` was added later for the Plan tab's drag-and-drop, which this doc doesn't mention.
 > **Deployment (the last row of the stack table, and the deployment checklist at the bottom) has not
 > happened** — deliberately deferred per `CLAUDE.md`'s scope note, not a gap in this phase's work.
+> **Live multi-school catalog ingestion is now built** (`docs/11-catalog-ingestion-spec.md`), which
+> amends the "Does this need a backend?" section below: the browser now *does* reach two small
+> stateless Vercel Functions (`api/fetch-catalog.ts`, `api/parse-prereqs.ts`/`api/parse-program.ts`)
+> for that flow only — the risk engine itself still runs 100% client-side, and the single-school
+> build-time parser this section originally described is unchanged. See `docs/11` for the full
+> picture; this doc's original text below is left as the historical single-school baseline.
 
 Guiding constraint: **a judge must open one URL and have it work.** No login, no database, no
 setup, no cold start.
@@ -30,16 +36,25 @@ setup, no cold start.
 | Claude prereq parsing | **Build-time Node script on your laptop.** Output is committed JSON. |
 | Hosting | Static file host. `ng build` → `dist/` → done. |
 
-The API key never reaches a browser because the browser never calls Anthropic. The parser runs
-once, you commit the result, and the deployed app just reads a file.
+For NDSU's own data — the table above — the API key never reaches a browser because the browser
+never calls Anthropic. The parser runs once, you commit the result, and the deployed app just reads
+a file. This is not a shortcut, it is the right design for that case.
 
-This is not a shortcut, it is the right design. A backend would add auth, a database, cold starts,
-CORS, secrets management, and a whole class of ways the judge's experience can break, in exchange
-for nothing the product needs.
+**Amendment (live catalog ingestion, `docs/11-catalog-ingestion-spec.md`, built):** importing a
+*second* school at runtime is a different case, and the "no backend" claim above needed an honest
+exception for it. Two small stateless Vercel Functions exist: `api/fetch-catalog.ts` (a CORS relay
+with no secret, SSRF-guarded) and `api/parse-prereqs.ts`/`api/parse-program.ts` (which do hold
+`ANTHROPIC_API_KEY` server-side, since Stage 0/4 prereq and requirement parsing for an imported
+school has to happen live, not at build time). This is still not a backend in the sense that matters
+for this app's risk profile — no database, no auth, no persistent state, no business logic beyond a
+rate limiter and an env-var kill-switch — but the specific sentence "the browser never calls
+Anthropic" is no longer true for the ingestion flow. It remains true for the risk engine itself,
+which never touches the network.
 
-*(If live catalog ingestion ever gets built, it needs one serverless function purely to dodge CORS
-when fetching a third-party catalog page. That is a single file, not a backend. It is P2 now — see
-`01-scope.md`.)*
+A backend in the fuller sense (auth, a database, cold starts, secrets sprawling across many
+endpoints) would add a whole class of ways the judge's experience can break, in exchange for
+nothing the product needs — that reasoning still holds; it's why ingestion got two narrowly-scoped
+relay functions instead of a general-purpose API server.
 
 ---
 
@@ -166,10 +181,16 @@ on a 45-node graph, memoize `depth()` per graph build. It should not.
 
 ## Deployment checklist
 
-- [ ] Public GitHub repo, Vercel or Cloudflare Pages connected, auto-deploy on push to `main`
-- [ ] `ng build --configuration production`, output `dist/critical-path/browser`
+- [ ] Public GitHub repo, Vercel connected (`vercel.json` is committed — buildCommand `npm run
+      build`, outputDirectory `dist/degree-risk-analyzer/browser`, SPA rewrite excluding `/api/*`),
+      auto-deploy on push to `main`
+- [ ] `ANTHROPIC_API_KEY` set in the Vercel dashboard (needed for the catalog-ingestion relay,
+      `docs/11-catalog-ingestion-spec.md` — the risk engine itself needs no env vars)
+- [ ] `ng build --configuration production`, output `dist/degree-risk-analyzer/browser`
 - [ ] Works on a phone in portrait — a judge may open the link on mobile
-- [ ] No runtime environment variables
+- [ ] No runtime environment variables needed for the core app (the risk engine, the NDSU dataset,
+      sharing a plan via URL) — `ANTHROPIC_API_KEY` above is only reached by the optional
+      "Add a school" ingestion flow, everything else works with zero config
 - [ ] Renders something useful in under 2 seconds on a cold visit
 - [ ] `docs/` committed — visible engineering rigor for a judge who clicks through
 

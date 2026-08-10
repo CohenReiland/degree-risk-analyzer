@@ -1,144 +1,167 @@
-# 11 — Live Catalog Ingestion: Implementation Spec (design only, not built)
+# 11 — Live Catalog Ingestion: Built
 
-**Status: design spec only. No code in this repo implements any part of this document.** CLAUDE.md
-lists live multi-school catalog ingestion as P2/stretch, out of scope for the current polish phase,
-for two independent reasons that both still hold as of this writing:
+**Status: built.** A judge (or a user in the deployed app) can paste another school's CourseLeaf
+catalog URL into the "Add a school" dialog and that school becomes genuinely usable — selectable in
+the header switcher, has demo presets, and the risk engine runs against it — with zero code changes
+and zero manual data entry beyond the review screen described below. This document is the as-built
+record; it superseded the original design-only spec (the two blockers that spec called out —
+needing a serverless function, and needing somewhere to run one — are both resolved: two small
+Vercel Functions plus a local dev-API stand-in for `ng serve`, see "The serverless relay" below).
 
-1. It needs a serverless function purely to dodge CORS (`docs/05-architecture.md`'s own framing —
-   "a single file, not a backend"), which is real backend-adjacent infrastructure this app has never
-   had.
-2. That function needs somewhere to actually run. CLAUDE.md's scope note explicitly defers all
-   hosting/deployment work for this phase ("Deploying to a live URL is explicitly deferred... do not
-   set up or touch hosting/deployment until asked"). A spec that can't be exercised in `ng serve`
-   without a live deploy isn't something to half-build now — it's something to build in full, later,
-   as its own scoped feature pass, once deployment is unblocked.
+## The pipeline, end to end
 
-This document exists so that pass can start from a real spec instead of the scattered notes
-currently spread across `docs/01-scope.md`, `docs/04-parser-spec.md`, `docs/05-architecture.md`,
-`docs/07-timeline.md`, and `docs/08-open-questions.md`.
+```
+Course-description URL
+  -> GET /api/fetch-catalog?url=...           (api/fetch-catalog.ts — SSRF-guarded HTML relay)
+  -> extractCoursesFromHtml(html)              (src/app/ingestion/extract-courses.ts — pure, no network)
+  -> POST /api/parse-prereqs { inputs }        (api/parse-prereqs.ts — holds ANTHROPIC_API_KEY)
+  -> runPrereqParse(...)                       (src/app/ingestion/parse-runner.ts — shared with the
+                                                 offline scripts/parse-prereqs.ts script)
+  -> extractedToCourse(...)                    (src/app/ingestion/build-course.ts)
+  = Course[]
 
-## What already exists vs. what's new
+Degree-requirements URL (optional, "Try auto-detect")
+  -> GET /api/fetch-catalog?url=...            (same relay, URL-agnostic)
+  -> extractProgramRowsFromHtml(html)          (src/app/ingestion/extract-program.ts)
+  -> POST /api/parse-program { rows, ... }     (api/parse-program.ts)
+  -> validateProgram(raw, knownCourseIds)      (src/app/parsing/validate-program.ts)
+  = Program (shown on the review screen; falls through to the manual builder on ANY failure)
 
-The **build-time, single-school pipeline is done** and is the foundation this spec builds on:
-`scripts/parse-prereqs.ts` takes a hand-seeded `SeedFile` (raw course strings, see
-`src/assets/data/ndsu-csci-courses.json`) and turns `prereqRaw`/`coreqRaw` strings into validated
-`ReqNode` trees via a batched Claude call, writing `src/assets/data/ndsu-cs-bs.courses.parsed.json`.
-`src/app/parsing/validate.ts` gates every tree Claude returns (schema shape, depth ≤5, no
-hallucinated course ids) before it's trusted.
+Manual requirement picker (always available, E1)
+  -> checkbox list over the parsed Course[] + a credits field
+  = Program (src/app/components/catalog-import/requirement-picker/)
 
-What's missing is everything **upstream** of that seed file: today, `ndsu-csci-courses.json` was
-produced by a human reading NDSU's catalog pages and hand-transcribing course blocks. Live ingestion
-replaces that manual step with code that fetches a catalog URL and produces the same `SeedFile` shape
-automatically — Stage 2 (Claude parsing) and validation are untouched.
-
-## Stage 1 — HTML → SeedCourse[] extractor (new)
-
-`docs/04-parser-spec.md` already sketches this; formalizing it here as a real function signature:
-
-```ts
-// New file: src/app/ingestion/extract-courses.ts (pure, no network, no Angular — testable standalone)
-export interface ExtractedCourse {
-  id: string;            // "CSCI 313"
-  title: string;
-  credits: number;
-  prereqRaw: string | null;
-  coreqRaw: string | null;
-  aliases?: string[];    // cross-listings
-}
-
-export function extractCoursesFromHtml(html: string): ExtractedCourse[]
+Program + Course[] -> derivePresets(...) -> SchoolDataset -> SchoolRegistry.add() -> PlannerStore.setProgramId()
 ```
 
-NDSU's catalog runs on CourseLeaf CAT, used by 1,000+ North American schools with near-identical
-markup, which is the reason this is worth building at all — one extractor generalizes broadly rather
-than being NDSU-specific. Per-course block regex (already validated by hand against real NDSU pages
-in `docs/04-parser-spec.md`):
+Every step above is driven by `CatalogImportStore`'s phase machine:
+`IDLE -> URL -> FETCHING -> EXTRACTING -> PARSING -> PROGRAM -> REVIEW`, rendered by
+`components/catalog-import/` (mounted once in `app.html`, behind `@defer` so its chunk — and the
+whole ingestion dependency graph — never loads until a user actually opens it; see "Bundle impact"
+below).
+
+## Stage 0 — HTML → Course[] (`src/app/ingestion/extract-courses.ts`)
+
+Pure, regex/string-based, no `DOMParser` — runs identically in the browser, under Vitest (jsdom),
+and in a plain Node script (`scripts/ingest-catalog.ts`). Targets CourseLeaf's shared course-listing
+markup, verified against NDSU's real catalog page (`testing/courseleaf-sample.ts` is a captured
+sample, not synthetic). Per-course title regex:
 
 ```
 /^([A-Z]{2,5})\s+(\d{3}[A-Z]?)\.\s+(.+?)\.\s+([\d\-]+)\s+Credits?\./
-   → subject, number, title, credits
 ```
 
-Followed by per-block text rules against the description paragraph: `Prereq:`/`Prerequisite:` →
-`prereqRaw`, `Coreq:`/`Corequisite:` → `coreqRaw`, `Cross-listed with X` → `aliases`, `Dual-listing:
-X` → flag as a grad-twin course (out of scope to resolve automatically — flag and let the review
-screen, below, handle it manually).
+`Prereq:`/`Coreq:` clauses are extracted with the label stripped, matching the seed-file convention
+`scripts/parse-prereqs.ts` already uses — this keeps the shared parse cache hitting whether a string
+came from the hand-transcribed NDSU seed or a live import. A credit range (`"3-4 Credits"`) becomes
+`creditsMax` + a `VARIABLE_CREDIT` flag; a course numbered ≥600 gets `GRADUATE`; a dual-listing is
+flagged rather than auto-resolved.
 
-This function's output shape is deliberately the same `SeedCourse` shape `scripts/parse-prereqs.ts`
-already consumes, so Stage 2 (the existing Claude parsing + `validate.ts` gate) needs **zero
-changes** — extraction only replaces how the seed data is produced, not what happens to it next.
+## Stage 4 — degree requirements
 
-**Testing without a live fetch**: since this is a pure function (HTML string in, `ExtractedCourse[]`
-out), it can be unit-tested today against a saved sample catalog page (e.g. a static fixture HTML
-file checked into `engine/testing/` or similar), the same way `ndsu-fixture.ts` already provides
-offline ground truth for the engine specs — no network access or live deployment required to build
-and test this specific piece, which is why the "design doc + scaffold" option would have been viable
-if chosen; it wasn't, so this stays spec-only for now.
+**E1, always available:** `components/catalog-import/requirement-picker/` — a checkbox list over
+every extracted course (all selected by default), an editable id/institution/name/degree-type/
+catalog-year/credits field set, and a `CREDIT_BUCKET` for whatever credit gap is left after the
+selected courses. No LLM involved. This guarantees every imported school is usable regardless of
+whether auto-detect below ever fires or succeeds.
 
-## The CORS problem and the serverless function
+**E2, stretch, gated behind "Try auto-detect":** a *second*, separate URL — the curriculum/degree-
+requirements page, always a different page from the course-description page on a real CourseLeaf
+site. `extract-program.ts` deterministically pre-extracts `table.sc_courselist` requirement rows
+(`HEADER`/`COURSE`/`CATEGORY`/`SUBTOTAL`, with `orclass` OR-alternatives folded into the preceding
+`COURSE` row's `options`), `parsing/program-prompt.ts` sends them to Claude with a schema covering
+`Requirement`/`Track`/`ProgramRule`/`CoursePool`, and `parsing/validate-program.ts` cross-references
+every referenced course id against the already-known `Course[]` catalog (the strongest check Stage 4
+gets, since the full catalog is known by this point) before it's ever shown. **There's no per-field
+flag vocabulary for a `Program` the way courses have `PREREQ_UNPARSED`/`PREREQ_AMBIGUOUS`/`STUB`, so
+"trust unless flagged" doesn't apply here — a `Program` either passes every check and reaches the
+review screen, or it fails and `tryAutoDetectProgram()` falls straight through to the manual picker,
+never touching `programDraft`.** Only NDSU's own curriculum page was directly verified against real
+markup (see `extract-program.ts`'s doc comment) — this is exactly why the auto-parser is a stretch
+gated behind manual review rather than trusted the way Stage 0's course extractor is.
 
-A browser cannot `fetch()` an arbitrary third-party catalog page directly — university catalog
-sites don't send CORS headers permitting cross-origin reads, and this app is a static SPA with no
-server of its own to proxy through. `docs/05-architecture.md` already commits to the shape of the
-fix: **one serverless function, not a backend** — a single endpoint (Vercel Function, Cloudflare
-Worker, or equivalent) that does exactly one thing:
+## The serverless relay
 
+Two stateless Vercel Functions, `api/fetch-catalog.ts` and `api/parse-prereqs.ts`/`api/parse-program.ts`
+— plain Web `Request`/`Response` + `fetch`, no Node-specific APIs, so they're portable if the
+platform ever changes. Neither holds state or a database; `parse-prereqs`/`parse-program` hold
+`ANTHROPIC_API_KEY` (the one piece that can't live client-side) behind an `INGESTION_ENABLED`
+kill-switch and a per-IP token bucket (3 req/min for parse-program, 5/min for parse-prereqs — the
+program call fires at most once per import, prereq calls are batched but more frequent).
+`fetch-catalog` re-validates the URL server-side independently of the client's `catalog-url.ts`
+check (https only, reject loopback/private hosts, require a `catalog.*` host — an SSRF guard, not
+just UX), 10s timeout, ~4MB cap, `text/plain` response with a day-long cache header.
+
+**`scripts/dev-api.ts`** (`npm run dev:api`) implements all three endpoints from the exact same
+shared modules as the production functions, so the whole feature is buildable and e2e-testable
+under `ng serve` + `proxy.conf.json` without any hosting account — this is what let every phase of
+this feature ship and get manually verified before Vercel was ever touched.
+
+## Runtime wiring — multi-school by default, not NDSU-only
+
+`src/app/data/school-dataset.ts`'s `SchoolDataset` is the unit every part of the app now consumes:
+`courses`, `program`, `presets`, and provenance (`origin: 'BUILT_IN' | 'IMPORTED'`). `SchoolRegistry`
+(`src/app/data/school-registry.ts`) holds `BUILT_IN_DATASETS` (currently just NDSU) plus whatever a
+session has imported, the latter persisted to `localStorage` (`criticalpath.schools.v1`) — a
+deliberate, disclosed exception to "all state lives in the URL," since a parsed catalog is too large
+for a query param. `PlannerStore.dataset` reads whichever `SchoolDataset` `programId` currently
+points at; `setProgramId()` resets every student-specific signal and re-derives from the new
+school's own presets. `docs/02-data-model.md` covers the shape in full; `engine/` itself needed
+**zero changes** — `buildSchedulingContext`/`generateRiskReport` were already fully generic over
+`Program`/`Course[]`.
+
+`components/school-switcher/` replaces the old decorative header label: a popover listing every
+`SchoolRegistry` entry (checkmark on the active one, an "imported" tag + remove control on imported
+schools), plus the "Add a school from its catalog URL…" row that opens the import dialog.
+
+## Bundle impact
+
+`CatalogImportTrigger` (`src/app/ingestion/catalog-import-trigger.ts`) is a tiny, dependency-free
+signal service that eager code (`school-switcher.ts`, `app.ts`) injects instead of the heavy
+`CatalogImportStore` — the store itself (and its whole dependency graph: parse-runner, prompts,
+extract-courses/-program, catalog-client) is only reachable through the `@defer (when
+catalogImportOpen())` block around `<app-catalog-import />` in `app.html`, and watches the trigger
+via a constructor `effect()` to start itself once its chunk has actually loaded. Without this split,
+Angular's `@defer` code-splitting doesn't apply — any eager `inject()` of the heavy store pulls its
+whole graph into the initial bundle regardless of where the *component* is deferred. Confirmed via
+`ng build`: initial bundle 915.18kB (pre-existing `cytoscape`/`cytoscape-dagre` overage, unrelated to
+this feature — the 850kB budget was already tight before ingestion existed), lazy `catalog-import`
+chunk 36.36kB.
+
+## Offline validation and the demo-safety net (`scripts/ingest-catalog.ts`)
+
+```bash
+npm run ingest:catalog -- --url <course-description-url> --school <slug> \
+  [--program-url <curriculum-url>] [--label "Display Name"]
 ```
-GET /api/fetch-catalog?url=<catalog-page-url>
-  → server-side fetch(url)
-  → return raw HTML as text/plain
-```
 
-No parsing, no state, no database — parsing stays entirely client-side in `extractCoursesFromHtml`
-above, keeping the "no backend" architectural decision intact in spirit (this function holds no
-business logic and no data). This is the piece that cannot exist without the deployment step
-CLAUDE.md defers: it needs a real hosting platform to run on, and `ng serve` has no equivalent local
-stand-in that doesn't itself require picking and configuring that platform ahead of schedule.
+The Node-side mirror of the runtime flow — same extraction/parsing/validation modules, no CORS
+problem since it's not a browser — used to (a) validate the pipeline against real CourseLeaf schools
+beyond NDSU (`docs/04-parser-spec.md`'s original "2-3 other schools" ask), and (b) optionally
+pre-bake a school as a `BUILT_IN` fallback dataset for demo resilience if the live relay is ever
+rate-limited. It writes `<slug>.courses.parsed.json`, `<slug>.program.json`, and a
+`<slug>.dataset.ts` module (following `ndsu-cs-bs.dataset.ts`'s pattern) — the module is **not**
+wired in automatically; a human reads the program JSON (auto-detected requirements get the same
+scrutiny here as the runtime "Try auto-detect" flow) before adding one import + one array entry to
+`school-registry.ts`'s `BUILT_IN_DATASETS`. Running this against real schools requires a real
+`ANTHROPIC_API_KEY` and costs money, so — like `npm run parse:prereqs` — it's a deliberate, manual
+step, not something CI or a build runs.
 
-## New UI states needed
+## What this still does not change
 
-A live-ingestion flow is a real multi-step UI, not a one-shot action, and needs states this app has
-never had before:
+- **No backend, no database, no auth.** The two Vercel Functions are stateless relays; imported
+  catalogs live in `localStorage`/component state, never a server-side write.
+- **Term-offering data.** Imported courses default to the same `DEFAULT_ASSUMED`/`LOW` three-tier
+  confidence system the hand-seeded NDSU data uses when it doesn't know something for real —
+  correctable in the existing `offering-editor`, which already works on any school since it just
+  reads `store.courses()`.
+- **Stage 2 parsing, validation, cycle-breaking, stub generation** — entirely unchanged; Stage 0/4
+  only replace what used to be a human transcription step.
 
-1. **URL input** — a text field for a catalog page URL, likely gated to recognized CourseLeaf URL
-   patterns (`docs/04-parser-spec.md`'s example: `https://catalog.{domain}/course-catalog/
-   descriptions/{subject}/`) with a friendly rejection message for anything else, rather than
-   silently failing deep in the pipeline.
-2. **Loading state** — this is not instant. Stage 2's Claude calls are batched (`BATCH_SIZE = 18`
-   strings/call in `scripts/parse-prereqs.ts:27`), so a full department's worth of courses is several
-   sequential API round-trips. Needs real progress feedback ("parsing 40 of 118 prerequisite
-   strings..."), not a spinner with no context.
-3. **Partial-failure state** — some courses will parse cleanly, some won't. The flag vocabulary
-   already exists and needs no new design: `PREREQ_UNPARSED` (Claude parse failed twice, per
-   `scripts/parse-prereqs.ts`'s retry-then-fallback logic), `PREREQ_AMBIGUOUS` (parsed, but multiple
-   readings were plausible — already has UI precedent in the ambiguity-disclosure language
-   `docs/04-parser-spec.md` proposes), `STUB` (a referenced course never actually extracted). A
-   results screen listing counts per flag, with the specific courses, is the right shape — reusing
-   `course-badge`'s existing confidence-badge visual language (dashed border, warn color) rather than
-   inventing a new visual vocabulary for the same underlying concept.
-4. **Review/import screen** — before anything touches `PlannerStore`, show what was extracted (course
-   count, flagged-course count, a sample of trees) and require an explicit confirм to import. Import
-   itself stays client-side only: it becomes a new in-memory dataset the store can point at, not a
-   database write — the "no backend, no database" decision holds even after ingestion completes.
+## e2e coverage
 
-## What this explicitly does not change
-
-- **No backend, no database, no auth** — still true. The serverless function is a stateless CORS
-  proxy, not application infrastructure; imported catalogs live in browser memory/URL state like
-  everything else `PlannerStore` already manages.
-- **Term-offering data** — live ingestion does not solve the "which terms does this course run"
-  problem (`docs/04-parser-spec.md`'s "honest gap" section). Extracted courses fall back to the same
-  three-tier confidence system (`CATALOG_EXPLICIT` > `STUDENT_REPORTED` > `DEFAULT_ASSUMED`) already
-  in place for the hand-seeded NDSU data.
-- **Stage 2 parsing, validation, cycle-breaking, stub generation** — all unchanged. This spec is
-  entirely about replacing the human transcription step that currently produces `SeedCourse[]`, not
-  about anything downstream of it.
-
-## Suggested build order, when this is unblocked
-
-1. `extractCoursesFromHtml` as a pure, fully unit-testable function against saved sample HTML — buildable
-   and testable today, no deployment dependency.
-2. The serverless CORS-proxy function + its deployment — the actual blocked piece.
-3. The 4 new UI states (URL input → loading → partial-failure → review/import), wired to (1) and (2).
-4. Multi-school validation pass — `docs/04-parser-spec.md`'s original suggestion to test against 2-3
-   other CourseLeaf schools before claiming general applicability in any write-up or demo.
+`e2e/catalog-import.spec.ts` drives the full URL → build → import flow (plus a bad-URL rejection and
+an Escape-to-cancel case) via `page.route` mocks of `/api/fetch-catalog`/`/api/parse-prereqs` against
+the real captured NDSU HTML fixture — zero network cost, zero Claude spend, runs on both Playwright
+projects. `e2e/console-error-sweep.spec.ts` additionally opens the switcher and the import dialog as
+part of its zero-console-errors sweep.

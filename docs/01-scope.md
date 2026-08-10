@@ -2,10 +2,12 @@
 
 Three tiers. **P0 must be done by Aug 11.** Everything else is optional.
 
-> **STATUS (as of Aug 6):** All of P0 is done except P0-9 (deployment — deliberately deferred, not
-> forgotten; see `CLAUDE.md`'s scope note). All of P1 is done. P2 remains undone by design — see its
-> table below and `docs/11-catalog-ingestion-spec.md` for the one item (live ingestion) that got a
-> full spec written without being built.
+> **STATUS (updated Aug 10):** All of P0 is done except P0-9 (deployment — deliberately deferred, not
+> forgotten; see `CLAUDE.md`'s scope note). All of P1 is done. Of P2, **live catalog ingestion has
+> since been built** front-to-back (`docs/11-catalog-ingestion-spec.md`) — the table below is left
+> as the historical Aug 6 record of that decision, but see the note under P2 for what actually
+> happened. The rest of P2 remains undone by design — nothing else in that tier was needed to hit
+> P0/P1.
 
 ---
 
@@ -37,13 +39,13 @@ Three tiers. **P0 must be done by Aug 11.** Everything else is optional.
 
 ## P2 — Only if miraculously ahead
 
-None of this tier is built, by design — none of it was needed to hit P0/P1, and the first item is
-now spec'd but intentionally not implemented (see below).
+Nothing in this tier was needed to hit P0/P1. One item ended up getting built anyway, later, by
+explicit instruction, once P0/P1 headroom made it possible without displacing anything above:
 
-- **Live in-app catalog ingestion from a pasted URL** (demoted from P1 — needs a serverless
-  function for CORS plus a whole UI with loading and error states. Costs the Aug 8-9 weekend.)
-  Design spec written at `docs/11-catalog-ingestion-spec.md`; blocked on the deployment step this
-  phase still defers, not on remaining design work.
+- ~~**Live in-app catalog ingestion from a pasted URL**~~ **Built** (was demoted from P1 for needing
+  a serverless function for CORS plus a whole UI with loading/error states — that cost turned out to
+  be worth paying in a dedicated later pass, after everything else in this document was already
+  done). Full as-built writeup: `docs/11-catalog-ingestion-spec.md`.
 - "What if I take X this term" drag simulator
 - Multi-major comparison ("switching to the Cybersecurity track costs you +1 term")
 - Catalog-year diffing

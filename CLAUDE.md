@@ -4,26 +4,43 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 > **SCOPE NOTE (updated Aug 10):** Phase 1 (`src/app/engine/`), Phase 2 (the UI build), and Phase 3
 > (the offline Claude parser, `scripts/parse-prereqs.ts`, run for real against NDSU catalog data,
-> output committed — see "Data flow" below) are all complete and merged — pure TypeScript engine
-> with 177 passing specs (23 spec files, 1 skipped) as of `ng test`, full Angular UI wired to it.
-> The **Aug 17–20 polish phase** — design pass, copy pass, error/empty states — is *also* done: the
-> design-system alignment pass and the empty/error-state work below are both merged, and the X-ray
-> tab / cost-of-delay / share-link P1 stretch features are built on top of that. Actual build pace
-> ran far ahead of the calendar in `docs/07-timeline.md`; see that doc's status update for the full
-> picture. **The entire "manual plan generation" idea on the Plan tab is now built**, in two slices:
-> custom gen-ed cards (replacing `StudentState.genEdCreditsCompleted` and the `CREDIT_BUCKET` filler
-> mechanism entirely), and the "Generate Schedule" button + click-to-inspect — see "Current
-> simplifications" and "Done, for reference" below for both. **What's actually left, in priority
-> order:**
+> output committed — see "Data flow" below) are all complete and merged — pure TypeScript engine,
+> full Angular UI wired to it. The **Aug 17–20 polish phase** — design pass, copy pass, error/empty
+> states — is *also* done, and the X-ray tab / cost-of-delay / share-link P1 stretch features are
+> built on top of that. Actual build pace ran far ahead of the calendar in `docs/07-timeline.md`;
+> see that doc's status update for the full picture. **The entire "manual plan generation" idea on
+> the Plan tab is now built**, in two slices: custom gen-ed cards (replacing
+> `StudentState.genEdCreditsCompleted` and the `CREDIT_BUCKET` filler mechanism entirely), and the
+> "Generate Schedule" button + click-to-inspect — see "Current simplifications" and "Done, for
+> reference" below for both.
+>
+> **Live multi-school catalog ingestion — previously P2/stretch, explicitly deferred — is now built
+> front-to-back**, per an explicit "I do not want to scope down" instruction: a user pastes another
+> school's CourseLeaf catalog URL into the header's "Add a school" flow and that school becomes
+> genuinely usable (selectable, has demo presets, the risk engine runs against it), backed by two
+> small stateless Vercel Functions and a local dev-API stand-in for `ng serve`. Full write-up:
+> `docs/11-catalog-ingestion-spec.md`. This is also what unblocks deployment — see "Net-new
+> screens"/"Live catalog ingestion" below for the build, and `docs/05-architecture.md`'s deployment
+> checklist for what's left there. Test suite as of this pass: `ng test` green (unit) and
+> `npm run e2e` green (Playwright, both projects) — see "Done, for reference" below for exact
+> counts before this feature landed; run the suites directly for current numbers rather than
+> trusting a number in this note to stay fresh.
+>
+> **What's actually left, in priority order:**
 > 1. A manual incognito/slow-connection pass (`docs/09-submission-checklist.md`). The Playwright
 >    mobile-viewport + console-error automation is done — see "Done, for reference" below.
-> 2. Running `scripts/parse-prereqs.ts` against 2–3 other CourseLeaf schools for the scale-story
->    screenshot (`docs/04-parser-spec.md`).
-> 3. The 500-word write-up and 2-minute demo video (`docs/09-submission-checklist.md`).
-> 4. Deployment and final submission.
->
-> **Deploying to a live URL is still explicitly deferred** — do not set up or touch hosting/
-> deployment until asked, even though it is now the last real blocker before submission.
+> 2. Running `scripts/ingest-catalog.ts` against 2–3 other CourseLeaf schools for the scale-story
+>    screenshot (`docs/04-parser-spec.md`) — code is done, but this specific step is a manual,
+>    user-run action: it needs a real `ANTHROPIC_API_KEY` and costs money, and (per
+>    `docs/04-parser-spec.md`'s STATUS block) couldn't be executed from the sandbox this feature was
+>    built in, since that environment only had network access to `catalog.ndsu.edu`.
+> 3. The 500-word write-up and 2-minute demo video (`docs/09-submission-checklist.md`) — now with a
+>    real live-import scale-story moment to show instead of a hedge.
+> 4. Deployment and final submission — the code side (`vercel.json`, both API functions, the
+>    `dist/degree-risk-analyzer/browser` output path) is done; what's left is the account-level
+>    steps only a human can do (connect the GitHub repo to Vercel, paste the real API key into its
+>    dashboard, click deploy) — see `docs/05-architecture.md`'s deployment checklist. Still don't
+>    start this without being asked; it's unblocked, not pre-approved.
 
 ## What this is
 
@@ -38,13 +55,25 @@ what's needed to be productive; read the relevant doc before making an architect
 ## Decisions locked (do not revisit without cause)
 
 - **Angular 19+, standalone components, signals for state.** No NgModules.
-- **No backend.** Static SPA — the risk engine runs entirely client-side. See `docs/05-architecture.md`.
-- **Claude is used offline only**, as a build-time prereq-parsing script (`scripts/parse-prereqs.ts`,
-  built — see `docs/04-parser-spec.md`). It never runs in the request path. Its output is a
-  committed JSON file; re-running it requires a real `ANTHROPIC_API_KEY` (see `.env.example`) and
-  is not something normal UI/polish work needs to touch.
-- **No auth, no database, no live registration integration.** Client-side state + URL query param only.
-  Full out-of-scope list: `docs/01-scope.md`.
+- **No backend, in the sense that matters.** Static SPA — the risk engine runs entirely client-side,
+  with no database, no auth, no persistent server state. See `docs/05-architecture.md`. **Amended by
+  the live catalog-ingestion feature** (`docs/11-catalog-ingestion-spec.md`, built): two small
+  stateless Vercel Functions now exist (`api/fetch-catalog.ts`, a secret-free CORS relay;
+  `api/parse-prereqs.ts`/`api/parse-program.ts`, which do hold `ANTHROPIC_API_KEY`) so a *second*
+  school's catalog can be parsed live when a user imports it. This is scoped narrowly — a rate
+  limiter and an env-var kill-switch, nothing more — specifically so it doesn't become the kind of
+  backend this decision is actually protecting against.
+- **Claude is used offline only for NDSU's own build-time data** (`scripts/parse-prereqs.ts`, built
+  — see `docs/04-parser-spec.md`). That script's output is a committed JSON file; re-running it
+  requires a real `ANTHROPIC_API_KEY` (see `.env.example`) and is not something normal UI/polish
+  work needs to touch. **This no longer describes every use of Claude at runtime** — the
+  catalog-ingestion relays above do call Claude in the request path, but only for the optional
+  "Add a school" flow a user explicitly triggers, never for anything on the default NDSU path a
+  judge sees by default.
+- **No auth, no database, no live registration integration.** Client-side state + URL query param
+  for the default NDSU flow; imported schools additionally persist to `localStorage` (a disclosed,
+  deliberate exception — a parsed catalog is too large for a URL param — see
+  `docs/11-catalog-ingestion-spec.md`). Full out-of-scope list: `docs/01-scope.md`.
 
 ## Commands
 
@@ -215,12 +244,19 @@ export class PlannerStore {
 }
 ```
 
+Illustrative, not literal — `PROGRAM`/`COURSES` above were hardcoded NDSU constants from the
+single-school phase; since live catalog ingestion landed, the real `PlannerStore` reads
+`this.dataset().program`/`.courses` (`dataset` a computed off `programId` via `SchoolRegistry`), and
+`programId` is a real, live signal (`setProgramId()`), not the dead placeholder it names above once
+were. See `docs/11-catalog-ingestion-spec.md`'s "Runtime wiring" section for the actual shape.
+
 Toggling one checkbox or one offering-term recomputes the whole `RiskReport` and every view
 updates — no manual invalidation, no subscriptions. Components only ever read `PlannerStore`
 signals and call engine functions (`buildSchedulingContext`, `generateRiskReport`, `schedule`,
 `delayIfFailed`) — they never touch engine internals (`buildGraph`, `computeGraphMetrics`, etc.)
 directly. Persist `StudentState` to a URL query param (base64 of a compact form) via
-`ActivatedRoute`/`Router` so a plan is shareable with zero backend.
+`ActivatedRoute`/`Router` so a plan is shareable with zero backend — imported schools are the one
+exception, see the "No auth, no database" decision above.
 
 ### Component build order (`docs/07-timeline.md`'s Aug 8–9 weekend — build in this order)
 
@@ -238,6 +274,7 @@ above.
 | 6 | `components/offering-editor/` | **The centerpiece interaction** (docs/06 promotes it above the graph). Fall/Spring/Summer toggle per course; the whole report recomputes live and the header's grad term animates (~400ms) to its new value. Two bulk presets: Optimistic (every course both terms) / Realistic (300/400s alternate, capstones locked). Also doubles as the click-to-inspect panel for the Plan tab (see the `term-plan` row below) via `PlannerStore.selectedCourseId`/`selectCourse(id)` — it's mounted once, globally, in `app.html`, and self-gates its detail panel on whether a course is selected. The offering toggle itself still writes immediately regardless of which tab is open; only the Plan tab's own term layout is gated behind Generate Schedule. |
 | 7 | `components/prereq-graph/` | Cytoscape.js + `cytoscape-dagre` wrapper. Critical path in red border/weight (`delayIfFailed > 0`, since A4 is skipped). Hover → highlight downstream subtree via `.successors()`. Init in `ngAfterViewInit` with a sized container; use an `effect()` that **restyles**, not rebuilds, on report change (rebuilding flickers). **Most cuttable piece** — the keystone list + offering editor already carry the demo without it. |
 | — | `components/term-plan/` | Secondary "Plan" tab — a continuous timeline: `components/add-gen-ed-card/` for adding custom gen-ed cards, an "Unplaced" tray for completed courses with no assigned term, past terms (`entryTerm`..`startTerm`), a "Now" divider, then the projected schedule from `PlannerStore.generatedPlan` (a frozen snapshot of `PlanResult`, not the live `baseline`) with critical-path courses marked. Every chip has a completion checkbox (same `toggleCompleted()` as the Courses tab) and is a CDK drag source; dropping reassigns via `assignCompletedToTerm`/`unassignCompleted` (past) or `setPinnedTerm` (future) — custom gen-ed cards flow through all of this identically to a real course id, plus their own delete control (`removeCustomGenEdCard`). Clicking a chip's badge (not custom cards) calls `store.selectCourse(id)` to open the shared offering-editor panel. See "Current simplifications" and "Done, for reference" below for the full `generateSchedule()`/`planIsStale` mechanism. |
+| — | `components/school-switcher/` | Replaces the header's old decorative program label. A popover over `SchoolRegistry.all()` (NDSU plus whatever's been imported this session) — checkmark on the active school, an "imported" tag + remove control on non-built-in entries, and a final "Add a school from its catalog URL…" row that opens `components/catalog-import/` (mounted once in `app.html` behind `@defer`, see `docs/11-catalog-ingestion-spec.md`). Selecting a school calls `PlannerStore.setProgramId()`, which resets every student-specific signal and re-derives from the new school's own presets. |
 
 **Gate, Sunday night** (`docs/07`): can a stranger open the URL, click a preset, toggle a course
 fall-only, and watch the graduation term move? If yes, the submission exists; if no, stop
@@ -318,20 +355,33 @@ phase's design/copy/empty-state polish, not folded into it:
   auto-clearing after ~2.5s. No new state service — the toast lives on `PlannerStore`, consistent with
   "one state service."
 
-Live catalog ingestion (a *fourth* item from the same handoff notes) is **not** built — see
-`docs/11-catalog-ingestion-spec.md` for the full design (Stage-1 HTML extractor, the CORS
-serverless-function shape, new loading/review UI states). It stays a spec, not code, because it needs
-a live deployment target this phase still defers (below) — unlike the three items above, which run
-entirely client-side with no new infrastructure.
+**Live catalog ingestion** (a *fourth* item from the same handoff notes) is now built — the one item
+from that list that does need new infrastructure beyond the client, unlike the three above. See
+`docs/11-catalog-ingestion-spec.md` for the full as-built writeup: `src/app/ingestion/` (HTML
+extraction, the shared parse-runner, the relay client, the import-dialog state machine),
+`api/fetch-catalog.ts`/`api/parse-prereqs.ts`/`api/parse-program.ts` (two small stateless Vercel
+Functions — a CORS relay with no secret, plus rate-limited relays that hold `ANTHROPIC_API_KEY`
+server-side), `scripts/dev-api.ts` (the same three endpoints locally, so this is fully buildable and
+e2e-testable under `ng serve` with no hosting account), `components/catalog-import/` (the 4-state
+dialog: URL → loading → build requirements → review/import) and its
+`components/catalog-import/requirement-picker/` sub-view (the manual, always-available way to build
+a `Program` from the extracted courses), `src/app/data/school-dataset.ts`/`school-registry.ts`
+(multi-school runtime wiring — `PlannerStore` now reads whichever `SchoolDataset` is active rather
+than hardcoding NDSU), `components/school-switcher/` (the header control this all hangs off of), and
+`scripts/ingest-catalog.ts` (the offline Node mirror of the same pipeline, for multi-school
+validation and pre-baking a demo-safety-net `BUILT_IN` dataset).
 
 ## Current scope (post-polish — everything through `docs/07-timeline.md`'s Aug 17–20 block is done)
 
 Engine (P0), UI (P0/P1), the offline Claude parser (P1-1), the design pass, the copy pass,
-error/empty states, and the full "manual plan generation on the Plan tab" idea (custom gen-ed
-cards, the Generate Schedule button, and click-to-inspect) are **all done and merged**. The app
-clears the "Sunday-night gate" (`docs/07-timeline.md`): a stranger can open it, click a preset,
-toggle a course fall-only, and watch the graduation term move. What's left is pure submission
-mechanics (below) — there is no longer an optional/queued enhancement sitting ahead of it.
+error/empty states, the full "manual plan generation on the Plan tab" idea (custom gen-ed
+cards, the Generate Schedule button, and click-to-inspect), and **live multi-school catalog
+ingestion** (front-to-back, code and e2e tests both — see the "Live catalog ingestion" bullet
+above) are **all done and merged**. The app clears the "Sunday-night gate" (`docs/07-timeline.md`):
+a stranger can open it, click a preset, toggle a course fall-only, and watch the graduation term
+move — and can now also paste in a second school's catalog URL and watch it become usable. What's
+left is pure submission mechanics (below) — there is no longer an optional/queued enhancement
+sitting ahead of it.
 
 **Done, for reference (don't redo unless a real bug surfaces):**
 - **Design pass** — typography, spacing, color, mobile layout, aligned to the Critical Path Design
@@ -368,27 +418,36 @@ mechanics (below) — there is no longer an optional/queued enhancement sitting 
   (`getByRole('tab', ...)`, `getByRole('button', ...)`) — no `data-testid` convention was introduced,
   since every element under test already has a stable accessible name. The manual
   incognito/slow-connection pass is separate and still pending, see "Actually still open" below.
+- **Live multi-school catalog ingestion** — see the "Live catalog ingestion" bullet above for the
+  full component/module list. Includes `e2e/catalog-import.spec.ts` (URL → build → import, a bad-URL
+  rejection, Escape-to-cancel, all via `page.route` mocks against the real captured NDSU HTML
+  fixture — zero network cost) and an extension to `e2e/console-error-sweep.spec.ts` that also opens
+  the switcher and the import dialog.
 
 **Actually still open, roughly in priority order:**
 1. **Manual incognito/slow-connection pass** — `docs/09-submission-checklist.md`'s checklist. The
    automatable half (mobile viewport + console-error sweep) is done via Playwright, see "Done, for
    reference" below.
-2. **Multi-school parser validation** — run `scripts/parse-prereqs.ts` against 2–3 other CourseLeaf
-   schools and screenshot the output, per `docs/04-parser-spec.md`. No new code needed, just running
-   the existing script against different raw strings; it's the strongest remaining piece of
-   scale-story evidence for the write-up.
+2. **Multi-school ingestion validation** — run `scripts/ingest-catalog.ts` against 2–3 other
+   CourseLeaf schools and screenshot the output, per `docs/04-parser-spec.md`. The code is done and
+   this needs no new engineering, but it is a manual, user-run step: it needs a real
+   `ANTHROPIC_API_KEY` and network access to those schools' catalog sites, neither of which the
+   sandbox this feature was built in had (only `catalog.ndsu.edu` was reachable there) — it's the
+   strongest remaining piece of scale-story evidence for the write-up.
 3. **The write-up and video** — not started. `docs/09-submission-checklist.md` has the outline and
-   script skeleton.
-4. **Deployment** — still explicitly deferred, see the scope note at the top of this file. This is
-   the literal last blocker before a judge can open a URL, so it has to happen before submission
-   regardless of how far ahead everything else is.
+   script skeleton; the scale-story beat can now show a real live import instead of a hedge.
+4. **Deployment** — the code side is done (`vercel.json`, both API functions, correct output path)
+   and this is genuinely unblocked now, but still don't start it without being asked — what's left
+   is account-level steps only a human can do (connect the repo to Vercel, paste the real API key
+   into its dashboard, click deploy, verify the live URL). This is the literal last blocker before a
+   judge can open a URL, so it has to happen before submission regardless of how far ahead
+   everything else is.
 
-**Still explicitly out of scope, unchanged from earlier phases:** live deployment / hosting setup
-until asked (see the scope note at top); the live multi-school catalog-ingestion demo (P2/stretch,
-needs a Stage-1 HTML extractor that doesn't exist — full design spec at
-`docs/11-catalog-ingestion-spec.md`, written but not implemented, since it needs the deployment step
-this file defers); and auth/database/live registration integration (never in scope, see
-`docs/01-scope.md`).
+**Still explicitly out of scope, unchanged from earlier phases:** starting deployment without being
+asked (see the scope note at top — the *code* is no longer a blocker, but Claude still shouldn't
+create accounts or touch hosting unprompted); and auth/database/live registration integration (never
+in scope, see `docs/01-scope.md`). Live multi-school catalog ingestion has moved from "out of scope"
+to "done" — see above.
 
 Never cut: the risk header + keystone list + preset students + offering editor. Those four are the
 product — see `docs/06-ui-spec.md`'s accessibility note that the keystone list and offering editor

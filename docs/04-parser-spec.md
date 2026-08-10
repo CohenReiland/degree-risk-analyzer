@@ -1,13 +1,20 @@
 # 04 — Catalog Parser Spec
 
-> **STATUS:** Stage 1 (structural extraction) was done by hand for NDSU CSCI, not by a coded
-> extractor — that coded version now has a full spec at `docs/11-catalog-ingestion-spec.md` but
-> isn't built. Stage 2 (Claude prereq-string → tree, validation gate, caching) **is** built and has
-> been run for real: `scripts/parse-prereqs.ts` + `src/app/parsing/validate.ts`, output committed at
-> `src/assets/data/ndsu-cs-bs.courses.parsed.json`. The "action item" below — testing against 2-3
-> other CourseLeaf schools and screenshotting the output — has **not** been done yet; it's the
-> single highest-value remaining task for the write-up's scale claim, since it needs no new code,
-> just running the existing script against different raw strings.
+> **STATUS:** Stage 1 (structural extraction) for NDSU CSCI's *seed* data was done by hand, but a
+> coded extractor now also exists and is built and shipped: `src/app/ingestion/extract-courses.ts`,
+> used both by the live "Add a school" import flow and by `scripts/ingest-catalog.ts` (a Node
+> end-to-end pipeline that runs this same extractor against a live URL). Stage 2 (Claude
+> prereq-string → tree, validation gate, caching) **is** built and has been run for real:
+> `scripts/parse-prereqs.ts` + `src/app/parsing/validate.ts`, output committed at
+> `src/assets/data/ndsu-cs-bs.courses.parsed.json`; that same validation/retry/fallback pipeline was
+> extracted into `src/app/ingestion/parse-runner.ts` so the live import flow and the offline script
+> share one implementation. Full write-up: `docs/11-catalog-ingestion-spec.md`. The "action
+> item" below — testing against 2-3 other CourseLeaf schools and screenshotting the output — is now
+> possible with zero new code (`npm run ingest:catalog -- --url ... --school ...`), but hasn't
+> actually been run against a second school in this environment: the sandbox this was built in has
+> no general internet access (only `catalog.ndsu.edu` was reachable), so running it for real against
+> other schools and capturing the scale-story screenshot is still an outstanding, user-side step —
+> it needs a real `ANTHROPIC_API_KEY` and network access this environment doesn't have.
 
 **This document contains the single strongest competitive advantage in the project.** Read the
 CourseLeaf section before deciding to cut it.
