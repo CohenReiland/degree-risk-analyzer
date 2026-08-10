@@ -239,4 +239,46 @@ describe('PlannerStore', () => {
     expect(service.toastMessage()).toBeNull();
     vi.useRealTimers();
   });
+
+  it('applyPreset (including the constructor default) auto-generates a plan', () => {
+    expect(service.generatedPlan()).not.toBeNull();
+    expect(service.generatedPlan()).toBe(service.report().baseline);
+  });
+
+  it('generateSchedule snapshots the current live baseline into generatedPlan', () => {
+    service.generatedPlan.set(null);
+    service.generateSchedule();
+    expect(service.generatedPlan()).toBe(service.report().baseline);
+  });
+
+  it('planIsStale is false right after generating, true after an offering-term edit, false again after a manual regenerate', () => {
+    service.generateSchedule();
+    expect(service.planIsStale()).toBe(false);
+
+    service.setOfferingTerms('CSCI 313', ['FALL']);
+    expect(service.planIsStale()).toBe(true);
+
+    service.generateSchedule();
+    expect(service.planIsStale()).toBe(false);
+  });
+
+  it('planIsStale stays false after a pin/drag action, since those regenerate immediately', () => {
+    service.generateSchedule();
+    service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
+    expect(service.planIsStale()).toBe(false);
+    expect(service.generatedPlan()).toBe(service.report().baseline);
+  });
+
+  it('removeCustomGenEdCard strips the id from an already-generated generatedPlan', () => {
+    service.addCustomGenEdCard(6);
+    const id = service.customCourses().at(-1)!.id;
+    service.generateSchedule();
+    const wasPlaced = service.generatedPlan()!.terms.some((t) => t.courses.includes(id));
+    expect(wasPlaced).toBe(true);
+
+    service.removeCustomGenEdCard(id);
+
+    const stillPlaced = service.generatedPlan()!.terms.some((t) => t.courses.includes(id));
+    expect(stillPlaced).toBe(false);
+  });
 });
