@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+
+import { COURSELEAF_SAMPLE_HTML } from './testing/courseleaf-sample';
+import { extractCoursesFromHtml } from './extract-courses';
+
+describe('extractCoursesFromHtml', () => {
+  const courses = extractCoursesFromHtml(COURSELEAF_SAMPLE_HTML);
+  const byId = (id: string) => courses.find((c) => c.id === id);
+
+  it('finds every course block, in document order', () => {
+    expect(courses.map((c) => c.id)).toEqual([
+      'CSCI 105',
+      'CSCI 114',
+      'CSCI 121',
+      'CSCI 122',
+      'CSCI 159',
+      'CSCI 160',
+      'CSCI 161',
+      'CSCI 170',
+      'CSCI 172',
+      'CSCI 177',
+      'CSCI 189',
+      'CSCI 194',
+      'CSCI 227',
+      'CSCI 277',
+      'CSCI 403',
+      'CSCI 603',
+    ]);
+  });
+
+  it('parses a plain course with no prereq/coreq', () => {
+    expect(byId('CSCI 105')).toEqual({
+      id: 'CSCI 105',
+      title: 'Introduction to Cybersecurity',
+      credits: 3,
+      prereqRaw: null,
+      coreqRaw: null,
+    });
+  });
+
+  it('strips the "Prereq:" label and stops at the clause-ending period, matching the seed convention', () => {
+    const c = byId('CSCI 160')!;
+    expect(c.title).toBe('Computer Science I');
+    expect(c.credits).toBe(4);
+    expect(c.prereqRaw).toBe('MATH 105 or higher, or CSCI 159.');
+    expect(c.coreqRaw).toBeNull();
+  });
+
+  it('parses an AND/OR prereq spanning multiple course references', () => {
+    expect(byId('CSCI 161')?.prereqRaw).toBe('CSCI 160 or CSCI 228 or ECE 173.');
+  });
+
+  it('does not false-positive on a lowercase, colon-less mention of "prerequisites"', () => {
+    const c = byId('CSCI 170')!;
+    expect(c.prereqRaw).toBeNull();
+    expect(c.coreqRaw).toBeNull();
+  });
+
+  it('strips the "Coreq:" label the same way', () => {
+    expect(byId('CSCI 227')?.coreqRaw).toBe('MATH 103 or MATH 107.');
+    expect(byId('CSCI 227')?.prereqRaw).toBeNull();
+  });
+
+  it('captures a cross-listing as an alias and flags it', () => {
+    const c = byId('CSCI 277')!;
+    expect(c.aliases).toEqual(['MIS 277']);
+    expect(c.flags).toContain('CROSS_LISTED');
+  });
+
+  it('captures a variable credit range and flags it', () => {
+    const c = byId('CSCI 194')!;
+    expect(c.credits).toBe(1);
+    expect(c.creditsMax).toBe(5);
+    expect(c.flags).toContain('VARIABLE_CREDIT');
+  });
+
+  it('flags an admin/individual-study course by title', () => {
+    expect(byId('CSCI 194')?.flags).toContain('ADMIN');
+  });
+
+  it('parses a prereq co-occurring with a dual-listing in the same paragraph, without conflating them', () => {
+    const c = byId('CSCI 403')!;
+    expect(c.prereqRaw).toBe('CSCI 305 and CSCI 359.');
+    expect(c.dualListing).toBe('CSCI 603');
+    expect(c.flags ?? []).not.toContain('GRADUATE');
+  });
+
+  it('flags a graduate-level (600+) course and links its dual-listing back', () => {
+    const c = byId('CSCI 603')!;
+    expect(c.flags).toContain('GRADUATE');
+    expect(c.dualListing).toBe('CSCI 403');
+    expect(c.prereqRaw).toBeNull();
+  });
+
+  it('handles a single-credit ("1 Credit.", not "Credits.") course', () => {
+    const c = byId('CSCI 189')!;
+    expect(c.credits).toBe(1);
+    expect(c.creditsMax).toBeUndefined();
+  });
+
+  it('returns an empty list for HTML with no course blocks', () => {
+    expect(extractCoursesFromHtml('<html><body>no courses here</body></html>')).toEqual([]);
+  });
+});
