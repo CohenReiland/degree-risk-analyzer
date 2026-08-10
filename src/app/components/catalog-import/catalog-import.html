@@ -1,0 +1,124 @@
+@if (store.phase() !== 'IDLE') {
+  <div class="import-backdrop" (click)="store.close()">
+    <div class="import-dialog" role="dialog" aria-modal="true" aria-label="Add a school" (click)="$event.stopPropagation()">
+      <button type="button" class="dialog-close" aria-label="Close" (click)="store.close()">✕</button>
+
+      @if (store.phase() === 'URL') {
+        <h2>Add a school</h2>
+        <p class="dialog-intro">
+          Paste a link to another school's course-description page — the kind most public
+          university catalogs publish through CourseLeaf. We fetch it through a stateless relay
+          (no account, nothing stored on our servers) and parse it right here in your browser.
+        </p>
+        <form (submit)="submit($event)">
+          <label class="field">
+            <span>Catalog URL</span>
+            <input
+              type="url"
+              [value]="store.urlInput()"
+              (input)="onUrlInput($event)"
+              placeholder="https://catalog.yourschool.edu/course-catalog/descriptions/csci/"
+            />
+          </label>
+          @if (store.error(); as err) {
+            <p class="error" role="alert">{{ err.message }}</p>
+          }
+          <div class="actions">
+            <button type="button" class="ghost" (click)="store.close()">Cancel</button>
+            <button type="submit" class="primary">Continue</button>
+          </div>
+        </form>
+      }
+
+      @if (isLoading()) {
+        <h2>Reading the catalog</h2>
+        <div class="loading">
+          <p>{{ loadingLabel() }}</p>
+          @if (store.phase() === 'PARSING') {
+            <div class="progress-track">
+              <div class="progress-fill" [style.width.%]="progressPercent()"></div>
+            </div>
+          }
+        </div>
+        <div class="actions">
+          <button type="button" class="ghost" (click)="store.cancel()">Cancel</button>
+        </div>
+      }
+
+      @if (store.phase() === 'PROGRAM' || store.phase() === 'REVIEW') {
+        <h2>Build the degree requirements</h2>
+        <p class="dialog-intro">
+          {{ store.parsedCourses().length }} courses found under {{ store.subject() }}.
+          @if (flaggedEntries().length > 0) {
+            <span class="flag-summary">
+              @for (entry of flaggedEntries(); track entry.flag) {
+                <span class="badge-pill">{{ entry.count }} {{ entry.label }}</span>
+              }
+            </span>
+          }
+        </p>
+
+        @if (store.phase() === 'PROGRAM') {
+          <div class="auto-detect">
+            <form (submit)="submitAutoDetect($event)">
+              <label class="field">
+                <span>Or paste the degree-requirements page and try auto-detect</span>
+                <input
+                  type="url"
+                  [value]="store.autoDetectUrl()"
+                  (input)="onAutoDetectUrlInput($event)"
+                  placeholder="https://catalog.yourschool.edu/curriculum/undergraduate/your-program/"
+                />
+              </label>
+              <div class="actions">
+                <button type="submit" class="ghost" [disabled]="store.autoDetectPhase() === 'LOADING'">
+                  @if (store.autoDetectPhase() === 'LOADING') {
+                    Detecting…
+                  } @else {
+                    Try auto-detect
+                  }
+                </button>
+              </div>
+              @if (store.autoDetectError(); as autoErr) {
+                <p class="error" role="alert">{{ autoErr }}</p>
+              }
+            </form>
+          </div>
+        }
+
+        <app-requirement-picker
+          [hidden]="store.phase() === 'REVIEW'"
+          [courses]="store.parsedCourses()"
+          [suggestedId]="store.suggestedId()"
+          [domain]="store.domain()"
+          (built)="onProgramBuilt($event)"
+        />
+
+        @if (store.phase() === 'REVIEW') {
+          <div class="review-panel">
+            <dl>
+              <dt>Program</dt>
+              <dd>
+                {{ store.programDraft()?.institution }} — {{ store.programDraft()?.name }}
+                ({{ store.programDraft()?.degreeType }})
+              </dd>
+              <dt>Requirements</dt>
+              <dd>
+                {{ store.programDraft()?.requirements?.length }} entries,
+                {{ store.programDraft()?.minTotalCredits }} credits total
+              </dd>
+            </dl>
+            <p class="disclosure">
+              This school stays in your browser — nothing is uploaded anywhere else. You can
+              remove it any time from the school switcher.
+            </p>
+            <div class="actions">
+              <button type="button" class="ghost" (click)="store.backToProgram()">Back</button>
+              <button type="button" class="primary" (click)="store.confirmImport()">Import this school</button>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+}
