@@ -1,0 +1,60 @@
+<div class="requirement-picker">
+  <div class="field-grid">
+    <label class="field">
+      <span>Program id</span>
+      <input type="text" [value]="idValue()" (input)="onIdInput($event)" placeholder="ndsu-cs-bs" />
+    </label>
+    <label class="field">
+      <span>Institution</span>
+      <input type="text" [value]="institutionInput()" (input)="onInstitutionInput($event)" placeholder="e.g. North Dakota State University" />
+    </label>
+    <label class="field">
+      <span>Program name</span>
+      <input type="text" [value]="nameInput()" (input)="onNameInput($event)" placeholder="e.g. Computer Science" />
+    </label>
+    <label class="field">
+      <span>Degree type</span>
+      <input type="text" [value]="degreeTypeInput()" (input)="onDegreeTypeInput($event)" placeholder="B.S." />
+    </label>
+    <label class="field">
+      <span>Catalog year</span>
+      <input type="text" [value]="catalogYearInput()" (input)="onCatalogYearInput($event)" placeholder="2025-2026" />
+    </label>
+    <label class="field">
+      <span>Total credits to graduate</span>
+      <input type="number" min="1" [value]="minCreditsInput()" (input)="onMinCreditsInput($event)" />
+    </label>
+  </div>
+
+  <div class="course-select-header">
+    <h3>Which of these courses are required?</h3>
+    <div class="select-controls">
+      <button type="button" (click)="selectAll()">select all</button>
+      <button type="button" (click)="selectNone()">select none</button>
+    </div>
+  </div>
+  <p class="hint">
+    Checked by default — uncheck anything that's an elective or service course, not a required
+    part of the major. {{ selectedCount() }} selected ({{ selectedCredits() }} credits)
+    @if (genEdCredits() > 0) {
+      — the remaining {{ genEdCredits() }} credits are tracked as general education.
+    }
+  </p>
+
+  <ul class="course-list">
+    @for (course of courses(); track course.id) {
+      <li>
+        <label class="course-row">
+          <input type="checkbox" [checked]="isSelected(course.id)" (change)="toggle(course.id)" />
+          <span class="course-id">{{ course.id }}</span>
+          <span class="course-title">{{ course.title }}</span>
+          <span class="course-credits">{{ course.credits }}cr</span>
+        </label>
+      </li>
+    }
+  </ul>
+
+  <div class="actions">
+    <button type="button" class="primary" [disabled]="!canBuild()" (click)="build()">Build program</button>
+  </div>
+</div>
