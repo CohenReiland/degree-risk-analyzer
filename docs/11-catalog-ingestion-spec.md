@@ -61,6 +61,26 @@ came from the hand-transcribed NDSU seed or a live import. A credit range (`"3-4
 `creditsMax` + a `VARIABLE_CREDIT` flag; a course numbered ≥600 gets `GRADUATE`; a dual-listing is
 flagged rather than auto-resolved.
 
+## Multi-subject import
+
+A real degree almost never lives inside one subject's course-description page — a CS major
+routinely requires math/gen-ed cognates (e.g. `MATH 129`) that only exist on that subject's own
+page. Single-subject import meant `validateProgram()`'s cross-reference check (Stage 4, above)
+rejected any auto-detected `Program` that referenced one of those courses — `knownCourseIds` simply
+didn't contain them. `CatalogImportStore.importedSubjects` (an ordered `{url, domain, subject}[]`,
+`[0]` always the "primary" subject) fixes this: the PROGRAM-phase screen has an "add another
+subject" field alongside the auto-detect one, running the same `FETCHING -> EXTRACTING -> PARSING`
+pipeline as the first subject but appending (first-seen-id-wins dedup) to `extractedCourses`/
+`parsedCourses` instead of replacing them. A shared `ParseCacheLike` instance spans the whole import
+session, so a prereq/coreq string common to two subjects' pages is only parsed (and billed) once.
+Every additional subject must resolve to the same catalog domain as the primary one — enforced
+locally in the store before any network call — and re-adding an already-imported subject is
+rejected the same way. `sourceUrl`/`domain`/`subject`/`suggestedId` stay keyed to the primary
+subject only, so the dataset's recorded source and the requirement-picker's suggested id don't
+depend on import order beyond "which subject came first." Removing an already-added subject
+mid-import is a deliberately deferred limitation — nothing persists until "Import this school," so
+Cancel is already a full escape hatch, and the two local guards above make an accidental add rare.
+
 ## Stage 4 — degree requirements
 
 **E1, always available:** `components/catalog-import/requirement-picker/` — a checkbox list over
@@ -149,8 +169,13 @@ this feature — `angular.json`'s budget was raised to 1MB to give this some hea
 
 ```bash
 npm run ingest:catalog -- --url <course-description-url> --school <slug> \
+  [--extra-url <another-subject-course-description-url>]... \
   [--program-url <curriculum-url>] [--label "Display Name"]
 ```
+
+`--extra-url` (repeatable) mirrors the live store's multi-subject import above — each must be on the
+same catalog domain as `--url`, and the combined, deduped course set feeds one shared prereq-parse
+cache and one `knownCourseIds` set for the program auto-detect call, same as the runtime flow.
 
 The Node-side mirror of the runtime flow — same extraction/parsing/validation modules, no CORS
 problem since it's not a browser — used to (a) validate the pipeline against real CourseLeaf schools
@@ -178,9 +203,13 @@ step, not something CI or a build runs.
 ## e2e coverage
 
 `e2e/catalog-import.spec.ts` drives the full URL → build → import flow (plus a bad-URL rejection, an
-Escape-to-cancel case, and the raw-HTML auto-detect fallback above — mocked so the curriculum URL
+Escape-to-cancel case, the raw-HTML auto-detect fallback above — mocked so the curriculum URL
 returns a page with no `sc_courselist` table and asserting `/api/parse-program`'s request body
-carries `html`, not `rows`) via `page.route` mocks of `/api/fetch-catalog`/`/api/parse-prereqs`/
-`/api/parse-program` against the real captured NDSU HTML fixture — zero network cost, zero Claude
-spend, runs on both Playwright projects. `e2e/console-error-sweep.spec.ts` additionally opens the
-switcher and the import dialog as part of its zero-console-errors sweep.
+carries `html`, not `rows` — and multi-subject import: adding a second subject then successfully
+auto-detecting a `Program` that references a course only the second subject knows about, plus a
+domain-mismatch inline rejection with no network call) via `page.route` mocks of
+`/api/fetch-catalog`/`/api/parse-prereqs`/`/api/parse-program` against the real captured NDSU HTML
+fixture (and a small hand-written MATH fixture, `testing/courseleaf-math-sample.ts`, for the
+second-subject cases) — zero network cost, zero Claude spend, runs on both Playwright projects.
+`e2e/console-error-sweep.spec.ts` additionally opens the switcher and the import dialog as part of
+its zero-console-errors sweep.
