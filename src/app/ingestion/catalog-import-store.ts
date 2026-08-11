@@ -23,7 +23,13 @@ import { derivePresets } from './derive-presets';
 import { extractCoursesFromHtml, type ExtractedCourse } from './extract-courses';
 import { extractProgramRowsFromHtml } from './extract-program';
 import { extractedToCourse } from './build-course';
-import { runPrereqParse, stripJsonFences, type ParseTransport } from './parse-runner';
+import {
+  createInMemoryParseCache,
+  runPrereqParse,
+  stripJsonFences,
+  type ParseCacheLike,
+  type ParseTransport,
+} from './parse-runner';
 import { trimHtmlForModel } from './trim-html';
 import { validateProgram } from '../parsing/validate-program';
 
@@ -34,6 +40,25 @@ export type CatalogImportErrorCode = CatalogClientErrorCode | 'BAD_URL' | 'EXTRA
 export interface CatalogImportError {
   code: CatalogImportErrorCode;
   message: string;
+}
+
+/** One imported course-description subject. The first entry is "primary" — it's what `sourceUrl`/
+ *  `domain`/`subject`/`suggestedId` key off, keeping id-suggestion and the dataset's recorded
+ *  source URL stable no matter how many additional subjects get added afterward. */
+export interface ImportedSubject {
+  url: string;
+  domain: string;
+  subject: string;
+}
+
+/** First-seen-wins dedup by id — consistent with the primary (first-imported) subject already
+ *  being authoritative elsewhere in this store (id suggestion, sourceUrl). */
+function dedupeById<T extends { id: string }>(items: T[]): T[] {
+  const seen = new Map<string, T>();
+  for (const item of items) {
+    if (!seen.has(item.id)) seen.set(item.id, item);
+  }
+  return [...seen.values()];
 }
 
 function slugifyDomain(domain: string): string {
@@ -74,6 +99,22 @@ function autoDetectUrlRejectionMessage(reason: string): string {
   }
 }
 
+/** Same BLOCKED_URL reasons as urlRejectionMessage above, but worded for the "add another
+ *  subject" field in the PROGRAM phase. */
+function addSubjectUrlRejectionMessage(reason: string): string {
+  switch (reason) {
+    case 'EMPTY':
+      return 'Paste a catalog URL for the additional subject.';
+    case 'NOT_HTTPS':
+      return 'That URL needs to start with https://.';
+    case 'PRIVATE_HOST':
+      return "That host isn't allowed.";
+    case 'SHAPE_MISMATCH':
+    default:
+      return "That doesn't look like a CourseLeaf course-description page — it should look like https://catalog.yourschool.edu/course-catalog/descriptions/subject/.";
+  }
+}
+
 function clientErrorMessage(err: CatalogClientError): CatalogImportError {
   if (err.code === 'BLOCKED_URL') {
     return { code: 'BAD_URL', message: urlRejectionMessage(err.message) };
@@ -98,13 +139,23 @@ export class CatalogImportStore {
   readonly error = signal<CatalogImportError | null>(null);
   readonly progress = signal<{ done: number; total: number } | null>(null);
 
-  readonly sourceUrl = signal<string | null>(null);
-  readonly domain = signal<string | null>(null);
-  readonly subject = signal<string | null>(null);
+  /** Every imported subject, in import order — [0] is always the primary/first one. */
+  readonly importedSubjects = signal<ImportedSubject[]>([]);
+  readonly sourceUrl = computed(() => this.importedSubjects()[0]?.url ?? null);
+  readonly domain = computed(() => this.importedSubjects()[0]?.domain ?? null);
+  readonly subject = computed(() => this.importedSubjects()[0]?.subject ?? null);
+  readonly subjectsLabel = computed(() => this.importedSubjects().map((s) => s.subject.toUpperCase()).join(', '));
+
+  readonly addSubjectInput = signal('');
+  readonly addSubjectError = signal<string | null>(null);
 
   readonly extractedCourses = signal<ExtractedCourse[]>([]);
   readonly parsedCourses = signal<Course[]>([]);
   readonly programDraft = signal<Program | null>(null);
+
+  /** Held for the whole import session so a prereq/coreq string shared across subjects only gets
+   *  parsed (and billed) once. Recreated in reset() so it never leaks across open/close cycles. */
+  private parseCache: ParseCacheLike = createInMemoryParseCache();
 
   /** Stage 4 (E2, stretch): "Try auto-detect" against a *second* URL — the curriculum/degree-
    *  requirements page, which is always a different page from the course-description page
@@ -166,15 +217,16 @@ export class CatalogImportStore {
     this.urlInput.set('');
     this.error.set(null);
     this.progress.set(null);
-    this.sourceUrl.set(null);
-    this.domain.set(null);
-    this.subject.set(null);
+    this.importedSubjects.set([]);
+    this.addSubjectInput.set('');
+    this.addSubjectError.set(null);
     this.extractedCourses.set([]);
     this.parsedCourses.set([]);
     this.programDraft.set(null);
     this.autoDetectUrl.set('');
     this.autoDetectPhase.set('IDLE');
     this.autoDetectError.set(null);
+    this.parseCache = createInMemoryParseCache();
   }
 
   setUrlInput(value: string): void {
@@ -190,31 +242,95 @@ export class CatalogImportStore {
     }
 
     this.error.set(null);
+    const result = await this.runImportPipeline(trimmed, recognized.domain, recognized.subject);
+    if (!result.ok) {
+      this.error.set(result.error);
+      this.phase.set('URL');
+      return;
+    }
+
+    this.extractedCourses.set(dedupeById([...this.extractedCourses(), ...result.extracted]));
+    this.parsedCourses.set(dedupeById([...this.parsedCourses(), ...result.courses]));
+    this.importedSubjects.update((prev) => [...prev, result.subject]);
+    this.phase.set('PROGRAM');
+  }
+
+  setAddSubjectInput(value: string): void {
+    this.addSubjectInput.set(value);
+  }
+
+  /** Adds one more subject's courses to the pool an import is drawing from — e.g. a math cognate a
+   *  CS degree requires but that only lives on the math subject's own course-description page.
+   *  Same FETCHING/EXTRACTING/PARSING pipeline as the first subject, just appended rather than
+   *  replacing, and any failure returns to PROGRAM (not URL) since the first subject's import is
+   *  already complete and shouldn't be disturbed. */
+  async addAnotherSubject(): Promise<void> {
+    const trimmed = this.addSubjectInput().trim();
+    const recognized = recognizeCatalogUrl(trimmed);
+    if (!recognized.ok) {
+      this.addSubjectError.set(addSubjectUrlRejectionMessage(recognized.reason));
+      return;
+    }
+
+    const primary = this.importedSubjects()[0];
+    if (primary && recognized.domain !== primary.domain) {
+      this.addSubjectError.set(
+        `That catalog page is on a different school (${recognized.domain}) than the one you started with (${primary.domain}) — add another subject from the same school, or cancel and start over for a different one.`,
+      );
+      return;
+    }
+    if (this.importedSubjects().some((s) => s.subject === recognized.subject)) {
+      this.addSubjectError.set(`You've already added the ${recognized.subject.toUpperCase()} subject.`);
+      return;
+    }
+
+    this.addSubjectError.set(null);
+    const result = await this.runImportPipeline(trimmed, recognized.domain, recognized.subject);
+    if (!result.ok) {
+      this.addSubjectError.set(result.error.message);
+      this.phase.set('PROGRAM');
+      return;
+    }
+
+    this.extractedCourses.set(dedupeById([...this.extractedCourses(), ...result.extracted]));
+    this.parsedCourses.set(dedupeById([...this.parsedCourses(), ...result.courses]));
+    this.importedSubjects.update((prev) => [...prev, result.subject]);
+    this.addSubjectInput.set('');
+    this.phase.set('PROGRAM');
+  }
+
+  /** Shared FETCHING -> EXTRACTING -> PARSING body for both the initial import (submitUrl) and
+   *  adding a further subject (addAnotherSubject) — drives `phase`/`progress` identically either
+   *  way, but leaves the terminal phase transition and course-list accumulation to the caller,
+   *  since the two differ on failure (URL vs PROGRAM) and on how results merge into existing state. */
+  private async runImportPipeline(
+    url: string,
+    domain: string,
+    subject: string,
+  ): Promise<
+    | { ok: true; subject: ImportedSubject; extracted: ExtractedCourse[]; courses: Course[] }
+    | { ok: false; error: CatalogImportError }
+  > {
     this.phase.set('FETCHING');
 
     let html: string;
     try {
-      html = await this.client.fetchCatalogHtml(trimmed);
+      html = await this.client.fetchCatalogHtml(url);
     } catch (err) {
-      this.failToUrl(err);
-      return;
+      return { ok: false, error: this.toImportError(err) };
     }
 
     this.phase.set('EXTRACTING');
     const extracted = extractCoursesFromHtml(html);
     if (extracted.length === 0) {
-      this.error.set({
-        code: 'EXTRACT_EMPTY',
-        message: "Couldn't find any courses on that page — double check it's a course-description page, not a program or curriculum page.",
-      });
-      this.phase.set('URL');
-      return;
+      return {
+        ok: false,
+        error: {
+          code: 'EXTRACT_EMPTY',
+          message: "Couldn't find any courses on that page — double check it's a course-description page, not a program or curriculum page.",
+        },
+      };
     }
-
-    this.extractedCourses.set(extracted);
-    this.sourceUrl.set(trimmed);
-    this.domain.set(recognized.domain);
-    this.subject.set(recognized.subject);
 
     this.phase.set('PARSING');
     const uniqueInputs = [
@@ -224,21 +340,23 @@ export class CatalogImportStore {
 
     let parsedByRaw;
     try {
-      parsedByRaw = await runPrereqParse(uniqueInputs, transport, undefined, {
+      parsedByRaw = await runPrereqParse(uniqueInputs, transport, this.parseCache, {
         onProgress: (done, total) => this.progress.set({ done, total }),
       });
     } catch (err) {
-      this.failToUrl(err);
-      return;
+      return { ok: false, error: this.toImportError(err) };
     }
 
-    this.parsedCourses.set(extracted.map((c) => extractedToCourse(c, parsedByRaw)));
-    this.phase.set('PROGRAM');
+    return {
+      ok: true,
+      subject: { url, domain, subject },
+      extracted,
+      courses: extracted.map((c) => extractedToCourse(c, parsedByRaw)),
+    };
   }
 
-  private failToUrl(err: unknown): void {
-    this.error.set(err instanceof CatalogClientError ? clientErrorMessage(err) : { code: 'SERVER', message: 'Something went wrong.' });
-    this.phase.set('URL');
+  private toImportError(err: unknown): CatalogImportError {
+    return err instanceof CatalogClientError ? clientErrorMessage(err) : { code: 'SERVER', message: 'Something went wrong.' };
   }
 
   setProgramDraft(program: Program): void {
