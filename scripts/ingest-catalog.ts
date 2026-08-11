@@ -14,11 +14,20 @@
  * disagree on how a page gets turned into data.
  *
  *   npm run ingest:catalog -- --url <course-description-url> --school <slug> \
+ *     [--extra-url <another-subject-course-description-url>]... \
  *     [--program-url <curriculum-url>] [--label "Display Name"]
+ *
+ * --extra-url is repeatable and mirrors the runtime "Add a school" dialog's multi-subject import
+ * (catalog-import-store.ts's addAnotherSubject()) — a real degree usually references courses from
+ * more than one subject (math/gen-ed cognates), so a program built from only --url's subject would
+ * fail validate-program.ts's cross-reference check the same way a single-subject live import does.
+ * Every --extra-url must be on the same catalog domain as --url. --url's own subject stays the
+ * "primary" one for the dataset's id/institution/sourceUrl, same as the live store's rule.
  *
  * Example:
  *   npm run ingest:catalog -- \
  *     --url https://catalog.boisestate.edu/course-catalog/descriptions/cs/ \
+ *     --extra-url https://catalog.boisestate.edu/course-catalog/descriptions/math/ \
  *     --school boisestate-cs \
  *     --program-url https://catalog.boisestate.edu/undergraduate/engineering/computer-science/computer-science-bs/ \
  *     --label "Boise State Computer Science"
@@ -71,6 +80,7 @@ interface CliArgs {
   school: string;
   programUrl: string | null;
   label: string | null;
+  extraUrls: string[];
 }
 
 function parseArgs(argv: string[]): CliArgs {
@@ -78,15 +88,33 @@ function parseArgs(argv: string[]): CliArgs {
     const idx = argv.indexOf(flag);
     return idx !== -1 ? (argv[idx + 1] ?? null) : null;
   };
+  const getAll = (flag: string): string[] => {
+    const values: string[] = [];
+    for (let i = 0; i < argv.length; i++) {
+      if (argv[i] === flag && argv[i + 1]) values.push(argv[i + 1]);
+    }
+    return values;
+  };
   const url = get('--url');
   const school = get('--school');
   if (!url || !school) {
     throw new Error(
       'Usage: npm run ingest:catalog -- --url <course-description-url> --school <slug> ' +
-        '[--program-url <curriculum-url>] [--label "Display Name"]',
+        '[--extra-url <another-subject-course-description-url>]... [--program-url <curriculum-url>] [--label "Display Name"]',
     );
   }
-  return { url, school, programUrl: get('--program-url'), label: get('--label') };
+  return { url, school, programUrl: get('--program-url'), label: get('--label'), extraUrls: getAll('--extra-url') };
+}
+
+/** First-seen-wins dedup by id, kept local rather than imported from catalog-import-store.ts —
+ *  same "independent, not shared" convention as domainAndSubjectFromUrl above (that store also
+ *  pulls in @angular/core, which this plain Node script shouldn't depend on). */
+function dedupeById<T extends { id: string }>(items: T[]): T[] {
+  const seen = new Map<string, T>();
+  for (const item of items) {
+    if (!seen.has(item.id)) seen.set(item.id, item);
+  }
+  return [...seen.values()];
 }
 
 function apiKey(): string {
@@ -205,18 +233,35 @@ export const ${constName}: SchoolDataset = {
 }
 
 async function main(): Promise<void> {
-  const { url, school, programUrl, label } = parseArgs(process.argv.slice(2));
+  const { url, school, programUrl, label, extraUrls } = parseArgs(process.argv.slice(2));
   const client = new Anthropic({ apiKey: apiKey() });
 
   const { domain, subject } = domainAndSubjectFromUrl(url);
   console.log(`Fetching ${url} ...`);
   const html = await fetchText(url);
 
-  const extracted = extractCoursesFromHtml(html);
+  let extracted = extractCoursesFromHtml(html);
   if (extracted.length === 0) {
     throw new Error('No courses found on that page — is it really a course-description page?');
   }
-  console.log(`Extracted ${extracted.length} courses.`);
+  console.log(`Extracted ${extracted.length} courses from ${subject}.`);
+
+  for (const extraUrl of extraUrls) {
+    const extra = domainAndSubjectFromUrl(extraUrl);
+    if (extra.domain !== domain) {
+      throw new Error(
+        `--extra-url ${extraUrl} is on a different domain (${extra.domain}) than --url's (${domain}) — all subjects must be from the same school.`,
+      );
+    }
+    console.log(`Fetching ${extraUrl} ...`);
+    const extraHtml = await fetchText(extraUrl);
+    const extraExtracted = extractCoursesFromHtml(extraHtml);
+    if (extraExtracted.length === 0) {
+      throw new Error(`No courses found on --extra-url ${extraUrl} — is it really a course-description page?`);
+    }
+    console.log(`Extracted ${extraExtracted.length} courses from ${extra.subject}.`);
+    extracted = dedupeById([...extracted, ...extraExtracted]);
+  }
 
   const uniqueInputs = [
     ...new Set(extracted.flatMap((c) => [c.prereqRaw, c.coreqRaw]).filter((s): s is string => s !== null)),
