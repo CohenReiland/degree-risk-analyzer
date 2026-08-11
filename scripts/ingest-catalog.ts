@@ -46,10 +46,16 @@ import Anthropic from '@anthropic-ai/sdk';
 
 import { ParseCache } from './parse-prereqs/cache';
 import { SYSTEM_PROMPT, buildBatchMessage } from '../src/app/parsing/prereq-prompt';
-import { PROGRAM_SYSTEM_PROMPT, buildProgramMessage, type ProgramPromptInput } from '../src/app/parsing/program-prompt';
+import {
+  PROGRAM_SYSTEM_PROMPT,
+  PROGRAM_SYSTEM_PROMPT_HTML,
+  buildProgramMessage,
+  type ProgramPromptInput,
+} from '../src/app/parsing/program-prompt';
 import { runPrereqParse, stripJsonFences, type ParseTransport } from '../src/app/ingestion/parse-runner';
 import { extractCoursesFromHtml } from '../src/app/ingestion/extract-courses';
 import { extractProgramRowsFromHtml } from '../src/app/ingestion/extract-program';
+import { trimHtmlForModel } from '../src/app/ingestion/trim-html';
 import { extractedToCourse } from '../src/app/ingestion/build-course';
 import { validateProgram } from '../src/app/parsing/validate-program';
 import { derivePresets } from '../src/app/ingestion/derive-presets';
@@ -133,7 +139,7 @@ async function callClaudeForProgram(client: Anthropic, input: ProgramPromptInput
   const response = await client.messages.create({
     model: MODEL,
     max_tokens: 8192,
-    system: PROGRAM_SYSTEM_PROMPT,
+    system: 'html' in input ? PROGRAM_SYSTEM_PROMPT_HTML : PROGRAM_SYSTEM_PROMPT,
     messages: [{ role: 'user', content: buildProgramMessage(input) }],
   });
   const textBlock = response.content.find((block) => block.type === 'text');
@@ -232,8 +238,14 @@ async function main(): Promise<void> {
     try {
       const programHtml = await fetchText(programUrl);
       const rows = extractProgramRowsFromHtml(programHtml);
-      if (rows.length === 0) throw new Error('no requirement tables found on --program-url');
-      const text = await callClaudeForProgram(client, { domain, subject, knownCourseIds, rows });
+      const input: ProgramPromptInput =
+        rows.length > 0
+          ? { domain, subject, knownCourseIds, rows }
+          : { domain, subject, knownCourseIds, html: trimHtmlForModel(programHtml) };
+      if (rows.length === 0) {
+        console.log('  no requirement tables found — falling back to sending Claude the raw page HTML.');
+      }
+      const text = await callClaudeForProgram(client, input);
       const raw = JSON.parse(stripJsonFences(text)) as unknown;
       const result = validateProgram(raw, new Set(knownCourseIds));
       if (!result.ok) throw new Error(`auto-detect validation failed: ${result.reason}`);
