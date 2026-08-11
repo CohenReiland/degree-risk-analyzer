@@ -48,6 +48,13 @@ class InMemoryParseCache implements ParseCacheLike {
   }
 }
 
+/** Factory for a throwaway in-memory cache, for callers that want to hold one instance across
+ *  multiple runPrereqParse calls (e.g. catalog-import-store.ts's multi-subject import, where a
+ *  prereq string shared across subjects should only be parsed/billed once per session). */
+export function createInMemoryParseCache(): ParseCacheLike {
+  return new InMemoryParseCache();
+}
+
 export interface RunPrereqParseOptions {
   batchSize?: number;
   onLog?: (message: string) => void;
