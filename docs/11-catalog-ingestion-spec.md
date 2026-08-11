@@ -23,7 +23,11 @@ Course-description URL
 Degree-requirements URL (optional, "Try auto-detect")
   -> GET /api/fetch-catalog?url=...            (same relay, URL-agnostic)
   -> extractProgramRowsFromHtml(html)          (src/app/ingestion/extract-program.ts)
-  -> POST /api/parse-program { rows, ... }     (api/parse-program.ts)
+     -> found rows:  POST /api/parse-program { rows, ... }        (api/parse-program.ts)
+     -> zero rows:   POST /api/parse-program { html: trimHtmlForModel(html), ... }
+                                                (src/app/ingestion/trim-html.ts trims/bounds the page
+                                                 first; api/parse-program.ts picks a second system
+                                                 prompt for this shape — see "Stage 4" below)
   -> validateProgram(raw, knownCourseIds)      (src/app/parsing/validate-program.ts)
   = Program (shown on the review screen; falls through to the manual builder on ANY failure)
 
@@ -80,6 +84,18 @@ never touching `programDraft`.** Only NDSU's own curriculum page was directly ve
 markup (see `extract-program.ts`'s doc comment) — this is exactly why the auto-parser is a stretch
 gated behind manual review rather than trusted the way Stage 0's course extractor is.
 
+**Raw-HTML fallback, only when `extractProgramRowsFromHtml` finds zero rows:** rather than failing
+straight to the manual picker whenever a page doesn't fit the `table.sc_courselist` shape above,
+`tryAutoDetectProgram()` (and `scripts/ingest-catalog.ts`'s offline mirror) instead sends Claude the
+page's own raw HTML — trimmed and hard-capped by `src/app/ingestion/trim-html.ts`'s
+`trimHtmlForModel()` (`MAX_HTML_CHARS`, currently 100,000 characters) — and `api/parse-program.ts`
+picks a second system prompt (`PROGRAM_SYSTEM_PROMPT_HTML` in `parsing/program-prompt.ts`) that asks
+the model to find the requirements itself instead of structuring pre-extracted rows. Same output
+schema, same `validateProgram` check, same review screen either way — this only changes *how* the
+`Program` draft gets built, not how much it's trusted before use. Deliberately used only as a
+fallback, not the default: the deterministic rows path is cheaper, faster, and independently
+testable without spending anything, so it stays the first thing tried on every auto-detect call.
+
 ## The serverless relay
 
 Two stateless Vercel Functions, `api/fetch-catalog.ts` and `api/parse-prereqs.ts`/`api/parse-program.ts`
@@ -124,9 +140,10 @@ catalogImportOpen())` block around `<app-catalog-import />` in `app.html`, and w
 via a constructor `effect()` to start itself once its chunk has actually loaded. Without this split,
 Angular's `@defer` code-splitting doesn't apply — any eager `inject()` of the heavy store pulls its
 whole graph into the initial bundle regardless of where the *component* is deferred. Confirmed via
-`ng build`: initial bundle 915.18kB (pre-existing `cytoscape`/`cytoscape-dagre` overage, unrelated to
-this feature — the 850kB budget was already tight before ingestion existed), lazy `catalog-import`
-chunk 36.36kB.
+`ng build`: initial bundle 915.22kB (pre-existing `cytoscape`/`cytoscape-dagre` overage, unrelated to
+this feature — `angular.json`'s budget was raised to 1MB to give this some headroom), lazy
+`catalog-import` chunk 36.99kB (the raw-HTML auto-detect fallback's second system prompt/few-shot and
+`trim-html.ts` added well under 1kB here).
 
 ## Offline validation and the demo-safety net (`scripts/ingest-catalog.ts`)
 
@@ -160,8 +177,10 @@ step, not something CI or a build runs.
 
 ## e2e coverage
 
-`e2e/catalog-import.spec.ts` drives the full URL → build → import flow (plus a bad-URL rejection and
-an Escape-to-cancel case) via `page.route` mocks of `/api/fetch-catalog`/`/api/parse-prereqs` against
-the real captured NDSU HTML fixture — zero network cost, zero Claude spend, runs on both Playwright
-projects. `e2e/console-error-sweep.spec.ts` additionally opens the switcher and the import dialog as
-part of its zero-console-errors sweep.
+`e2e/catalog-import.spec.ts` drives the full URL → build → import flow (plus a bad-URL rejection, an
+Escape-to-cancel case, and the raw-HTML auto-detect fallback above — mocked so the curriculum URL
+returns a page with no `sc_courselist` table and asserting `/api/parse-program`'s request body
+carries `html`, not `rows`) via `page.route` mocks of `/api/fetch-catalog`/`/api/parse-prereqs`/
+`/api/parse-program` against the real captured NDSU HTML fixture — zero network cost, zero Claude
+spend, runs on both Playwright projects. `e2e/console-error-sweep.spec.ts` additionally opens the
+switcher and the import dialog as part of its zero-console-errors sweep.
