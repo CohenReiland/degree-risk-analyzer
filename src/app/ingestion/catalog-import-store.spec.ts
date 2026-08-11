@@ -203,9 +203,12 @@ describe('CatalogImportStore', () => {
     }
 
     it('walks the happy path straight into REVIEW', async () => {
+      const parseProgram = vi.fn(async (_payload: unknown) =>
+        fakeProgramJson([{ kind: 'COURSE', course: 'CSCI 160' }, { kind: 'COURSE', course: 'CSCI 161' }]),
+      );
       const { importStore } = setup({
         fetchCatalogHtml: vi.fn(async (url: string) => (url === curriculumUrl ? COURSELEAF_MAJOR_TABLE_HTML : COURSELEAF_SAMPLE_HTML)),
-        parseProgram: vi.fn(async () => fakeProgramJson([{ kind: 'COURSE', course: 'CSCI 160' }, { kind: 'COURSE', course: 'CSCI 161' }])),
+        parseProgram,
       });
       await openAndFetchCourses(importStore);
 
@@ -215,11 +218,38 @@ describe('CatalogImportStore', () => {
       expect(importStore.phase()).toBe('REVIEW');
       expect(importStore.programDraft()?.id).toBe('ndsu-csci');
       expect(importStore.autoDetectError()).toBeNull();
+      // The deterministic extractor found rows here — confirms the cheap path is used whenever it
+      // can be, not the raw-HTML fallback.
+      const payload = parseProgram.mock.calls[0][0];
+      expect(payload).toHaveProperty('rows');
+      expect(payload).not.toHaveProperty('html');
     });
 
-    it('sets autoDetectError and stays at PROGRAM when the page has no requirement tables', async () => {
+    it('falls back to the raw-HTML path when the extractor finds no requirement tables, and succeeds', async () => {
+      const parseProgram = vi.fn(async (_payload: unknown) =>
+        fakeProgramJson([{ kind: 'COURSE', course: 'CSCI 160' }, { kind: 'COURSE', course: 'CSCI 161' }]),
+      );
       const { importStore } = setup({
         fetchCatalogHtml: vi.fn(async (url: string) => (url === curriculumUrl ? '<html>no tables here</html>' : COURSELEAF_SAMPLE_HTML)),
+        parseProgram,
+      });
+      await openAndFetchCourses(importStore);
+
+      importStore.setAutoDetectUrl(curriculumUrl);
+      await importStore.tryAutoDetectProgram();
+
+      expect(importStore.phase()).toBe('REVIEW');
+      expect(importStore.autoDetectError()).toBeNull();
+      // Proves the fallback branch fired (an `html` payload), not the rows branch.
+      const payload = parseProgram.mock.calls[0][0];
+      expect(payload).toHaveProperty('html');
+      expect(payload).not.toHaveProperty('rows');
+    });
+
+    it('sets autoDetectError and stays at PROGRAM when the raw-HTML fallback also fails', async () => {
+      const { importStore } = setup({
+        fetchCatalogHtml: vi.fn(async (url: string) => (url === curriculumUrl ? '<html>no tables here</html>' : COURSELEAF_SAMPLE_HTML)),
+        parseProgram: vi.fn(async () => fakeProgramJson([{ kind: 'COURSE', course: 'CSCI 999' }])), // unknown course id
       });
       await openAndFetchCourses(importStore);
 
@@ -228,7 +258,8 @@ describe('CatalogImportStore', () => {
 
       expect(importStore.phase()).toBe('PROGRAM');
       expect(importStore.autoDetectPhase()).toBe('ERROR');
-      expect(importStore.autoDetectError()).toContain('requirements table');
+      expect(importStore.autoDetectError()).toContain('validation');
+      expect(importStore.programDraft()).toBeNull();
     });
 
     it('sets autoDetectError and stays at PROGRAM when the result references an unknown course', async () => {

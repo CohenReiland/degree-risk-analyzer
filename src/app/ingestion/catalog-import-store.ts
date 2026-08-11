@@ -24,6 +24,7 @@ import { extractCoursesFromHtml, type ExtractedCourse } from './extract-courses'
 import { extractProgramRowsFromHtml } from './extract-program';
 import { extractedToCourse } from './build-course';
 import { runPrereqParse, stripJsonFences, type ParseTransport } from './parse-runner';
+import { trimHtmlForModel } from './trim-html';
 import { validateProgram } from '../parsing/validate-program';
 
 export type CatalogImportPhase = 'IDLE' | 'URL' | 'FETCHING' | 'EXTRACTING' | 'PARSING' | 'PROGRAM' | 'REVIEW';
@@ -249,11 +250,15 @@ export class CatalogImportStore {
     this.autoDetectUrl.set(value);
   }
 
-  /** Fetches the curriculum page, deterministically pre-extracts its requirement rows
-   *  (extract-program.ts), sends them to the relay for structuring, and validates the result
-   *  (validate-program.ts) before ever calling setProgramDraft() — on any failure along the way
-   *  this sets autoDetectError and leaves `phase` at PROGRAM, never touching programDraft, so the
-   *  manual requirement picker underneath is completely unaffected. */
+  /** Fetches the curriculum page and deterministically pre-extracts its requirement rows
+   *  (extract-program.ts). If that finds nothing — the page doesn't fit the CourseLeaf table shape
+   *  it looks for — falls back to sending Claude the raw (trimmed) page HTML directly instead
+   *  (program-prompt.ts's PROGRAM_SYSTEM_PROMPT_HTML), so an unfamiliar page still gets a shot at
+   *  auto-detect rather than an immediate error. Either way, sends the result to the relay for
+   *  structuring and validates it (validate-program.ts) before ever calling setProgramDraft() — on
+   *  any failure along the way (including a failed fallback) this sets autoDetectError and leaves
+   *  `phase` at PROGRAM, never touching programDraft, so the manual requirement picker underneath
+   *  is completely unaffected. */
   async tryAutoDetectProgram(): Promise<void> {
     const url = this.autoDetectUrl().trim();
     if (!url) return;
@@ -264,17 +269,15 @@ export class CatalogImportStore {
     try {
       const html = await this.client.fetchCatalogHtml(url);
       const rows = extractProgramRowsFromHtml(html);
-      if (rows.length === 0) {
-        throw new Error("Couldn't find a requirements table on that page — try the builder below instead.");
-      }
-
       const knownCourseIds = [...new Set(this.parsedCourses().map((c) => c.id))];
-      const text = await this.client.parseProgram({
-        domain: this.domain() ?? '',
-        subject: this.subject() ?? '',
-        knownCourseIds,
-        rows,
-      });
+      const domain = this.domain() ?? '';
+      const subject = this.subject() ?? '';
+
+      const text = await this.client.parseProgram(
+        rows.length > 0
+          ? { domain, subject, knownCourseIds, rows }
+          : { domain, subject, knownCourseIds, html: trimHtmlForModel(html) },
+      );
 
       let raw: unknown;
       try {
