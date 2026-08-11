@@ -7,6 +7,7 @@ import { CatalogClient, CatalogClientError } from './catalog-client';
 import { SchoolRegistry } from '../data/school-registry';
 import { PlannerStore } from '../planner-store';
 import { COURSELEAF_SAMPLE_HTML } from './testing/courseleaf-sample';
+import { COURSELEAF_MATH_SAMPLE_HTML } from './testing/courseleaf-math-sample';
 import { COURSELEAF_MAJOR_TABLE_HTML } from './testing/courseleaf-program-sample';
 import type { Program } from '../engine/types';
 
@@ -179,6 +180,183 @@ describe('CatalogImportStore', () => {
 
     const counts = importStore.flaggedCounts();
     expect(counts['PREREQ_UNPARSED']).toBeGreaterThan(0);
+  });
+
+  describe('multi-subject import', () => {
+    const csciUrl = 'https://catalog.ndsu.edu/course-catalog/descriptions/csci/';
+    const mathUrl = 'https://catalog.ndsu.edu/course-catalog/descriptions/math/';
+
+    function fetchByUrl(overrides: Record<string, string | (() => never)> = {}) {
+      return vi.fn(async (url: string) => {
+        if (url in overrides) {
+          const value = overrides[url];
+          return typeof value === 'function' ? value() : value;
+        }
+        if (url === mathUrl) return COURSELEAF_MATH_SAMPLE_HTML;
+        return COURSELEAF_SAMPLE_HTML;
+      });
+    }
+
+    it('accumulates a second subject, keeping the primary subject for id/domain/sourceUrl', async () => {
+      const { importStore } = setup({ fetchCatalogHtml: fetchByUrl() });
+      importStore.open();
+      importStore.setUrlInput(csciUrl);
+      await importStore.submitUrl();
+      const csciCount = importStore.parsedCourses().length;
+
+      importStore.setAddSubjectInput(mathUrl);
+      await importStore.addAnotherSubject();
+
+      expect(importStore.phase()).toBe('PROGRAM');
+      expect(importStore.addSubjectError()).toBeNull();
+      expect(importStore.parsedCourses().length).toBe(csciCount + 3);
+      expect(importStore.importedSubjects()).toEqual([
+        { url: csciUrl, domain: 'ndsu.edu', subject: 'csci' },
+        { url: mathUrl, domain: 'ndsu.edu', subject: 'math' },
+      ]);
+      expect(importStore.subject()).toBe('csci');
+      expect(importStore.sourceUrl()).toBe(csciUrl);
+      expect(importStore.suggestedId()).toBe('ndsu-csci');
+      expect(importStore.subjectsLabel()).toBe('CSCI, MATH');
+      expect(importStore.addSubjectInput()).toBe('');
+    });
+
+    it('rejects adding a subject from a different domain, locally, without a network call', async () => {
+      const fetchCatalogHtml = fetchByUrl();
+      const { importStore } = setup({ fetchCatalogHtml });
+      importStore.open();
+      importStore.setUrlInput(csciUrl);
+      await importStore.submitUrl();
+      fetchCatalogHtml.mockClear();
+
+      importStore.setAddSubjectInput('https://catalog.example.edu/course-catalog/descriptions/math/');
+      await importStore.addAnotherSubject();
+
+      expect(importStore.addSubjectError()).toContain('different school');
+      expect(importStore.importedSubjects().length).toBe(1);
+      expect(fetchCatalogHtml).not.toHaveBeenCalled();
+    });
+
+    it('rejects re-adding an already-imported subject, locally, without a network call', async () => {
+      const fetchCatalogHtml = fetchByUrl();
+      const { importStore } = setup({ fetchCatalogHtml });
+      importStore.open();
+      importStore.setUrlInput(csciUrl);
+      await importStore.submitUrl();
+      fetchCatalogHtml.mockClear();
+
+      importStore.setAddSubjectInput(csciUrl);
+      await importStore.addAnotherSubject();
+
+      expect(importStore.addSubjectError()).toContain('already added');
+      expect(importStore.importedSubjects().length).toBe(1);
+      expect(fetchCatalogHtml).not.toHaveBeenCalled();
+    });
+
+    it('a failed second-subject fetch returns to PROGRAM (not URL) and leaves the first subject untouched', async () => {
+      const { importStore } = setup({
+        fetchCatalogHtml: fetchByUrl({
+          [mathUrl]: () => {
+            throw new CatalogClientError('NETWORK', 'offline');
+          },
+        }),
+      });
+      importStore.open();
+      importStore.setUrlInput(csciUrl);
+      await importStore.submitUrl();
+      const csciCount = importStore.parsedCourses().length;
+      const firstError = importStore.error();
+
+      importStore.setAddSubjectInput(mathUrl);
+      await importStore.addAnotherSubject();
+
+      expect(importStore.phase()).toBe('PROGRAM');
+      expect(importStore.addSubjectError()).toBe('offline');
+      expect(importStore.error()).toBe(firstError);
+      expect(importStore.parsedCourses().length).toBe(csciCount);
+      expect(importStore.importedSubjects().length).toBe(1);
+    });
+
+    it('dedupes an id collision across subjects, first-added subject winning', async () => {
+      const duplicateMathHtml = `
+<div class="courseblock">
+<p class="courseblocktitle"><strong>CSCI&nbsp;160.  Duplicate Test.  4 Credits.</strong></p>
+<p class="courseblockdesc">
+Should be ignored since CSCI 160 is already known from the primary subject.<br>
+</p>
+</div>
+<div class="courseblock">
+<p class="courseblocktitle"><strong>MATH&nbsp;103.  College Algebra.  3 Credits.</strong></p>
+<p class="courseblockdesc">
+Functions and graphs.<br>
+</p>
+</div>
+`;
+      const { importStore } = setup({ fetchCatalogHtml: fetchByUrl({ [mathUrl]: duplicateMathHtml }) });
+      importStore.open();
+      importStore.setUrlInput(csciUrl);
+      await importStore.submitUrl();
+      const csciCount = importStore.parsedCourses().length;
+
+      importStore.setAddSubjectInput(mathUrl);
+      await importStore.addAnotherSubject();
+
+      expect(importStore.parsedCourses().length).toBe(csciCount + 1); // MATH 103 only, CSCI 160 dropped
+      expect(importStore.parsedCourses().find((c) => c.id === 'CSCI 160')?.title).toBe('Computer Science I');
+    });
+
+    it('reuses one parse cache across subjects so a shared prereq string is only sent once', async () => {
+      const parsePrereqs = vi.fn(async (inputs: string[]) => fakeParseResponse(inputs));
+      const { importStore } = setup({ fetchCatalogHtml: fetchByUrl(), parsePrereqs });
+      importStore.open();
+      importStore.setUrlInput(csciUrl);
+      await importStore.submitUrl();
+
+      importStore.setAddSubjectInput(mathUrl);
+      await importStore.addAnotherSubject();
+
+      // CSCI 160 and MATH 165 share byte-identical "Prereq: MATH 105 or higher, or CSCI 159."
+      // markup (see courseleaf-math-sample.ts's doc comment) — the shared parseCache should mean
+      // it's only ever sent to the transport once across both subject imports.
+      const allInputs = parsePrereqs.mock.calls.flatMap(([inputs]: [string[]]) => inputs);
+      const shared = allInputs.filter((input) => input === 'MATH 105 or higher, or CSCI 159.');
+      expect(shared.length).toBe(1);
+    });
+
+    it('the reported bug: auto-detect validates once the second subject brings in the referenced course', async () => {
+      const curriculumUrl = 'https://catalog.ndsu.edu/curriculum/undergraduate/computer-science-bs-major/';
+      const parseProgram = vi.fn(async (payload: unknown) => {
+        expect((payload as { knownCourseIds: string[] }).knownCourseIds).toContain('MATH 129');
+        return JSON.stringify({
+          id: 'ndsu-csci',
+          institution: 'North Dakota State University',
+          name: 'Computer Science',
+          catalogYear: '2025-2026',
+          degreeType: 'B.S.',
+          minTotalCredits: 120,
+          requirements: [{ kind: 'COURSE', course: 'CSCI 160' }, { kind: 'COURSE', course: 'MATH 129' }],
+        });
+      });
+      const { importStore } = setup({
+        fetchCatalogHtml: fetchByUrl({ [curriculumUrl]: COURSELEAF_MAJOR_TABLE_HTML }),
+        parseProgram,
+      });
+      importStore.open();
+      importStore.setUrlInput(csciUrl);
+      await importStore.submitUrl();
+      importStore.setAddSubjectInput(mathUrl);
+      await importStore.addAnotherSubject();
+
+      importStore.setAutoDetectUrl(curriculumUrl);
+      await importStore.tryAutoDetectProgram();
+
+      expect(importStore.phase()).toBe('REVIEW');
+      expect(importStore.autoDetectError()).toBeNull();
+      expect(importStore.programDraft()?.requirements).toEqual([
+        { kind: 'COURSE', course: 'CSCI 160' },
+        { kind: 'COURSE', course: 'MATH 129' },
+      ]);
+    });
   });
 
   describe('tryAutoDetectProgram (Stage 4 E2, stretch)', () => {
