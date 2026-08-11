@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { advance, buildSchedulingContext, isBefore, schedule, termKey } from './scheduler';
-import type { Course, Offering, Program, ReqNode, StudentState, TermRef } from './types';
+import { advance, buildSchedulingContext, collectRequiredCourseIds, customCourseToCourse, isBefore, schedule, termKey } from './scheduler';
+import type { Course, CustomCourse, Offering, Program, ReqNode, StudentState, TermRef } from './types';
 
 function offering(terms: Offering['terms'], confidence: Offering['confidence'] = 'HIGH'): Offering {
   return { terms, source: 'CATALOG_EXPLICIT', confidence };
@@ -31,7 +31,6 @@ function makeState(overrides: Partial<StudentState> = {}): StudentState {
     startTerm: { year: 2026, term: 'FALL' },
     maxCreditsPerTerm: 3,
     willTakeSummer: false,
-    genEdCreditsCompleted: 0,
     ...overrides,
   };
 }
@@ -189,7 +188,7 @@ describe('schedule', () => {
     expect(result.terms[0].courses.sort()).toEqual(['ELEC 100', 'ELEC 200']);
   });
 
-  it('CREDIT_BUCKET (gen eds) never blocks graduation and is consumed as filler', () => {
+  it('CREDIT_BUCKET (gen eds) is inert — never blocks graduation and adds no filler courses', () => {
     const a = makeCourse('A', { credits: 3 });
     const program: Program = {
       id: 'p',
@@ -204,11 +203,12 @@ describe('schedule', () => {
       ],
     };
     const ctx = buildSchedulingContext(program, [a]);
+    expect(ctx.totalGenEdCredits).toBe(3); // still tracked as a reference total for the UI
     const result = schedule(makeState({ maxCreditsPerTerm: 6 }), ctx);
     expect(result.unschedulable).toEqual([]);
     expect(result.termsToGraduate).toBe(1);
     expect(result.terms[0].courses).toEqual(['A']);
-    expect(result.terms[0].credits).toBe(6); // 3 credits of A + 3 credits of filler
+    expect(result.terms[0].credits).toBe(3); // no filler credits added
   });
 
   it('a student who has everything but one spring-only course needs 1 or 2 terms depending on term parity', () => {
@@ -252,109 +252,7 @@ describe('schedule', () => {
   });
 });
 
-describe('gen-ed front-loading and partial credit', () => {
-  it('concentrates gen-ed filler within the first 4 terms when headroom allows', () => {
-    const a = makeCourse('A', { credits: 3 });
-    const program: Program = {
-      id: 'p',
-      institution: 'Test U',
-      name: 'Test Program',
-      catalogYear: '2026',
-      degreeType: 'B.S.',
-      minTotalCredits: 15,
-      requirements: [
-        { kind: 'COURSE', course: 'A' },
-        { kind: 'CREDIT_BUCKET', credits: 12, label: 'Gen ed' },
-      ],
-    };
-    const ctx = buildSchedulingContext(program, [a]);
-    const result = schedule(makeState({ maxCreditsPerTerm: 6 }), ctx);
-
-    expect(result.unschedulable).toEqual([]);
-    expect(result.termsToGraduate).toBe(3);
-    expect(result.terms[0]).toMatchObject({ courses: ['A'], credits: 6 }); // 3 A + 3 filler
-    expect(result.terms[1]).toMatchObject({ courses: [], credits: 6 }); // all filler
-    expect(result.terms[2]).toMatchObject({ courses: [], credits: 3 }); // bucket drains to 0
-  });
-
-  it('reserves priority room for gen-ed within the front-load window, even bumping a required course that would otherwise fit', () => {
-    // A alone (12 credits) fits fine under a 15-credit cap with room to spare (3 credits headroom).
-    // But within the front-load window, gen-ed reserves floor(15*0.3)=4 credits BEFORE A is
-    // considered, so 4+12=16 > 15 and A gets bumped to a later term instead — proof gen-ed has a
-    // real priority claim, not just leftover headroom. Bounded: the reserve is capped at ~30% of one
-    // term and only applies for 4 terms, so this can only ever delay A by a handful of terms, and it
-    // stops entirely the moment the bucket itself empties (never spirals).
-    const a = makeCourse('A', { credits: 12 });
-    const program: Program = {
-      id: 'p',
-      institution: 'Test U',
-      name: 'Test Program',
-      catalogYear: '2026',
-      degreeType: 'B.S.',
-      minTotalCredits: 32,
-      requirements: [
-        { kind: 'COURSE', course: 'A' },
-        { kind: 'CREDIT_BUCKET', credits: 20, label: 'Gen ed' },
-      ],
-    };
-    const ctx = buildSchedulingContext(program, [a]);
-    const result = schedule(makeState({ maxCreditsPerTerm: 15 }), ctx);
-
-    expect(result.unschedulable).toEqual([]);
-    // A is bumped out of term 0 (and term 1, while the bucket is still large enough to keep
-    // reserving) but is guaranteed to land once the reserve can no longer claim room ahead of it.
-    expect(result.terms[0].courses).toEqual([]);
-    expect(result.terms[0].credits).toBe(15); // entirely gen-ed this term
-    const placedIn = result.terms.findIndex((t) => t.courses.includes('A'));
-    expect(placedIn).toBeGreaterThan(0);
-    expect(placedIn).toBeLessThan(5); // bounded delay (front-load window is 4 terms), not unbounded
-    // The whole 20-credit bucket still drains completely and never blocks graduation.
-    const totalCreditsAcrossPlan = result.terms.reduce((sum, t) => sum + t.credits, 0);
-    expect(totalCreditsAcrossPlan).toBe(12 + 20);
-  });
-
-  it('genEdCreditsCompleted reduces the effective bucket target', () => {
-    const a = makeCourse('A', { credits: 3 });
-    const program: Program = {
-      id: 'p',
-      institution: 'Test U',
-      name: 'Test Program',
-      catalogYear: '2026',
-      degreeType: 'B.S.',
-      minTotalCredits: 6,
-      requirements: [
-        { kind: 'COURSE', course: 'A' },
-        { kind: 'CREDIT_BUCKET', credits: 3, label: 'Gen ed' },
-      ],
-    };
-    const ctx = buildSchedulingContext(program, [a]);
-    const result = schedule(makeState({ maxCreditsPerTerm: 6, genEdCreditsCompleted: 3 }), ctx);
-
-    expect(result.termsToGraduate).toBe(1);
-    expect(result.terms[0]).toMatchObject({ courses: ['A'], credits: 3 }); // no filler left to add
-  });
-
-  it('genEdCreditsCompleted larger than the bucket clamps to 0 without crashing', () => {
-    const a = makeCourse('A', { credits: 3 });
-    const program: Program = {
-      id: 'p',
-      institution: 'Test U',
-      name: 'Test Program',
-      catalogYear: '2026',
-      degreeType: 'B.S.',
-      minTotalCredits: 6,
-      requirements: [
-        { kind: 'COURSE', course: 'A' },
-        { kind: 'CREDIT_BUCKET', credits: 3, label: 'Gen ed' },
-      ],
-    };
-    const ctx = buildSchedulingContext(program, [a]);
-    const result = schedule(makeState({ maxCreditsPerTerm: 6, genEdCreditsCompleted: 999 }), ctx);
-
-    expect(result.termsToGraduate).toBe(1);
-    expect(result.terms[0]).toMatchObject({ courses: ['A'], credits: 3 });
-  });
-
+describe('gen-ed credit bucket (reference-only total)', () => {
   it('SchedulingContext.totalGenEdCredits sums every CREDIT_BUCKET requirement', () => {
     const program: Program = {
       id: 'p',
@@ -370,6 +268,102 @@ describe('gen-ed front-loading and partial credit', () => {
     };
     const ctx = buildSchedulingContext(program, []);
     expect(ctx.totalGenEdCredits).toBe(9);
+  });
+});
+
+describe('custom gen-ed courses', () => {
+  it('schedules a custom course into a term with credit-cap room, like a required course', () => {
+    const a = makeCourse('A', { credits: 3 });
+    const cc: CustomCourse = { id: 'CUSTOM-GENED-1', credits: 3 };
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 6,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a, customCourseToCourse(cc)], undefined, [cc.id]);
+    const result = schedule(makeState({ maxCreditsPerTerm: 6 }), ctx);
+
+    expect(result.unschedulable).toEqual([]);
+    expect(result.terms[0].courses.sort()).toEqual(['A', 'CUSTOM-GENED-1']);
+  });
+
+  it('respects maxCreditsPerTerm, spilling into a later term when it does not fit', () => {
+    const a = makeCourse('A', { credits: 3 });
+    const cc: CustomCourse = { id: 'CUSTOM-GENED-1', credits: 3 };
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 6,
+      requirements: [{ kind: 'COURSE', course: 'A' }],
+    };
+    const ctx = buildSchedulingContext(program, [a, customCourseToCourse(cc)], undefined, [cc.id]);
+    const result = schedule(makeState({ maxCreditsPerTerm: 3 }), ctx);
+
+    expect(result.unschedulable).toEqual([]);
+    expect(result.terms[0].courses.length).toBe(1);
+    expect(result.terms[1].courses.length).toBe(1);
+  });
+
+  it('a completed custom course never appears in any planned term', () => {
+    const cc: CustomCourse = { id: 'CUSTOM-GENED-1', credits: 3 };
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [],
+    };
+    const ctx = buildSchedulingContext(program, [customCourseToCourse(cc)], undefined, [cc.id]);
+    const result = schedule(makeState({ completed: [cc.id] }), ctx);
+
+    expect(result.terms.every((t) => !t.courses.includes(cc.id))).toBe(true);
+    expect(result.termsToGraduate).toBe(0);
+  });
+
+  it('can be pinned to an exact term, and records a pinWarnings entry on credit-cap overflow', () => {
+    const cc: CustomCourse = { id: 'CUSTOM-GENED-1', credits: 5 };
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 5,
+      requirements: [],
+    };
+    const ctx = buildSchedulingContext(program, [customCourseToCourse(cc)], undefined, [cc.id]);
+    const result = schedule(makeState({ maxCreditsPerTerm: 3 }), ctx, {
+      pinnedTerm: new Map([[cc.id, { year: 2026, term: 'FALL' }]]),
+    });
+
+    expect(result.terms[0].courses).toContain(cc.id);
+    expect(result.terms[0].credits).toBeGreaterThan(3);
+    expect(result.pinWarnings.some((w) => w.includes(cc.id) && w.includes('credit cap'))).toBe(true);
+  });
+
+  it('collectRequiredCourseIds includes a custom id even with no matching Program.requirements entry', () => {
+    const cc: CustomCourse = { id: 'CUSTOM-GENED-1', credits: 3 };
+    const program: Program = {
+      id: 'p',
+      institution: 'Test U',
+      name: 'Test Program',
+      catalogYear: '2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 3,
+      requirements: [],
+    };
+    const catalog = new Map([[cc.id, customCourseToCourse(cc)]]);
+    const ids = collectRequiredCourseIds(program, undefined, catalog, [cc.id]);
+    expect(ids.has(cc.id)).toBe(true);
   });
 });
 

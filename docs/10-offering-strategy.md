@@ -1,5 +1,13 @@
 # 10 — Term Offering Strategy
 
+> **STATUS:** The implementation section below is fully built — default-assumed offerings with
+> visible confidence badges, the offering editor with live recompute, and both scenario presets
+> (Optimistic / Realistic). The "still worth trying" outreach items (email the department, ask
+> other seniors, spot-check Campus Connection by hand) don't appear to have been done — nothing in
+> the repo or commit history reflects real offering data replacing the assumed/manual seed. None of
+> that blocks the build, as the doc says, but doing even one of them before the write-up would
+> strengthen the honest-limitations section of the pitch.
+
 **Read this before building the risk model.** It changes what the product actually argues.
 
 ---

@@ -121,8 +121,15 @@ export function generateRiskReport(
   const pinnedTerm = options.pinnedTerm ?? new Map<CourseId, TermRef>();
   const baseline = schedule(state, ctx, { pinnedTerm });
 
+  // CUSTOM-flagged courses (student-added gen-ed cards) are scheduled like any other required
+  // course, but are not real catalog data — they must never appear as a risk/keystone row.
   const remainingIds = new Set<CourseId>();
-  for (const plannedTerm of baseline.terms) for (const id of plannedTerm.courses) remainingIds.add(id);
+  for (const plannedTerm of baseline.terms) {
+    for (const id of plannedTerm.courses) {
+      if (ctx.graph.courses.get(id)?.flags.includes('CUSTOM')) continue;
+      remainingIds.add(id);
+    }
+  }
 
   interface Raw {
     id: CourseId;

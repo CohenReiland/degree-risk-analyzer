@@ -21,7 +21,6 @@ const state: StudentState = {
   startTerm: { year: 2026, term: 'FALL' },
   maxCreditsPerTerm: 15,
   willTakeSummer: false,
-  genEdCreditsCompleted: 0,
 };
 
 const baseline = schedule(state, ctx);

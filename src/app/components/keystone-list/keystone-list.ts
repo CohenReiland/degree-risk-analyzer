@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 
 import { CourseBadge } from '../course-badge/course-badge';
 import { PlannerStore } from '../../planner-store';
+import { riskTier } from '../../risk-tier';
 import type { Course, CourseRisk, Term } from '../../engine/types';
 
 function offeringLabel(terms: Term[]): string {
@@ -46,6 +47,14 @@ export class KeystoneList {
 
   protected confidence(id: string) {
     return this.courseLookup().get(id)?.offering.confidence ?? null;
+  }
+
+  protected tier(risk: CourseRisk) {
+    return riskTier(risk.slackTerms);
+  }
+
+  protected isFinite(n: number): boolean {
+    return Number.isFinite(n);
   }
 
   protected delayLabel(risk: CourseRisk): string {

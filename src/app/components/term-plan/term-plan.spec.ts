@@ -112,7 +112,7 @@ describe('TermPlan', () => {
     expect(internal.futurePredicate(fakeDrag('CSCI 313'))).toBe(true);
   });
 
-  it('renders the pin-warnings banner from store.baseline().pinWarnings', () => {
+  it('renders the pin-warnings banner from store.generatedPlan().pinWarnings', () => {
     // A pin the course isn't offered in produces a real pinWarnings entry (see scheduler.spec.ts).
     store.setPinnedTerm('CSCI 445', { year: 2026, term: 'FALL' }); // CSCI 445 is spring-only
     fixture.detectChanges();
@@ -120,5 +120,113 @@ describe('TermPlan', () => {
     const banner = fixture.nativeElement.querySelector('.pin-warnings');
     expect(banner).not.toBeNull();
     expect(internal.pinWarnings().length).toBeGreaterThan(0);
+  });
+
+  it('isCustom/displayLabel identify a CUSTOM-flagged course by its catalog flags', () => {
+    store.addCustomGenEdCard(6);
+    const id = store.customCourses().at(-1)!.id;
+
+    expect(internal.isCustom(id)).toBe(true);
+    expect(internal.displayLabel(id)).toBe('Gen-ed (6 cr)');
+    expect(internal.isCustom('CSCI 313')).toBe(false);
+    expect(internal.displayLabel('CSCI 313')).toBeNull();
+  });
+
+  it('the add-gen-ed-card control invokes store.addCustomGenEdCard', () => {
+    const spy = vi.spyOn(store, 'addCustomGenEdCard');
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('app-add-gen-ed-card input[type="number"]') as HTMLInputElement;
+    const button = fixture.nativeElement.querySelector('app-add-gen-ed-card button') as HTMLButtonElement;
+    input.value = '9';
+    input.dispatchEvent(new Event('change'));
+    button.click();
+
+    expect(spy).toHaveBeenCalledWith(9);
+  });
+
+  it('removeCustom calls store.removeCustomGenEdCard, and the delete control renders only for custom chips', () => {
+    store.addCustomGenEdCard(6);
+    const id = store.customCourses().at(-1)!.id;
+    store.toggleCompleted(id); // completed, so it lands in the Unplaced tray
+    fixture.detectChanges();
+
+    const chips = [...fixture.nativeElement.querySelectorAll('.unplaced .chip')] as HTMLElement[];
+    const customChip = chips.find((chip) => chip.textContent?.includes('Gen-ed (6 cr)'));
+    expect(customChip).toBeDefined();
+    expect(customChip!.querySelector('.remove-custom')).not.toBeNull();
+
+    const realChip = chips.find((chip) => !chip.textContent?.includes('Gen-ed'));
+    if (realChip) expect(realChip.querySelector('.remove-custom')).toBeNull();
+
+    const spy = vi.spyOn(store, 'removeCustomGenEdCard');
+    internal.removeCustom(id);
+    expect(spy).toHaveBeenCalledWith(id);
+  });
+
+  it('a custom course id flows through onDrop and onToggleCompleted exactly like a real course id', () => {
+    store.addCustomGenEdCard(6);
+    const id = store.customCourses().at(-1)!.id;
+
+    // Not yet completed: dropping it on a future-term slot pins it, same as a real course id.
+    const pinSpy = vi.spyOn(store, 'setPinnedTerm');
+    const target: TermRef = { year: 2027, term: 'SPRING' };
+    internal.onDrop(fakeDrop(id, target));
+    expect(pinSpy).toHaveBeenCalledWith(id, target);
+
+    const toggleSpy = vi.spyOn(store, 'toggleCompleted');
+    internal.onToggleCompleted(id);
+    expect(toggleSpy).toHaveBeenCalledWith(id);
+  });
+
+  it('terms() reflects the frozen generatedPlan, not the live baseline, until generateSchedule is called', () => {
+    fixture.detectChanges();
+    const before = internal.terms();
+
+    store.setMaxCreditsPerTerm(3); // changes the live report().baseline
+    expect(store.planIsStale()).toBe(true);
+    expect(internal.terms()).toBe(before); // grid stays frozen
+
+    store.generateSchedule();
+    expect(internal.terms()).toBe(store.generatedPlan()!.terms);
+    expect(internal.terms()).not.toBe(before);
+  });
+
+  it('dragging a chip updates the grid immediately, without a separate generate() call', () => {
+    fixture.detectChanges();
+    expect(store.completed().has('CSCI 313')).toBe(false); // not completed in the default preset
+
+    internal.onDrop(fakeDrop('CSCI 313', { year: 2027, term: 'SPRING' }));
+
+    expect(store.planIsStale()).toBe(false);
+    expect(internal.terms()).toBe(store.generatedPlan()!.terms);
+  });
+
+  it('inspect opens the offering-editor panel for a real course, but is a no-op for a custom gen-ed card', () => {
+    const spy = vi.spyOn(store, 'selectCourse');
+    const fakeEvent = { preventDefault: vi.fn(), stopPropagation: vi.fn() } as unknown as Event;
+
+    internal.inspect(fakeEvent, 'CSCI 313');
+    expect(spy).toHaveBeenCalledWith('CSCI 313');
+    expect(fakeEvent.preventDefault).toHaveBeenCalled();
+    expect(fakeEvent.stopPropagation).toHaveBeenCalled();
+
+    store.addCustomGenEdCard(6);
+    const id = store.customCourses().at(-1)!.id;
+    spy.mockClear();
+    const customEvent = { preventDefault: vi.fn(), stopPropagation: vi.fn() } as unknown as Event;
+
+    internal.inspect(customEvent, id);
+    expect(spy).not.toHaveBeenCalled();
+    // Must still suppress the browser's native label-click-toggles-checkbox behavior, even though
+    // no panel opens — otherwise clicking a custom chip's badge silently un-completes it.
+    expect(customEvent.preventDefault).toHaveBeenCalled();
+    expect(customEvent.stopPropagation).toHaveBeenCalled();
+  });
+
+  it('the Generate Schedule button calls store.generateSchedule', () => {
+    const spy = vi.spyOn(store, 'generateSchedule');
+    internal.generate();
+    expect(spy).toHaveBeenCalled();
   });
 });

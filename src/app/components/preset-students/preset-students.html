@@ -1,5 +1,5 @@
 <nav class="preset-students" aria-label="Preset students">
-  @for (preset of presets; track preset.id) {
+  @for (preset of presets(); track preset.id) {
     <button
       type="button"
       class="preset"

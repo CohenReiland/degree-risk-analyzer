@@ -31,12 +31,16 @@ spot-check Campus Connection's guest search by hand. None of them block the buil
 
 ---
 
-## ~~Q2 — Live catalog ingestion~~ RESOLVED — demoted to P2
+## ~~Q2 — Live catalog ingestion~~ RESOLVED — demoted to P2, then reversed and built anyway
 
 At 1-2 hrs per weeknight the budget is ~30 hours total, which does not cover a live ingestion
 feature with its own UI, loading states, and a serverless CORS proxy. Instead: run the Claude
 parser as a **build-time script**, point it at 2-3 other CourseLeaf schools, screenshot the output.
-Roughly 80% of the scale credit for 20% of the cost.
+Roughly 80% of the scale credit for 20% of the cost. **Update:** once P0/P1 were done with real
+headroom left, this got reversed by explicit instruction and built in full — see
+`docs/11-catalog-ingestion-spec.md`. The build-time-script fallback wasn't wasted: it's still what
+`scripts/ingest-catalog.ts` does for the offline multi-school validation pass, it just isn't the
+*only* path anymore — a live import at runtime works too.
 
 ---
 
@@ -102,6 +106,15 @@ weight.
 
 ## Still open
 
-- Q4 — solo or recruit someone for the design pass
+> **STATUS (Aug 6):** All three below are still genuinely open — none of these were resolved by
+> code, and code can't resolve them. Q4 is close to moot now: the design pass Q4 originally
+> floated splitting off to a teammate is already done solo (see `CLAUDE.md`'s design-system
+> section), so the main remaining argument for recruiting is gone. Q6 and Q7 are still live,
+> pre-submission decisions.
+
+- Q4 — solo or recruit someone for the design pass. Largely moot now — the design pass this
+  question was about is already done. Revisit only if there's a different reason to want a
+  teammate (e.g. splitting the write-up/video work).
 - Q6 — final name (working title: Critical Path)
-- Q7 — whether to email the department (recommended: yes, this week)
+- Q7 — whether to email the department (recommended: yes, this week) — no evidence in the repo
+  this was sent; still worth doing before the write-up, since a reply either way is quotable.

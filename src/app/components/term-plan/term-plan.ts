@@ -2,9 +2,10 @@ import { Component, computed, inject } from '@angular/core';
 import { DragDropModule, type CdkDrag, type CdkDragDrop } from '@angular/cdk/drag-drop';
 
 import { CourseBadge } from '../course-badge/course-badge';
-import { GenEdProgress } from '../gen-ed-progress/gen-ed-progress';
+import { AddGenEdCard } from '../add-gen-ed-card/add-gen-ed-card';
 import { PlannerStore } from '../../planner-store';
 import { termKey } from '../../engine/scheduler';
+import { riskTier, type RiskTier } from '../../risk-tier';
 import type { Course, CourseId, Term, TermRef } from '../../engine/types';
 
 const TERM_LABEL: Record<Term, string> = { FALL: 'Fall', SPRING: 'Spring', SUMMER: 'Summer' };
@@ -18,17 +19,16 @@ type DropTarget = TermRef | 'unplaced';
 
 @Component({
   selector: 'app-term-plan',
-  imports: [CourseBadge, GenEdProgress, DragDropModule],
+  imports: [CourseBadge, AddGenEdCard, DragDropModule],
   templateUrl: './term-plan.html',
   styleUrl: './term-plan.css',
 })
 export class TermPlan {
   protected readonly store = inject(PlannerStore);
 
-  protected readonly terms = computed(() => this.store.baseline().terms);
-  private readonly criticalIds = computed(
-    () => new Set(this.store.report().courses.filter((c) => c.slackTerms === 0).map((c) => c.course)),
-  );
+  protected readonly terms = computed(() => this.store.generatedPlan()?.terms ?? []);
+  private readonly slackByCourse = computed(() => new Map(this.store.report().courses.map((c) => [c.course, c.slackTerms])));
+  private readonly unschedulableIds = computed(() => new Set(this.store.generatedPlan()?.unschedulable ?? []));
 
   private readonly courseLookup = computed(() => {
     const map = new Map<string, Course>();
@@ -56,7 +56,7 @@ export class TermPlan {
     return [...this.store.completed()].filter((id) => !assigned.has(id)).sort();
   });
 
-  protected readonly pinWarnings = computed(() => this.store.baseline().pinWarnings);
+  protected readonly pinWarnings = computed(() => this.store.generatedPlan()?.pinWarnings ?? []);
 
   protected readonly allDropListIds = computed(() => [
     'unplaced',
@@ -80,12 +80,47 @@ export class TermPlan {
     return target;
   }
 
-  protected isCritical(courseId: string): boolean {
-    return this.criticalIds().has(courseId);
+  protected tier(courseId: string): RiskTier {
+    const slack = this.slackByCourse().get(courseId);
+    return slack === undefined ? 'stable' : riskTier(slack);
+  }
+
+  protected isUnschedulable(courseId: string): boolean {
+    return this.unschedulableIds().has(courseId);
   }
 
   protected confidence(courseId: string) {
+    if (this.isCustom(courseId)) return null;
     return this.courseLookup().get(courseId)?.offering.confidence ?? null;
+  }
+
+  protected isCustom(courseId: CourseId): boolean {
+    return this.courseLookup().get(courseId)?.flags.includes('CUSTOM') ?? false;
+  }
+
+  protected displayLabel(courseId: CourseId): string | null {
+    const course = this.courseLookup().get(courseId);
+    if (!course || !course.flags.includes('CUSTOM')) return null;
+    return `Gen-ed (${course.credits} cr)`;
+  }
+
+  protected removeCustom(courseId: CourseId): void {
+    this.store.removeCustomGenEdCard(courseId);
+  }
+
+  protected generate(): void {
+    this.store.generateSchedule();
+  }
+
+  /** Custom gen-ed cards have no meaningful offering terms to inspect (always offered every term,
+   *  no real prereqs) — clicking one still must not fall through to the browser's native
+   *  label-click-toggles-checkbox behavior, so preventDefault/stopPropagation always run first;
+   *  only opening the offering-editor panel itself is skipped for a custom id. */
+  protected inspect(event: Event, courseId: CourseId): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.isCustom(courseId)) return;
+    this.store.selectCourse(courseId);
   }
 
   protected assumedPrereqNote(courseId: string): string | null {

@@ -1,5 +1,18 @@
 # 02 — Data Model
 
+> **STATUS:** Implemented essentially as spec'd — `src/app/engine/types.ts` matches every type
+> below. A few additions made during the build, not originally spec'd here: `CourseFlag` gained
+> `STUB` (referenced-but-missing courses, per the canonicalization rule below) and `CUSTOM`
+> (synthesized from a student-added custom gen-ed card — see "Custom gen-ed cards" below), `Course`
+> gained `aliases?: CourseId[]`, `PlanResult` gained `pinWarnings: string[]` (soft-validation notes
+> for the Plan tab's drag-to-pin interaction) and `graduationTerm` is nullable, and `CourseRisk`
+> gained `assumedPrereqNote: string | null`. `StudentState` briefly gained a
+> `genEdCreditsCompleted: number` field during the build (a single-number gen-ed-credit-completed
+> control) but it has since been **removed**, replaced by the separate `CustomCourse` type below —
+> `StudentState` now matches the shape originally spec'd here exactly. None of these are breaking
+> changes to the shapes below, just extensions — treat this file as accurate and check `types.ts`
+> directly only if you need the exact current field list.
+
 Design principle: **the schema is the scale story.** If a new school is a JSON file conforming to
 this, the product is portable by construction. Every type below is institution-agnostic.
 
@@ -111,7 +124,7 @@ type Requirement =
   | { kind: 'COURSE'; course: CourseId }
   | { kind: 'ONE_OF'; options: CourseId[][]; label: string }  // inner array = a bundle taken together
   | { kind: 'CHOOSE_CREDITS'; credits: number; pool: CoursePool; label: string }
-  | { kind: 'CREDIT_BUCKET'; credits: number; label: string }; // gen eds — unconstrained filler
+  | { kind: 'CREDIT_BUCKET'; credits: number; label: string }; // gen eds — reference total only, see below
 
 interface CoursePool {
   explicit?: CourseId[];
@@ -147,6 +160,22 @@ interface StudentState {
 ```
 
 Serialize to a URL query param (base64 of a compact form) so a plan is shareable with zero backend.
+
+### Custom gen-ed cards — not part of `StudentState`
+
+```ts
+interface CustomCourse {
+  id: CourseId;
+  credits: number;
+}
+```
+
+A student-declared "custom gen-ed card" (see `docs/06-ui-spec.md`'s "Custom gen-ed cards on the
+Plan tab" section) — deliberately **not** a field on `StudentState`. It lives as its own
+`PlannerStore`-level signal, the same layering `offeringOverrides` already uses: `CustomCourse`
+entries are converted to synthetic `Course`s (flagged `CUSTOM`) and merged into the catalog the
+scheduler sees, rather than being data about "who the student is." This replaced the earlier
+`StudentState.genEdCreditsCompleted` single-number field mentioned in the STATUS callout above.
 
 ---
 

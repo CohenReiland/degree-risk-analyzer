@@ -1,17 +1,18 @@
 .prereq-graph {
-  padding: 1.25rem 1.5rem;
+  padding: var(--space-5) var(--space-6);
 }
 
 .graph-controls {
-  font-size: 0.8rem;
-  color: var(--muted, #8a929c);
-  margin-bottom: 0.6rem;
+  font: var(--text-caption);
+  color: var(--muted);
+  margin-bottom: var(--space-3);
 }
 
 .graph-container {
   width: 100%;
   height: 480px;
-  border: 1px solid var(--border, #262b32);
-  border-radius: 4px;
-  background: var(--surface, #14171b);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  background: var(--surface);
 }

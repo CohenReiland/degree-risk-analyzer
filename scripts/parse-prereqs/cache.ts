@@ -8,15 +8,9 @@
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import type { CourseFlag, ReqNode } from '../../src/app/engine/types';
+import type { CachedParse } from '../../src/app/ingestion/parse-runner';
 
-export interface CachedParse {
-  tree: ReqNode | null;
-  ambiguous: boolean;
-  alternates?: ReqNode[];
-  notes?: string;
-  flags: CourseFlag[]; // e.g. ['PREREQ_UNPARSED'] | ['PREREQ_AMBIGUOUS']
-}
+export type { CachedParse } from '../../src/app/ingestion/parse-runner';
 
 export function hashInput(input: string): string {
   return createHash('sha256').update(input.trim()).digest('hex');

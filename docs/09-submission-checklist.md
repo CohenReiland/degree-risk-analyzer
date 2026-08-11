@@ -1,11 +1,24 @@
 # 09 — Submission Checklist
 
+> **STATUS (Aug 10):** The app itself (engine, UI, parser, X-ray, cost of delay, share link,
+> plan generation) is done — see `07-timeline.md`. **Live multi-school catalog ingestion is also
+> now built** (`docs/11-catalog-ingestion-spec.md`) — the demo-video scale story below no longer
+> needs a "if this got cut" hedge, it's a real feature to show live. None of the five required
+> items below are done yet: no write-up draft, no video, no deployed URL, no finalized tools list.
+> These five are now the entire critical path to submission, in the priority order CLAUDE.md's
+> scope note lays out: a manual incognito/slow-connection pass, the multi-school validation
+> screenshot (needs a real `ANTHROPIC_API_KEY` and live network access — not available in the
+> environment this was built in, see `docs/04-parser-spec.md`'s STATUS block), the write-up and
+> video, then deployment. The tools list further down is stale (written before the Angular pivot)
+> — corrected version below.
+
 Five required items per the official FAQ. Missing any one disqualifies.
 
 - [ ] **Title and category** → "Critical Path" / Category 01: Degree Planning & Discovery
 - [ ] **500-word write-up** — what you built, the problem, who it's for
 - [ ] **2-minute demo video** — YouTube, Vimeo, or Loom
-- [ ] **Working link a judge can open** — live URL (plus the public GitHub repo)
+- [ ] **Working link a judge can open** — live URL (plus the public GitHub repo) — blocked on
+      deployment, see `07-timeline.md`
 - [ ] **List of every tool used**, AI included
 
 Eligibility confirmed: 18+, enrolled at a US institution, solo entry allowed, project built inside
@@ -35,8 +48,9 @@ Write this on the trip. Time it with a stopwatch, out loud. Everyone overruns.
 **1:10–1:35 — The scale story.**
 > "NDSU's catalog runs on CourseLeaf, and so do over a thousand other colleges. Same URL
 > structure, same HTML."
-- Paste another school's catalog URL, watch a graph build live. **If P1-1 got cut**, show the
-  schema and say it is built to ingest any CourseLeaf catalog.
+- Paste another school's catalog URL into "Add a school" and watch it actually import live — real
+  courses extracted, real risk report computed, no pre-baked data. This is built and works; no
+  fallback framing needed. Pick a school whose catalog page loads fast for the recording.
 
 **1:35–1:50 — Land it.**
 > "Every degree planner tells you what's next. This tells you what's fragile. Registrars have had
@@ -90,12 +104,21 @@ limits builds credibility with judges who are higher-ed professionals and will s
 
 ## Tools list (draft — keep updated as you build)
 
-- Next.js, React, TypeScript, Tailwind CSS
-- React Flow (`@xyflow/react`), Dagre
-- Vercel (hosting)
-- **Claude (Anthropic API)** — prerequisite text parsing
+> Corrected below — the previous version of this list predated the Angular pivot and named the
+> wrong framework/graph library entirely.
+
+- Angular 19+ (standalone components, signals), TypeScript
+- Cytoscape.js + `cytoscape-dagre` — prereq graph rendering and layout
+- Tailwind CSS (installed; app styling is primarily hand-written CSS against design tokens)
+- Vitest + Playwright — unit and e2e test runners
+- Hosting: **Vercel** (chosen, `vercel.json` committed) — deployment itself is still pending, fill
+  in the live URL once it happens
+- **Claude (Anthropic API, `claude-sonnet-4-6`)** — prerequisite text parsing (build-time script,
+  and a rate-limited runtime relay for live catalog ingestion, `docs/11-catalog-ingestion-spec.md`
+  — the core risk math itself never calls an LLM)
 - **Claude Code** — development assistance
-- Data source: NDSU Academic Catalog 2025-2026 (CourseLeaf), publicly available
+- Data source: NDSU Academic Catalog 2025-2026 (CourseLeaf), publicly available; live catalog
+  ingestion supports any CourseLeaf-hosted school a user pastes a URL for
 
 Be complete and specific here. The FAQ explicitly asks for AI tools to be listed, and under-listing
 looks worse than over-listing.

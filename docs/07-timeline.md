@@ -1,5 +1,41 @@
 # 07 — Timeline
 
+> **STATUS UPDATE (Aug 6):** The plan below was written against a calendar that assumed roughly
+> 1–2 dev-hours per weeknight. Actual pace ran far ahead of that: everything scheduled through
+> **Aug 20** (engine, full UI build, offline Claude parser, design pass, copy pass, error/empty
+> states, plus all of the P1 stretch features — X-ray, cost of delay, shareable URL) is **already
+> done**, as of Aug 6, three days after the Aug 3 kickoff. The day-by-day breakdown below is kept for
+> the historical record and because the risk register and "one rule" at the bottom are still good
+> advice, but it no longer describes what's left to do. See "What's actually left" just below for
+> that.
+>
+> **Aug 10 update:** the paragraph below called live catalog ingestion P2 and deferred it past this
+> timeline entirely. That call was later reversed by explicit instruction ("I do not want to scope
+> down") — it's now built front-to-back, code and tests both, see `docs/11-catalog-ingestion-spec.md`
+> and `CLAUDE.md`'s scope note. It cost no calendar time from this plan's Aug 20 freeze; it happened
+> in a later pass after everything below.
+>
+> **What's actually left:**
+> - **Deployment** — the code side is done (`vercel.json`, both API relay functions, correct output
+>   path). What's left is account-level steps only a human can do; still don't start those without
+>   being asked (`CLAUDE.md`'s scope note). This needs to happen before submission regardless of how
+>   early the app is otherwise ready; there's no rubric credit for a URL nobody can open.
+> - **QA sweep** — the automatable half (Playwright: mobile viewport + console-error sweeps, plus
+>   the catalog-import flow) is done, `e2e/` + `playwright.config.ts`, run via `npm run e2e`. The
+>   incognito/slow-connection checks in `docs/06-ui-spec.md` remain a manual pass, not yet done.
+> - **Multi-school ingestion validation** — running `scripts/ingest-catalog.ts` against 2-3 other
+>   CourseLeaf schools and screenshotting the output, per `docs/04-parser-spec.md`. Highest-value
+>   remaining task for the write-up's scale claim; needs no new code, but does need a real
+>   `ANTHROPIC_API_KEY` and live network access to those schools, which a manual/user step, not
+>   something automatable in every environment (see `docs/04-parser-spec.md`'s STATUS block).
+> - **The 500-word write-up and 2-minute video** — not started. Per the original plan these were
+>   meant to happen during the Aug 12–16 trip; given the compressed timeline they can start whenever
+>   convenient, but should still happen close to submission so the video reflects the final UI —
+>   including the now-built live-import scale-story moment.
+> - **Submission itself** — `docs/09-submission-checklist.md`'s final checklist.
+> - Everything else in this document's day-by-day plan (Aug 4 through Aug 20) is done and doesn't
+>   need revisiting unless a bug surfaces.
+
 **Hard constraints:**
 - Away **Aug 12–16**, no meaningful dev time
 - Weeknights are **1–2 hours**, variable

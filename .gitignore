@@ -14,6 +14,10 @@ yarn-error.log
 # Secrets / local script cache
 .env
 scripts/parse-prereqs/.cache.json
+scripts/parse-prereqs/.cache.*.json
+
+# Vercel
+.vercel/
 
 # IDEs and editors
 .idea/
@@ -38,6 +42,9 @@ scripts/parse-prereqs/.cache.json
 .sass-cache/
 /connect.lock
 /coverage
+/playwright-report
+/test-results
+/blob-report
 /libpeerconnection.log
 testem.log
 /typings

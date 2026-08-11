@@ -1,5 +1,11 @@
 # 00 — Project Brief
 
+> **STATUS (as of Aug 6):** Everything in "What we build" below is shipped — engine, UI, offline
+> Claude parser, X-ray view, cost-of-delay, shareable plan links. Actual build pace ran far ahead of
+> `07-timeline.md`'s calendar; see that doc for the honest current-vs-planned picture. Remaining work
+> is QA automation, the write-up, the video, and deployment (still deliberately deferred — see
+> `CLAUDE.md`'s scope note).
+
 ## The problem
 
 A student fails one course in their junior year and graduation slips by a full year. Not because

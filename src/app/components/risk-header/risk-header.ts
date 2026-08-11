@@ -1,11 +1,12 @@
 import { Component, computed, inject } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
 
 import { GradTermDisplay } from '../grad-term-display/grad-term-display';
 import { PlannerStore } from '../../planner-store';
 
 @Component({
   selector: 'app-risk-header',
-  imports: [GradTermDisplay],
+  imports: [GradTermDisplay, CurrencyPipe],
   templateUrl: './risk-header.html',
   styleUrl: './risk-header.css',
 })
@@ -23,12 +24,8 @@ export class RiskHeader {
     () => this.store.report().courses.filter((c) => c.slackTerms === 0).length,
   );
 
-  protected readonly subline = computed(() => {
-    const zeroSlack = this.zeroSlackCount();
+  protected readonly sublineDetail = computed(() => {
     const drivers = this.overallRisk().drivers;
-    if (zeroSlack === 0) return 'Every remaining course has room to slip a semester — nothing to worry about right now.';
-    const courseWord = zeroSlack === 1 ? 'course' : 'courses';
-    const detail = drivers.length > 0 ? ` — watch ${drivers[0]}` : '';
-    return `${zeroSlack} remaining ${courseWord} with zero slack${detail}.`;
+    return drivers.length > 0 ? ` — watch ${drivers[0]}` : '';
   });
 }

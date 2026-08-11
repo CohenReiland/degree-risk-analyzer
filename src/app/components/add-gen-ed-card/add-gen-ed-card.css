@@ -1,0 +1,52 @@
+.add-gen-ed-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-6);
+  font: var(--text-caption);
+  color: var(--muted);
+}
+
+.label {
+  white-space: nowrap;
+}
+
+.unit {
+  white-space: nowrap;
+}
+
+.add-gen-ed-card input[type='number'] {
+  width: 4rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--fg);
+  padding: 0.25rem var(--space-2);
+  font: var(--text-caption);
+  font-family: var(--font-ui);
+}
+
+.add-gen-ed-card input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.add-gen-ed-card button {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  padding: 0.25rem var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font: var(--text-caption);
+}
+
+.add-gen-ed-card button:hover {
+  border-color: var(--accent);
+}
+
+.of-total {
+  white-space: nowrap;
+  margin-left: auto;
+}

@@ -2,38 +2,50 @@
 
 Three tiers. **P0 must be done by Aug 11.** Everything else is optional.
 
+> **STATUS (updated Aug 10):** All of P0 is done except P0-9 (deployment — deliberately deferred, not
+> forgotten; see `CLAUDE.md`'s scope note). All of P1 is done. Of P2, **live catalog ingestion has
+> since been built** front-to-back (`docs/11-catalog-ingestion-spec.md`) — the table below is left
+> as the historical Aug 6 record of that decision, but see the note under P2 for what actually
+> happened. The rest of P2 remains undone by design — nothing else in that tier was needed to hit
+> P0/P1.
+
 ---
 
 ## P0 — Must ship (the app is meaningless without these)
 
-| # | Feature | Notes |
-| --- | --- | --- |
-| P0-1 | Course graph loaded from static JSON | Data already extracted. See `data/`. |
-| P0-2 | Prereq boolean evaluator | AND/OR trees, not flat lists. Non-negotiable, real catalogs are boolean. |
-| P0-3 | Term-aware earliest-finish scheduler | Given completed courses → projected graduation term |
-| P0-4 | Counterfactual delay per remaining course | The headline number. `03-risk-model.md` |
-| P0-5 | Keystone Course ranked list | Sorted by delay, then downstream count |
-| P0-6 | Interactive prereq graph, critical path highlighted | The visual that sells the video |
-| P0-7 | Course completion picker | Checkboxes, grouped by level, with search |
-| P0-8 | 3 preset student states | Judge clicks one and immediately sees output |
-| P0-9 | Deployed public URL, no auth, no setup | Contest requires a judge can open it |
-| P0-10 | **Offering editor** — toggle a course to fall-only, watch risk recompute | Promoted from P1. This is now the demo's centerpiece. See `10-offering-strategy.md`. |
-| P0-11 | Offering scenario presets (Optimistic / Realistic) | Lets the video show the delta without clicking 8 toggles |
+| # | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| P0-1 | Course graph loaded from static JSON | ✅ Done | `src/assets/data/*.json`, consumed via `src/app/data/ndsu-cs-bs.dataset.ts`. |
+| P0-2 | Prereq boolean evaluator | ✅ Done | `engine/prereq.ts`, `prereq.spec.ts`. |
+| P0-3 | Term-aware earliest-finish scheduler | ✅ Done | `engine/scheduler.ts`. |
+| P0-4 | Counterfactual delay per remaining course | ✅ Done | `engine/risk.ts`. |
+| P0-5 | Keystone Course ranked list | ✅ Done | `components/keystone-list/`. |
+| P0-6 | Interactive prereq graph, critical path highlighted | ✅ Done | `components/prereq-graph/`, Cytoscape + dagre. |
+| P0-7 | Course completion picker | ✅ Done | `components/course-picker/`. |
+| P0-8 | 3 preset student states | ✅ Done | `components/preset-students/`, `src/app/data/preset-students.ts`. |
+| P0-9 | Deployed public URL, no auth, no setup | ⏸ Deliberately deferred | Out of scope for the current polish phase per `CLAUDE.md`; still required before final submission. |
+| P0-10 | **Offering editor** — toggle a course to fall-only, watch risk recompute | ✅ Done | `components/offering-editor/`. |
+| P0-11 | Offering scenario presets (Optimistic / Realistic) | ✅ Done | Built into `offering-editor`. |
 
 ## P1 — Strong to have (build if P0 is done by Aug 9)
 
-| # | Feature | Notes |
-| --- | --- | --- |
-| P1-1 | **Claude prereq parser as an offline script** | Genuinely hard NLP. ~2 hrs. Run it against 2-3 other CourseLeaf schools and screenshot the output — that's the scale story for 20% of the cost. |
-| P1-2 | Catalog X-ray mode (no student input) | Bottleneck view for a whole major |
-| P1-3 | Cost of delay in dollars | `terms_delayed × cost_per_term`, editable |
-| P1-4 | Shareable URL state | Encode student state in a query param, no DB needed |
+| # | Feature | Status | Notes |
+| --- | --- | --- | --- |
+| P1-1 | **Claude prereq parser as an offline script** | ✅ Done | `scripts/parse-prereqs.ts`, run for real against the NDSU catalog data; output committed at `src/assets/data/ndsu-cs-bs.courses.parsed.json`. Multi-school screenshot pass (running it against 2-3 other CourseLeaf schools) not yet done — worth doing before the write-up if time allows, since it's the strongest scale-story evidence. |
+| P1-2 | Catalog X-ray mode (no student input) | ✅ Done | `engine/graph.ts`'s `computeXrayRanking`, `components/xray-list/`. |
+| P1-3 | Cost of delay in dollars | ✅ Done | `PlannerStore.costPerTerm`/`costOfDelay`, shown in `risk-header`. |
+| P1-4 | Shareable URL state | ✅ Done | URL query param round-trip in `PlannerStore`, plus a copy-link button + toast (`components/toast/`). |
 
 
 ## P2 — Only if miraculously ahead
 
-- **Live in-app catalog ingestion from a pasted URL** (demoted from P1 — needs a serverless
-  function for CORS plus a whole UI with loading and error states. Costs the Aug 8-9 weekend.)
+Nothing in this tier was needed to hit P0/P1. One item ended up getting built anyway, later, by
+explicit instruction, once P0/P1 headroom made it possible without displacing anything above:
+
+- ~~**Live in-app catalog ingestion from a pasted URL**~~ **Built** (was demoted from P1 for needing
+  a serverless function for CORS plus a whole UI with loading/error states — that cost turned out to
+  be worth paying in a dedicated later pass, after everything else in this document was already
+  done). Full as-built writeup: `docs/11-catalog-ingestion-spec.md`.
 - "What if I take X this term" drag simulator
 - Multi-major comparison ("switching to the Cybersecurity track costs you +1 term")
 - Catalog-year diffing
@@ -77,3 +89,7 @@ on that list — the Keystone list plus the offering editor tell the whole story
 A stranger opens the URL on a phone or laptop, clicks "Junior, standard track," sees a projected
 graduation term and a ranked list of courses with delay costs, then toggles one course to
 fall-only and watches the graduation term move. No sign-up, no upload, no explanation needed.
+
+**Status:** true today in `ng serve`; the only missing piece is "opens the URL" — there is no
+deployed URL yet. Everything downstream of that (preset click → risk report → offering toggle →
+graduation term moves) works and is covered by specs.

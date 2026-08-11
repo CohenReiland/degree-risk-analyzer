@@ -1,9 +1,15 @@
 <div class="app-shell">
+  <header class="page-header">
+    <span class="wordmark">Critical Path</span>
+    <app-school-switcher />
+    <button type="button" class="share-btn" (click)="sharePlan()">Share this plan</button>
+    <button type="button" class="help-btn" title="About Critical Path" aria-label="About Critical Path">?</button>
+  </header>
   <app-risk-header />
   <app-plan-warnings />
   <app-preset-students />
-  <app-plan-settings />
   <app-offering-editor />
+  <app-plan-settings />
   <div class="main-columns">
     <app-keystone-list />
     <div class="secondary">
@@ -17,6 +23,9 @@
         <button type="button" role="tab" [class.active]="activeTab() === 'courses'" (click)="setTab('courses')">
           Courses
         </button>
+        <button type="button" role="tab" [class.active]="activeTab() === 'xray'" (click)="setTab('xray')">
+          X-ray
+        </button>
       </div>
       @switch (activeTab()) {
         @case ('graph') {
@@ -25,10 +34,17 @@
         @case ('plan') {
           <app-term-plan />
         }
+        @case ('xray') {
+          <app-xray-list />
+        }
         @default {
           <app-course-picker />
         }
       }
     </div>
   </div>
+  <app-toast />
+  @defer (when catalogImportOpen()) {
+    <app-catalog-import />
+  }
 </div>

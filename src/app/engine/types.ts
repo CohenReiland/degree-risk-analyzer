@@ -23,7 +23,8 @@ export type CourseFlag =
   | 'PREREQ_UNPARSED' // parser could not resolve — surface in UI
   | 'PREREQ_AMBIGUOUS' // multiple valid readings — surface in UI
   | 'CROSS_LISTED'
-  | 'STUB'; // referenced in a prereq but absent from the catalog page
+  | 'STUB' // referenced in a prereq but absent from the catalog page
+  | 'CUSTOM'; // synthesized from a student-added custom gen-ed card, not real catalog data
 
 export interface Course {
   id: CourseId;
@@ -129,7 +130,15 @@ export interface StudentState {
   startTerm: TermRef; // current/next term to plan from
   maxCreditsPerTerm: number; // default 15
   willTakeSummer: boolean; // default false
-  genEdCreditsCompleted: number; // gen-ed credits already earned, reduces the CREDIT_BUCKET target — default 0
+}
+
+/** A student-added, credit-bearing entry (e.g. a custom gen-ed card) — not real catalog data.
+ *  Converted to a synthetic `Course` (via `customCourseToCourse` in scheduler.ts) and scheduled
+ *  like any other required course. Lives outside `StudentState`, layered on the same way
+ *  `offeringOverrides` layers onto the catalog course list — see PlannerStore. */
+export interface CustomCourse {
+  id: CourseId;
+  credits: number;
 }
 
 // ---------------------------------------------------------------------------

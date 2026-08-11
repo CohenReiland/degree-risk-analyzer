@@ -46,4 +46,15 @@ export class PlanSettings {
   protected onWillTakeSummerToggle(event: Event): void {
     this.store.setWillTakeSummer((event.target as HTMLInputElement).checked);
   }
+
+  protected onCostPerTermInput(event: Event): void {
+    const raw = (event.target as HTMLInputElement).value;
+    if (raw === '') {
+      this.store.setCostPerTerm(null);
+      return;
+    }
+    const value = Number(raw);
+    if (!Number.isFinite(value) || value < 0) return;
+    this.store.setCostPerTerm(value);
+  }
 }
