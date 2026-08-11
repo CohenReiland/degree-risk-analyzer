@@ -262,5 +262,23 @@ describe('CatalogImportStore', () => {
       expect(importStore.phase()).toBe('PROGRAM');
       expect(importStore.autoDetectError()).toBe('slow down');
     });
+
+    it('strips a markdown code fence around the program JSON instead of treating it as malformed', async () => {
+      // PROGRAM_SYSTEM_PROMPT says "no markdown fences," but real model responses ignore that
+      // instruction often enough that the prereq path (parse-runner.ts's parseModelArray) already
+      // defends against it — this was the one JSON.parse call in the app that didn't.
+      const { importStore } = setup({
+        fetchCatalogHtml: vi.fn(async (url: string) => (url === curriculumUrl ? COURSELEAF_MAJOR_TABLE_HTML : COURSELEAF_SAMPLE_HTML)),
+        parseProgram: vi.fn(async () => '```json\n' + fakeProgramJson([{ kind: 'COURSE', course: 'CSCI 160' }]) + '\n```'),
+      });
+      await openAndFetchCourses(importStore);
+
+      importStore.setAutoDetectUrl(curriculumUrl);
+      await importStore.tryAutoDetectProgram();
+
+      expect(importStore.phase()).toBe('REVIEW');
+      expect(importStore.programDraft()?.id).toBe('ndsu-csci');
+      expect(importStore.autoDetectError()).toBeNull();
+    });
   });
 });

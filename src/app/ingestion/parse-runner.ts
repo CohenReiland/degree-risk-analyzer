@@ -60,13 +60,24 @@ export function batch<T>(items: T[], size: number): T[][] {
   return out;
 }
 
-/** Strips accidental markdown fences and parses a JSON array defensively. */
-export function parseModelArray(text: string): ParsedPrereqItem[] {
-  const stripped = text
+/**
+ * Strips a leading/trailing markdown code fence a model adds despite being told not to — every
+ * prompt in this app (prereq-prompt.ts, program-prompt.ts) says "no markdown fences," and every
+ * model call ignores that occasionally anyway. Shared so the same defense applies everywhere a raw
+ * model response gets JSON.parse'd: this file's own parseModelArray below, catalog-import-store.ts's
+ * tryAutoDetectProgram (the Program object, not an array), and scripts/ingest-catalog.ts's offline
+ * mirror of that same call.
+ */
+export function stripJsonFences(text: string): string {
+  return text
     .trim()
     .replace(/^```(?:json)?\s*/i, '')
     .replace(/```\s*$/, '');
-  const parsed = JSON.parse(stripped);
+}
+
+/** Strips accidental markdown fences and parses a JSON array defensively. */
+export function parseModelArray(text: string): ParsedPrereqItem[] {
+  const parsed = JSON.parse(stripJsonFences(text));
   if (!Array.isArray(parsed)) throw new Error('model response is not a JSON array');
   return parsed as ParsedPrereqItem[];
 }

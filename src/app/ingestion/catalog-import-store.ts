@@ -23,7 +23,7 @@ import { derivePresets } from './derive-presets';
 import { extractCoursesFromHtml, type ExtractedCourse } from './extract-courses';
 import { extractProgramRowsFromHtml } from './extract-program';
 import { extractedToCourse } from './build-course';
-import { runPrereqParse, type ParseTransport } from './parse-runner';
+import { runPrereqParse, stripJsonFences, type ParseTransport } from './parse-runner';
 import { validateProgram } from '../parsing/validate-program';
 
 export type CatalogImportPhase = 'IDLE' | 'URL' | 'FETCHING' | 'EXTRACTING' | 'PARSING' | 'PROGRAM' | 'REVIEW';
@@ -278,7 +278,7 @@ export class CatalogImportStore {
 
       let raw: unknown;
       try {
-        raw = JSON.parse(text);
+        raw = JSON.parse(stripJsonFences(text));
       } catch {
         throw new Error('The auto-detected result was malformed — try the builder below instead.');
       }

@@ -47,7 +47,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { ParseCache } from './parse-prereqs/cache';
 import { SYSTEM_PROMPT, buildBatchMessage } from '../src/app/parsing/prereq-prompt';
 import { PROGRAM_SYSTEM_PROMPT, buildProgramMessage, type ProgramPromptInput } from '../src/app/parsing/program-prompt';
-import { runPrereqParse, type ParseTransport } from '../src/app/ingestion/parse-runner';
+import { runPrereqParse, stripJsonFences, type ParseTransport } from '../src/app/ingestion/parse-runner';
 import { extractCoursesFromHtml } from '../src/app/ingestion/extract-courses';
 import { extractProgramRowsFromHtml } from '../src/app/ingestion/extract-program';
 import { extractedToCourse } from '../src/app/ingestion/build-course';
@@ -234,7 +234,7 @@ async function main(): Promise<void> {
       const rows = extractProgramRowsFromHtml(programHtml);
       if (rows.length === 0) throw new Error('no requirement tables found on --program-url');
       const text = await callClaudeForProgram(client, { domain, subject, knownCourseIds, rows });
-      const raw = JSON.parse(text) as unknown;
+      const raw = JSON.parse(stripJsonFences(text)) as unknown;
       const result = validateProgram(raw, new Set(knownCourseIds));
       if (!result.ok) throw new Error(`auto-detect validation failed: ${result.reason}`);
       program = result.program;
