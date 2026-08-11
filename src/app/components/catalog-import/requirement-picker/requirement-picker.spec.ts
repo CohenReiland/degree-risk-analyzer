@@ -50,6 +50,19 @@ describe('RequirementPicker', () => {
     expect(component['selectedCredits']()).toBe(8);
   });
 
+  it('growing the courses input (multi-subject import) preserves existing unchecks and auto-checks new courses', async () => {
+    component['toggle']('CSCI 227');
+    expect(component['isSelected']('CSCI 227')).toBe(false);
+
+    fixture.componentRef.setInput('courses', [...courses, course('MATH 165', 4)]);
+    await fixture.whenStable();
+
+    expect(component['isSelected']('CSCI 227')).toBe(false);
+    expect(component['isSelected']('CSCI 160')).toBe(true);
+    expect(component['isSelected']('MATH 165')).toBe(true);
+    expect(component['selectedCount']()).toBe(3);
+  });
+
   it('cannot build until institution/name are filled in', () => {
     expect(component['canBuild']()).toBe(false);
     component['institutionInput'].set('Test University');
