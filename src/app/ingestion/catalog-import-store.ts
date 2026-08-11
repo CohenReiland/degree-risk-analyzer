@@ -56,6 +56,23 @@ function urlRejectionMessage(reason: string): string {
   }
 }
 
+/** Same BLOCKED_URL reasons as urlRejectionMessage above, but worded for the auto-detect
+ *  degree-requirements field — that URL has no fixed path shape, so the message can't point at
+ *  one the way the course-description field's can (see recognizeCatalogHost's doc comment). */
+function autoDetectUrlRejectionMessage(reason: string): string {
+  switch (reason) {
+    case 'EMPTY':
+      return 'Paste the degree-requirements page URL to try auto-detect.';
+    case 'NOT_HTTPS':
+      return 'That URL needs to start with https://.';
+    case 'PRIVATE_HOST':
+      return "That host isn't allowed.";
+    case 'SHAPE_MISMATCH':
+    default:
+      return "That doesn't look like a catalog page — it should be on the same catalog.yourschool.edu site as the course-description page you just imported from.";
+  }
+}
+
 function clientErrorMessage(err: CatalogClientError): CatalogImportError {
   if (err.code === 'BLOCKED_URL') {
     return { code: 'BAD_URL', message: urlRejectionMessage(err.message) };
@@ -275,13 +292,17 @@ export class CatalogImportStore {
       this.setProgramDraft(result.program);
     } catch (err) {
       this.autoDetectPhase.set('ERROR');
-      this.autoDetectError.set(
-        err instanceof CatalogClientError
-          ? clientErrorMessage(err).message
-          : err instanceof Error
-            ? err.message
-            : 'Auto-detect failed — try the builder below instead.',
-      );
+      if (err instanceof CatalogClientError && err.code === 'BLOCKED_URL') {
+        this.autoDetectError.set(autoDetectUrlRejectionMessage(err.message));
+      } else {
+        this.autoDetectError.set(
+          err instanceof CatalogClientError
+            ? clientErrorMessage(err).message
+            : err instanceof Error
+              ? err.message
+              : 'Auto-detect failed — try the builder below instead.',
+        );
+      }
     }
   }
 
