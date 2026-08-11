@@ -59,11 +59,20 @@ export class RequirementPicker {
       this.minCreditsInput() > 0,
   );
 
+  private previousCourseIds = new Set<string>();
+
   constructor() {
-    // The course list is set once per import (it never changes mid-dialog), so this only ever
-    // fires on that initial assignment — it is not meant to reset picks the student has made.
+    // The course list can grow mid-dialog (multi-subject import adds a subject while this picker
+    // is mounted), so this must preserve existing picks rather than reset everything on every
+    // change — only ids that are newly appearing since the last run get auto-checked.
     effect(() => {
-      this.selectedIds.set(new Set(this.courses().map((c) => c.id)));
+      const currentIds = new Set(this.courses().map((c) => c.id));
+      const next = new Set([...this.selectedIds()].filter((id) => currentIds.has(id)));
+      for (const id of currentIds) {
+        if (!this.previousCourseIds.has(id)) next.add(id);
+      }
+      this.previousCourseIds = currentIds;
+      this.selectedIds.set(next);
     });
   }
 
