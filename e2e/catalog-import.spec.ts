@@ -1,6 +1,7 @@
 import { test, expect, type Route } from '@playwright/test';
 
 import { COURSELEAF_SAMPLE_HTML } from '../src/app/ingestion/testing/courseleaf-sample';
+import { COURSELEAF_MATH_SAMPLE_HTML } from '../src/app/ingestion/testing/courseleaf-math-sample';
 
 /**
  * Full "Add a school" flow, driven entirely through page.route mocks of /api/fetch-catalog and
@@ -133,6 +134,91 @@ test('auto-detect falls back to the raw-HTML path when the requirements page has
   expect(parseProgramPayload).not.toHaveProperty('rows');
 
   expect(errors, `console errors:\n${errors.join('\n')}`).toEqual([]);
+});
+
+test('multi-subject import: adding a second subject lets auto-detect validate a cross-subject requirement', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  page.on('pageerror', (err) => errors.push(err.message));
+
+  await mockRelays(page);
+
+  const mathUrl = 'https://catalog.example.edu/course-catalog/descriptions/math/';
+  const curriculumUrl = 'https://catalog.example.edu/curriculum/undergraduate/computer-science-bs/';
+  await page.route('**/api/fetch-catalog**', (route: Route) => {
+    const requested = new URL(route.request().url()).searchParams.get('url') ?? '';
+    if (requested === mathUrl) return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_MATH_SAMPLE_HTML });
+    if (requested === curriculumUrl) return route.fulfill({ status: 200, contentType: 'text/plain', body: '<html>no requirement tables here</html>' });
+    return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_SAMPLE_HTML });
+  });
+
+  await page.route('**/api/parse-program', async (route: Route) => {
+    const program = {
+      id: 'example-csci',
+      institution: 'Example University',
+      name: 'Computer Science',
+      catalogYear: '2025-2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 120,
+      // This is the actual reported bug: MATH 129 only exists once the math subject is imported too.
+      requirements: [{ kind: 'COURSE', course: 'CSCI 160' }, { kind: 'COURSE', course: 'MATH 129' }],
+    };
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ text: JSON.stringify(program) }) });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: /NDSU Computer Science/ }).click();
+  await page.getByRole('button', { name: 'Add a school from its catalog URL…' }).click();
+
+  await expect(page.getByRole('dialog', { name: 'Add a school' })).toBeVisible();
+  await page.getByPlaceholder('https://catalog.yourschool.edu/course-catalog/descriptions/csci/').fill(
+    'https://catalog.example.edu/course-catalog/descriptions/csci/',
+  );
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Build the degree requirements' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/courses found under CSCI\./)).toBeVisible();
+
+  await page.getByPlaceholder('https://catalog.yourschool.edu/course-catalog/descriptions/math/').fill(mathUrl);
+  await page.getByRole('button', { name: 'Add subject' }).click();
+
+  await expect(page.getByText(/courses found under CSCI, MATH\./)).toBeVisible({ timeout: 15_000 });
+
+  await page.getByPlaceholder('https://catalog.yourschool.edu/curriculum/undergraduate/your-program/').fill(curriculumUrl);
+  await page.getByRole('button', { name: 'Try auto-detect' }).click();
+
+  await expect(page.getByText('Example University — Computer Science (B.S.)')).toBeVisible({ timeout: 15_000 });
+
+  expect(errors, `console errors:\n${errors.join('\n')}`).toEqual([]);
+});
+
+test('add-subject rejects a URL from a different domain inline, without a network call', async ({ page }) => {
+  await mockRelays(page);
+  let fetchCallCount = 0;
+  await page.route('**/api/fetch-catalog**', (route: Route) => {
+    fetchCallCount++;
+    return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_SAMPLE_HTML });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: /NDSU Computer Science/ }).click();
+  await page.getByRole('button', { name: 'Add a school from its catalog URL…' }).click();
+  await page.getByPlaceholder('https://catalog.yourschool.edu/course-catalog/descriptions/csci/').fill(
+    'https://catalog.example.edu/course-catalog/descriptions/csci/',
+  );
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('heading', { name: 'Build the degree requirements' })).toBeVisible({ timeout: 15_000 });
+
+  const callsBefore = fetchCallCount;
+  await page.getByPlaceholder('https://catalog.yourschool.edu/course-catalog/descriptions/math/').fill(
+    'https://catalog.otherschool.edu/course-catalog/descriptions/math/',
+  );
+  await page.getByRole('button', { name: 'Add subject' }).click();
+
+  await expect(page.getByText(/different school/)).toBeVisible();
+  expect(fetchCallCount).toBe(callsBefore);
 });
 
 test('Escape closes the dialog without importing anything', async ({ page }) => {
