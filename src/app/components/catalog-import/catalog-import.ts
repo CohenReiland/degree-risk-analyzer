@@ -84,6 +84,15 @@ export class CatalogImport {
     void this.store.tryAutoDetectProgram();
   }
 
+  protected onAddSubjectInput(event: Event): void {
+    this.store.setAddSubjectInput((event.target as HTMLInputElement).value);
+  }
+
+  protected submitAddSubject(event: Event): void {
+    event.preventDefault();
+    void this.store.addAnotherSubject();
+  }
+
   protected onProgramBuilt(program: Program): void {
     this.store.setProgramDraft(program);
   }

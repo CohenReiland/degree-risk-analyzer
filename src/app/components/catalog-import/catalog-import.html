@@ -48,7 +48,7 @@
       @if (store.phase() === 'PROGRAM' || store.phase() === 'REVIEW') {
         <h2>Build the degree requirements</h2>
         <p class="dialog-intro">
-          {{ store.parsedCourses().length }} courses found under {{ store.subject() }}.
+          {{ store.parsedCourses().length }} courses found under {{ store.subjectsLabel() }}.
           @if (flaggedEntries().length > 0) {
             <span class="flag-summary">
               @for (entry of flaggedEntries(); track entry.flag) {
@@ -59,6 +59,26 @@
         </p>
 
         @if (store.phase() === 'PROGRAM') {
+          <div class="add-subject">
+            <form (submit)="submitAddSubject($event)">
+              <label class="field">
+                <span>Need another subject this major requires (e.g. math, gen-ed cognates)? Add its catalog URL</span>
+                <input
+                  type="url"
+                  [value]="store.addSubjectInput()"
+                  (input)="onAddSubjectInput($event)"
+                  placeholder="https://catalog.yourschool.edu/course-catalog/descriptions/math/"
+                />
+              </label>
+              <div class="actions">
+                <button type="submit" class="ghost">Add subject</button>
+              </div>
+              @if (store.addSubjectError(); as addErr) {
+                <p class="error" role="alert">{{ addErr }}</p>
+              }
+            </form>
+          </div>
+
           <div class="auto-detect">
             <form (submit)="submitAutoDetect($event)">
               <label class="field">
