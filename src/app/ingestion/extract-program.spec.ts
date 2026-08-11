@@ -56,4 +56,13 @@ describe('extractProgramRowsFromHtml', () => {
   it('returns an empty array for HTML with no sc_courselist tables', () => {
     expect(extractProgramRowsFromHtml('<html><body>no tables here</body></html>')).toEqual([]);
   });
+
+  it('extracts a course code when the subject/number gap is a raw U+00A0 byte instead of the &nbsp; entity', () => {
+    // Real CourseLeaf sites are inconsistent about which one they serve — NDSU's own Computer
+    // Engineering curriculum page emits the raw byte where its Computer Science page (the sample
+    // above) emits literal entity text. Both must parse the same way.
+    const html = `<table class="sc_courselist"><tr><td class="codecol"><a href="/search/?P=ECE%20211" class="bubblelink code">ECE 211</a></td><td>Circuit Analysis I</td><td class="hourscol">4</td></tr></table>`;
+    const rows = extractProgramRowsFromHtml(html);
+    expect(rows).toEqual([{ kind: 'COURSE', text: 'ECE 211 Circuit Analysis I 4', options: [['ECE 211']], credits: 4 }]);
+  });
 });

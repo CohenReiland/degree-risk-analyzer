@@ -43,7 +43,13 @@ export interface ExtractedRequirementRow {
 const TABLE_RE = /<table[^>]*class="[^"]*\bsc_courselist\b[^"]*"[^>]*>([\s\S]*?)<\/table>/gi;
 const ROW_RE = /<tr\b([^>]*)>([\s\S]*?)<\/tr>/gi;
 const CLASS_RE = /class="([^"]*)"/;
-const CODE_RE = /class="bubblelink code"[^>]*>([A-Z]{2,5})&nbsp;(\d{3}[A-Z]?)</gi;
+// The gap between subject and number varies by site (and even by page on the same site): some
+// serve the literal "&nbsp;" entity text, others serve an already-decoded U+00A0 byte. \s matches
+// U+00A0 per the ECMAScript WhiteSpace production, so the alternation covers both without a
+// separate decode step. Verified against a real, live CourseLeaf curriculum page that only ever
+// emits the raw byte (NDSU's Computer Engineering major) — the entity-only version of this regex
+// matched zero course codes on that page.
+const CODE_RE = /class="bubblelink code"[^>]*>([A-Z]{2,5})(?:&nbsp;|\s)+(\d{3}[A-Z]?)</gi;
 const HOURS_RE = /class="hourscol"[^>]*>([^<]*)</i;
 const COMMENT_RE = /class="courselistcomment[^"]*"[^>]*>([^<]*)</i;
 
