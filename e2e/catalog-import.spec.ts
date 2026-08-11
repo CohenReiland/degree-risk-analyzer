@@ -78,6 +78,63 @@ test('rejects a non-CourseLeaf URL inline without touching the network', async (
   expect(relayHit).toBe(false);
 });
 
+test('auto-detect falls back to the raw-HTML path when the requirements page has no recognizable table', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  page.on('pageerror', (err) => errors.push(err.message));
+
+  await mockRelays(page);
+
+  // Curriculum URL returns HTML with no sc_courselist table at all; the course-description URL
+  // still returns the normal fixture — same route matcher, branching on the requested URL.
+  const curriculumUrl = 'https://catalog.example.edu/curriculum/undergraduate/computer-science-bs/';
+  await page.route('**/api/fetch-catalog**', (route: Route) => {
+    const requested = new URL(route.request().url()).searchParams.get('url') ?? '';
+    const body = requested === curriculumUrl ? '<html><body>no requirement tables here</body></html>' : COURSELEAF_SAMPLE_HTML;
+    return route.fulfill({ status: 200, contentType: 'text/plain', body });
+  });
+
+  let parseProgramPayload: unknown;
+  await page.route('**/api/parse-program', async (route: Route) => {
+    parseProgramPayload = route.request().postDataJSON();
+    const program = {
+      id: 'example-csci',
+      institution: 'Example University',
+      name: 'Computer Science',
+      catalogYear: '2025-2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 120,
+      requirements: [{ kind: 'COURSE', course: 'CSCI 160' }],
+    };
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ text: JSON.stringify(program) }) });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: /NDSU Computer Science/ }).click();
+  await page.getByRole('button', { name: 'Add a school from its catalog URL…' }).click();
+
+  await expect(page.getByRole('dialog', { name: 'Add a school' })).toBeVisible();
+  await page.getByPlaceholder('https://catalog.yourschool.edu/course-catalog/descriptions/csci/').fill(
+    'https://catalog.example.edu/course-catalog/descriptions/csci/',
+  );
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Build the degree requirements' })).toBeVisible({ timeout: 15_000 });
+
+  await page.getByPlaceholder('https://catalog.yourschool.edu/curriculum/undergraduate/your-program/').fill(curriculumUrl);
+  await page.getByRole('button', { name: 'Try auto-detect' }).click();
+
+  await expect(page.getByText('Example University — Computer Science (B.S.)')).toBeVisible({ timeout: 15_000 });
+
+  // Proves the raw-HTML fallback fired (an `html` field), not the deterministic-rows path.
+  expect(parseProgramPayload).toHaveProperty('html');
+  expect(parseProgramPayload).not.toHaveProperty('rows');
+
+  expect(errors, `console errors:\n${errors.join('\n')}`).toEqual([]);
+});
+
 test('Escape closes the dialog without importing anything', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /NDSU Computer Science/ }).click();
