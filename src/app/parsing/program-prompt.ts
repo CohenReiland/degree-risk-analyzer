@@ -48,8 +48,8 @@ export const PROGRAM_SYSTEM_PROMPT = `You turn a university degree-requirements 
 
 You will be given:
 - "domain": the catalog site's domain (e.g. "ndsu.edu") — use it to infer the institution's real name if you recognize it; otherwise make a reasonable guess, a human reviews your output before anything is used.
-- "subject": the course subject code the surrounding import is scoped to (e.g. "csci").
-- "knownCourseIds": every course id this import already knows about (from the course-description page). Only ever reference ids from this list — never invent a course id that isn't in it.
+- "subject": the primary course subject code this import started from (e.g. "csci") — informational only; the import may also include courses from additional subjects (e.g. math cognates), so use "knownCourseIds" below, not this field, as the authoritative set of ids you may reference.
+- "knownCourseIds": every course id this import already knows about (from the course-description page(s) — possibly spanning more than one subject). Only ever reference ids from this list — never invent a course id that isn't in it.
 - "rows": an ordered array of requirement rows already deterministically extracted from the page's HTML tables. Each row is one of:
   - {"kind":"HEADER","text":...} — a section/track heading, informational only
   - {"kind":"COURSE","text":...,"options":[["ID"], ["ID","ID2"], ...],"credits":N} — a required course. If "options" has more than one entry, the entries are alternatives (an OR) — a single-course entry is a plain requirement, a multi-course entry is a co-requisite pair taken together (an AND within that one option).
@@ -72,8 +72,8 @@ export const PROGRAM_SYSTEM_PROMPT_HTML = `You turn a university degree-requirem
 
 You will be given:
 - "domain": the catalog site's domain (e.g. "ndsu.edu") — use it to infer the institution's real name if you recognize it; otherwise make a reasonable guess, a human reviews your output before anything is used.
-- "subject": the course subject code the surrounding import is scoped to (e.g. "csci").
-- "knownCourseIds": every course id this import already knows about (from the course-description page). Only ever reference ids from this list — never invent a course id that isn't in it.
+- "subject": the primary course subject code this import started from (e.g. "csci") — informational only; the import may also include courses from additional subjects (e.g. math cognates), so use "knownCourseIds" below, not this field, as the authoritative set of ids you may reference.
+- "knownCourseIds": every course id this import already knows about (from the course-description page(s) — possibly spanning more than one subject). Only ever reference ids from this list — never invent a course id that isn't in it.
 - "html": the raw (possibly truncated) HTML of the degree-requirements page itself — not pre-extracted rows. You're seeing this because a deterministic extractor couldn't find a requirements table shaped the way it expected, so this page's structure may be unfamiliar.
 
 ${PROGRAM_OUTPUT_SCHEMA}
