@@ -1,18 +1,29 @@
 /**
- * Serverless relay: POST /api/parse-program { domain, subject, knownCourseIds, rows } -> { text }.
+ * Serverless relay: POST /api/parse-program { domain, subject, knownCourseIds, rows | html } ->
+ * { text }.
  *
  * Stage 4 (E2, auto-detect)'s counterpart to parse-prereqs.ts — same shape (holds
  * ANTHROPIC_API_KEY server-side, returns the model's raw text unvalidated, real client-side
  * validation happens after via src/app/parsing/validate-program.ts), larger max_tokens since a
  * whole Program is a bigger completion than one prereq tree, and a tighter rate limit since this
  * only ever fires once per import (a human clicking "Try auto-detect"), not once per prereq batch.
+ *
+ * Two mutually-exclusive request shapes, matching program-prompt.ts's ProgramPromptInput union:
+ * `rows` (the default/cheap path — extract-program.ts already turned the page into structured
+ * rows) or `html` (the fallback catalog-import-store.ts/scripts/ingest-catalog.ts send when that
+ * extractor found nothing — the raw, already-trimmed page HTML instead). Each is validated and
+ * bounds-checked independently; the two pick a different system prompt + few-shot but share the
+ * same caching shape and rate limit.
  */
 import {
   buildProgramExampleBlock,
+  buildProgramHtmlExampleBlock,
   buildProgramInputBlock,
   PROGRAM_SYSTEM_PROMPT,
+  PROGRAM_SYSTEM_PROMPT_HTML,
   type ProgramPromptInput,
 } from '../src/app/parsing/program-prompt';
+import { MAX_HTML_CHARS } from '../src/app/ingestion/trim-html';
 import { clientIp, jsonError, jsonOk, TokenBucket } from './_shared';
 
 export const config = { runtime: 'edge' };
@@ -27,13 +38,17 @@ const bucket = new TokenBucket(3, 3 / 60_000);
 function isValidPayload(body: unknown): body is ProgramPromptInput {
   if (typeof body !== 'object' || body === null) return false;
   const b = body as Record<string, unknown>;
-  return (
+  const baseOk =
     typeof b['domain'] === 'string' &&
     typeof b['subject'] === 'string' &&
     Array.isArray(b['knownCourseIds']) &&
-    b['knownCourseIds'].every((id) => typeof id === 'string') &&
-    Array.isArray(b['rows'])
-  );
+    b['knownCourseIds'].every((id) => typeof id === 'string');
+  if (!baseOk) return false;
+
+  const hasRows = 'rows' in b;
+  const hasHtml = 'html' in b;
+  if (hasRows === hasHtml) return false; // exactly one of the two must be present
+  return hasRows ? Array.isArray(b['rows']) : typeof b['html'] === 'string';
 }
 
 export default async function handler(req: Request): Promise<Response> {
@@ -58,14 +73,28 @@ export default async function handler(req: Request): Promise<Response> {
   }
 
   if (!isValidPayload(body)) {
-    return jsonError(400, 'BAD_REQUEST', 'Body must be { domain, subject, knownCourseIds: string[], rows: [] }.');
+    return jsonError(
+      400,
+      'BAD_REQUEST',
+      'Body must be { domain, subject, knownCourseIds: string[], rows: [] } or { domain, subject, knownCourseIds: string[], html: string }.',
+    );
   }
-  if (body.rows.length === 0 || body.rows.length > MAX_ROWS) {
-    return jsonError(400, 'BAD_REQUEST', `rows must be non-empty and at most ${MAX_ROWS} entries.`);
+  if ('rows' in body) {
+    if (body.rows.length === 0 || body.rows.length > MAX_ROWS) {
+      return jsonError(400, 'BAD_REQUEST', `rows must be non-empty and at most ${MAX_ROWS} entries.`);
+    }
+  } else {
+    if (body.html.length === 0 || body.html.length > MAX_HTML_CHARS) {
+      return jsonError(400, 'BAD_REQUEST', `html must be non-empty and at most ${MAX_HTML_CHARS} characters.`);
+    }
   }
   if (body.knownCourseIds.length > MAX_KNOWN_IDS) {
     return jsonError(400, 'BAD_REQUEST', `knownCourseIds must be at most ${MAX_KNOWN_IDS} entries.`);
   }
+
+  const isHtmlMode = 'html' in body;
+  const system = isHtmlMode ? PROGRAM_SYSTEM_PROMPT_HTML : PROGRAM_SYSTEM_PROMPT;
+  const exampleBlock = isHtmlMode ? buildProgramHtmlExampleBlock() : buildProgramExampleBlock();
 
   let upstream: Response;
   try {
@@ -82,13 +111,15 @@ export default async function handler(req: Request): Promise<Response> {
         // Same cache_control rationale as parse-prereqs.ts — the system prompt and the one
         // few-shot are static across every call. This endpoint fires once per import rather than
         // once per batch, so the payoff depends on another import landing within the 5-minute
-        // cache TTL; either way it costs nothing extra when it doesn't hit.
-        system: [{ type: 'text', text: PROGRAM_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
+        // cache TTL; either way it costs nothing extra when it doesn't hit. Rows-mode and
+        // html-mode calls populate two separate cache entries (the cache key is content-derived),
+        // nothing extra to wire up for that.
+        system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
         messages: [
           {
             role: 'user',
             content: [
-              { type: 'text', text: buildProgramExampleBlock(), cache_control: { type: 'ephemeral' } },
+              { type: 'text', text: exampleBlock, cache_control: { type: 'ephemeral' } },
               { type: 'text', text: buildProgramInputBlock(body) },
             ],
           },
