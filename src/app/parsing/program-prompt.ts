@@ -87,16 +87,27 @@ const FEW_SHOT_OUTPUT = {
   ],
 };
 
-/** Builds the full user message for one curriculum-page parse request, few-shot included inline
- *  (same pattern as prereq-prompt.ts's buildBatchMessage — one message, no multi-turn few-shot). */
-export function buildProgramMessage(input: ProgramPromptInput): string {
+/**
+ * Static half of the message (the few-shot) — identical on every call. api/parse-program.ts sends
+ * this as its own content block with cache_control (same rationale as prereq-prompt.ts's
+ * buildExamplesBlock — see that file's doc comment).
+ */
+export function buildProgramExampleBlock(): string {
   return [
     'Example input:',
     JSON.stringify(FEW_SHOT_INPUT),
     'Example output:',
     JSON.stringify(FEW_SHOT_OUTPUT),
-    '',
-    'Now produce the Program object for this input:',
-    JSON.stringify(input),
   ].join('\n');
+}
+
+/** Dynamic half — the real curriculum page being parsed this call, never cacheable. */
+export function buildProgramInputBlock(input: ProgramPromptInput): string {
+  return ['Now produce the Program object for this input:', JSON.stringify(input)].join('\n');
+}
+
+/** Builds the full user message for one curriculum-page parse request, few-shot included inline
+ *  (same pattern as prereq-prompt.ts's buildBatchMessage — one message, no multi-turn few-shot). */
+export function buildProgramMessage(input: ProgramPromptInput): string {
+  return [buildProgramExampleBlock(), '', buildProgramInputBlock(input)].join('\n');
 }

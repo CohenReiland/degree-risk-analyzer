@@ -7,7 +7,12 @@
  * whole Program is a bigger completion than one prereq tree, and a tighter rate limit since this
  * only ever fires once per import (a human clicking "Try auto-detect"), not once per prereq batch.
  */
-import { buildProgramMessage, PROGRAM_SYSTEM_PROMPT, type ProgramPromptInput } from '../src/app/parsing/program-prompt';
+import {
+  buildProgramExampleBlock,
+  buildProgramInputBlock,
+  PROGRAM_SYSTEM_PROMPT,
+  type ProgramPromptInput,
+} from '../src/app/parsing/program-prompt';
 import { clientIp, jsonError, jsonOk, TokenBucket } from './_shared';
 
 export const config = { runtime: 'edge' };
@@ -74,8 +79,20 @@ export default async function handler(req: Request): Promise<Response> {
       body: JSON.stringify({
         model: MODEL,
         max_tokens: 8192,
-        system: PROGRAM_SYSTEM_PROMPT,
-        messages: [{ role: 'user', content: buildProgramMessage(body) }],
+        // Same cache_control rationale as parse-prereqs.ts — the system prompt and the one
+        // few-shot are static across every call. This endpoint fires once per import rather than
+        // once per batch, so the payoff depends on another import landing within the 5-minute
+        // cache TTL; either way it costs nothing extra when it doesn't hit.
+        system: [{ type: 'text', text: PROGRAM_SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: buildProgramExampleBlock(), cache_control: { type: 'ephemeral' } },
+              { type: 'text', text: buildProgramInputBlock(body) },
+            ],
+          },
+        ],
       }),
     });
   } catch {
