@@ -167,11 +167,26 @@ async function fetchText(url: string): Promise<string> {
   return res.text();
 }
 
-/** Same shape api/fetch-catalog.ts's re-validation and catalog-url.ts's client check both enforce
- *  — kept independent (not imported) since this is the one caller allowed to fetch a URL directly. */
+/** Broader than api/fetch-catalog.ts's re-validation and catalog-url.ts's client check (both still
+ *  only accept NDSU's own /course-catalog/descriptions/ path — that narrower check gates the live
+ *  "Add a school" UI's auto-discovery, which guesses this same path for cognate subjects it hasn't
+ *  been given an explicit URL for, and widening it there would need that guess to try multiple
+ *  shapes too). --url/--extra-url are always an explicit, human-supplied URL for a specific subject
+ *  page — no guessing involved — so this script-only path can safely accept every path shape real
+ *  CourseLeaf schools were found to use during multi-school validation: NDSU's own
+ *  "course-catalog/descriptions", the more common "course-descriptions" (Colorado Mesa, Columbus
+ *  State, MCLA), and the equally common bare "courses" (University of Idaho, Oklahoma State,
+ *  University of Oklahoma). Kept independent (not imported) since this is the one caller allowed to
+ *  fetch a URL directly. */
 function domainAndSubjectFromUrl(url: string): { domain: string; subject: string } {
-  const match = /^https:\/\/catalog\.([a-z0-9.-]+)\/course-catalog\/descriptions\/([a-z0-9-]+)\/?$/i.exec(url.trim());
-  if (!match) throw new Error(`--url doesn't look like a CourseLeaf course-description page: ${url}`);
+  const match = /^https:\/\/catalog\.([a-z0-9.-]+)\/(?:course-(?:catalog\/)?descriptions|courses)\/([a-z0-9-]+)\/?$/i.exec(
+    url.trim(),
+  );
+  if (!match) {
+    throw new Error(
+      `--url doesn't look like a CourseLeaf course-description page (expected .../course-descriptions/<subject>/, .../course-catalog/descriptions/<subject>/, or .../courses/<subject>/): ${url}`,
+    );
+  }
   return { domain: match[1].toLowerCase(), subject: match[2].toLowerCase() };
 }
 

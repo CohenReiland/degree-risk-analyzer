@@ -23,14 +23,35 @@ export interface ExtractedCourse {
   flags?: ExtractedCourseFlag[];
 }
 
-const COURSE_BLOCK_RE = /<div class="courseblock">([\s\S]*?)<\/div>/g;
-const TITLE_BLOCK_RE = /<p class="courseblocktitle">([\s\S]*?)<\/p>/;
-const DESC_BLOCK_RE = /<p class="courseblockdesc">([\s\S]*?)<\/p>/;
+// CourseLeaf schools vary in which extra CSS classes they append to these elements (e.g. NDSU
+// emits bare class="courseblockdesc", Colorado Mesa emits class="courseblockdesc noindent") — the
+// trailing (?:\s[^"]*)? tolerates any of those without also matching an unrelated class that merely
+// starts with the same prefix (courseblockdesc vs. courseblockextra), since a real extra class is
+// always separated by a space.
+const COURSE_BLOCK_RE = /<div class="courseblock(?:\s[^"]*)?">([\s\S]*?)<\/div>/g;
+const TITLE_BLOCK_RE = /<p class="courseblocktitle(?:\s[^"]*)?">([\s\S]*?)<\/p>/;
+const DESC_BLOCK_RE = /<p class="courseblockdesc(?:\s[^"]*)?">([\s\S]*?)<\/p>/;
+// Metadata CourseLeaf sometimes renders as sibling paragraphs after courseblockdesc instead of
+// inline within it (Colorado Mesa's "Prerequisites:"/"Terms Typically Offered:" lines each get
+// their own <p class="courseblockextra">) — scanned in extractOne() and appended to the
+// description text before running PREREQ_RE etc., so both layouts feed the same detection logic.
+const EXTRA_BLOCK_RE = /<p class="courseblockextra(?:\s[^"]*)?">([\s\S]*?)<\/p>/g;
 
-const TITLE_RE = /^([A-Z]{2,5})\s+(\d{3}[A-Z]?)\.\s+(.+?)\.\s+(\d+)(?:-(\d+))?\s+Credits?\.?$/;
+// Title line format also varies: NDSU's is period-delimited ("CSCI 105. Title. 3 Credits."),
+// Colorado Mesa's has no periods at all ("CSCI 100 Title 3 Credits") — the periods after the course
+// number and the title are made optional to cover both; the non-greedy title group still resolves
+// unambiguously since the digits-then-"Credits" anchor at the end only matches once.
+const TITLE_RE = /^([A-Z]{2,5})\s+(\d{3}[A-Z]?)\.?\s+(.+?)\.?\s+(\d+)(?:-(\d+))?\s+Credits?\.?$/;
+// A third real shape (University of Idaho): credits parenthesized and lowercase at the end
+// ("CS 1120 Computer Science I (4 credits)"), sometimes with a repeatability flag right after the
+// course number ("CS 2040 (s) Special Topics (1-16 credits, max 99)") and a trailing note inside the
+// parens. Tried only when TITLE_RE doesn't match, so it can't misfire against the period-delimited
+// or no-period formats above.
+const TITLE_RE_PARENS =
+  /^([A-Z]{2,5})\s+(\d{3,4}[A-Z]?)\s+(?:\([a-z]\)\s+)?(.+?)\s+\((\d+)(?:-(\d+))?\s+credits?(?:,.*)?\)$/i;
 
-const PREREQ_RE = /\bPrereq(?:uisite)?:\s*(.+?\.)(?:\s|$)/;
-const COREQ_RE = /\bCoreq(?:uisite)?:\s*(.+?\.)(?:\s|$)/;
+const PREREQ_RE = /\bPrereq(?:uisite)?s?:\s*(.+?\.)(?:\s|$)/;
+const COREQ_RE = /\bCoreq(?:uisite)?s?:\s*(.+?\.)(?:\s|$)/;
 const CROSS_LISTED_RE = /\bCross-listed with\s+([^.]+)\./i;
 const DUAL_LISTING_RE = /\bDual-listing:\s*([^.]+)\./i;
 
@@ -66,14 +87,15 @@ function extractOne(blockHtml: string): ExtractedCourse | null {
   if (!titleMatch) return null;
 
   const titleText = htmlToText(titleMatch[1]);
-  const parsed = TITLE_RE.exec(titleText);
+  const parsed = TITLE_RE.exec(titleText) ?? TITLE_RE_PARENS.exec(titleText);
   if (!parsed) return null;
 
   const [, subject, number, title, creditsLow, creditsHigh] = parsed;
   const credits = Number(creditsLow);
   const creditsMax = creditsHigh ? Number(creditsHigh) : undefined;
 
-  const descText = descMatch ? htmlToText(descMatch[1]) : '';
+  const extraText = [...blockHtml.matchAll(EXTRA_BLOCK_RE)].map((m) => htmlToText(m[1])).join(' ');
+  const descText = [descMatch ? htmlToText(descMatch[1]) : '', extraText].filter(Boolean).join(' ');
 
   const prereqMatch = PREREQ_RE.exec(descText);
   const coreqMatch = COREQ_RE.exec(descText);
@@ -85,7 +107,11 @@ function extractOne(blockHtml: string): ExtractedCourse | null {
 
   const flags: ExtractedCourseFlag[] = [];
   if (creditsMax !== undefined) flags.push('VARIABLE_CREDIT');
-  if (Number(number) >= 600) flags.push('GRADUATE');
+  // The 600+ "graduate-level" convention is NDSU's own 3-digit numbering scheme, not a CourseLeaf
+  // universal — a school with 4-digit numbers (e.g. Idaho's CS 1112) would otherwise have every
+  // course misflagged GRADUATE, which scheduler.ts's elective-filler selection then excludes
+  // wholesale. Only apply the heuristic to the numbering scheme it was actually calibrated against.
+  if (number.length === 3 && Number(number) >= 600) flags.push('GRADUATE');
   if (ADMIN_TITLE_RE.test(title)) flags.push('ADMIN');
   if (aliases && aliases.length > 0) flags.push('CROSS_LISTED');
 
