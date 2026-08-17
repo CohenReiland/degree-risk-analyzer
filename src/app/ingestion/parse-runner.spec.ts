@@ -43,15 +43,40 @@ describe('runPrereqParse', () => {
     expect(result.alternates).toEqual([{ kind: 'COURSE', course: 'CSCI 160' }]);
   });
 
-  it('propagates a batch-level transport failure (e.g. the whole response is not JSON)', async () => {
-    // Per-string retry/fallback only kicks in once a batch response is valid JSON but an individual
-    // item within it fails validation (see the hallucination tests below) — a batch call that fails
-    // outright (network error, non-JSON response) is not caught here, same as the pre-refactor
-    // script: it's the caller's job to treat that as a hard failure, not a per-course one.
+  it('falls back to per-string retry, not a hard failure, when the whole batch response is not JSON', async () => {
+    // A malformed/unparseable JSON response for an entire batch (real-world cause found during
+    // multi-school validation: a model slip on a prereq string containing embedded quotes, e.g.
+    // Oklahoma State's `each with a grade of "C" or better.`) must not abort the whole run — every
+    // input in that batch gets retried individually instead, same as a single missing/invalid item
+    // within an otherwise-valid batch already does.
     const transport: ParseTransport = vi.fn(async () => 'not json');
 
-    await expect(runPrereqParse(['Prereq: CSCI 999.'], transport)).rejects.toThrow();
-    expect(transport).toHaveBeenCalledTimes(1);
+    const results = await runPrereqParse(['Prereq: CSCI 999.'], transport);
+
+    expect(results.get('Prereq: CSCI 999.')).toEqual({ tree: null, ambiguous: false, flags: ['PREREQ_UNPARSED'] });
+    // 1 batch attempt + 2 individual retry attempts (parseOneWithRetry's own internal retry).
+    expect(transport).toHaveBeenCalledTimes(3);
+  });
+
+  it('recovers a whole batch of inputs individually after a batch-level parse failure', async () => {
+    let call = 0;
+    const transport: ParseTransport = vi.fn(async (inputs: string[]) => {
+      call++;
+      if (call === 1) return 'not json'; // the batch call
+      // every individual retry succeeds, grounded against its own input's course id
+      return respond(
+        inputs.map((input) => ({
+          input,
+          tree: { kind: 'COURSE', course: input.includes('160') ? 'CSCI 160' : 'CSCI 161' },
+          ambiguous: false,
+        })),
+      );
+    });
+
+    const results = await runPrereqParse(['Prereq: CSCI 160.', 'Prereq: CSCI 161.'], transport);
+
+    expect(results.get('Prereq: CSCI 160.')?.tree).toEqual({ kind: 'COURSE', course: 'CSCI 160' });
+    expect(results.get('Prereq: CSCI 161.')?.tree).toEqual({ kind: 'COURSE', course: 'CSCI 161' });
   });
 
   it('retries once on a hallucinated course id, then succeeds if the retry is clean', async () => {

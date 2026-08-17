@@ -89,14 +89,22 @@ export function parseModelArray(text: string): ParsedPrereqItem[] {
   return parsed as ParsedPrereqItem[];
 }
 
-async function callTransport(transport: ParseTransport, inputs: string[]): Promise<Map<string, ParsedPrereqItem>> {
-  const text = await transport(inputs);
+/** Parses a raw transport response into an input->item map. Kept separate from callTransport so a
+ *  caller can catch just this step (a malformed JSON response) without also swallowing a failure
+ *  thrown by the transport call itself (rate limiting, network errors) — those must keep propagating
+ *  as hard failures, not be mistaken for a per-batch parsing hiccup. */
+function parseTransportResponse(text: string): Map<string, ParsedPrereqItem> {
   const items = parseModelArray(text);
   const byInput = new Map<string, ParsedPrereqItem>();
   for (const item of items) {
     if (typeof item.input === 'string') byInput.set(item.input, item);
   }
   return byInput;
+}
+
+async function callTransport(transport: ParseTransport, inputs: string[]): Promise<Map<string, ParsedPrereqItem>> {
+  const text = await transport(inputs);
+  return parseTransportResponse(text);
 }
 
 function toCachedParse(item: ParsedPrereqItem, input: string): CachedParse {
@@ -167,7 +175,19 @@ export async function runPrereqParse(
 
   for (const group of batch(uncached, batchSize)) {
     onLog(`  calling Claude for a batch of ${group.length}...`);
-    const responses = await callTransport(transport, group);
+    // The transport call itself is NOT caught here — a genuine transport failure (rate limiting,
+    // network error) must propagate and abort the whole run, same as before. Only the JSON-parsing
+    // step is defended: a malformed/unparseable response for the whole batch (e.g. a model slip on
+    // a string containing embedded quotes) falls back to parsing every input in this batch
+    // individually instead of crashing the entire import.
+    const text = await transport(group);
+    let responses: Map<string, ParsedPrereqItem>;
+    try {
+      responses = parseTransportResponse(text);
+    } catch (err) {
+      onLog(`  batch response failed to parse (${(err as Error).message}), retrying individually...`);
+      responses = new Map();
+    }
 
     for (const input of group) {
       const item = responses.get(input);
