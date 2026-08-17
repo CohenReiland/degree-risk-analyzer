@@ -6,7 +6,7 @@
  * already scoped to one subject/department, so most rows are required courses; the student
  * un-checks electives/service courses that don't belong in the major requirements.
  */
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, input, output, signal, untracked } from '@angular/core';
 
 import type { Course, Program, Requirement } from '../../../engine/types';
 
@@ -65,14 +65,20 @@ export class RequirementPicker {
     // The course list can grow mid-dialog (multi-subject import adds a subject while this picker
     // is mounted), so this must preserve existing picks rather than reset everything on every
     // change — only ids that are newly appearing since the last run get auto-checked.
+    // `untracked` is load-bearing: this effect writes to `selectedIds` via `.set(next)`, and `next`
+    // is always a brand-new Set instance, so reading `selectedIds()` as a tracked dependency would
+    // make every write re-trigger the effect on itself forever (Angular's default signal equality
+    // is reference-based, so a "new but equivalent" Set always looks like a change).
     effect(() => {
       const currentIds = new Set(this.courses().map((c) => c.id));
-      const next = new Set([...this.selectedIds()].filter((id) => currentIds.has(id)));
-      for (const id of currentIds) {
-        if (!this.previousCourseIds.has(id)) next.add(id);
-      }
-      this.previousCourseIds = currentIds;
-      this.selectedIds.set(next);
+      untracked(() => {
+        const next = new Set([...this.selectedIds()].filter((id) => currentIds.has(id)));
+        for (const id of currentIds) {
+          if (!this.previousCourseIds.has(id)) next.add(id);
+        }
+        this.previousCourseIds = currentIds;
+        this.selectedIds.set(next);
+      });
     });
   }
 
