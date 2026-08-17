@@ -81,8 +81,9 @@ import {
 } from '../src/app/parsing/program-prompt';
 import { runPrereqParse, stripJsonFences, type CachedParse, type ParseTransport } from '../src/app/ingestion/parse-runner';
 import { extractCoursesFromHtml, type ExtractedCourse } from '../src/app/ingestion/extract-courses';
-import { extractProgramRowsFromHtml } from '../src/app/ingestion/extract-program';
+import { extractDegreeMetaFromHtml, extractProgramRowsFromHtml } from '../src/app/ingestion/extract-program';
 import { subjectsFromHtml, subjectsFromRows } from '../src/app/ingestion/discover-subjects';
+import { subjectPageUrls } from '../src/app/ingestion/subject-page-url';
 import { trimHtmlForModel } from '../src/app/ingestion/trim-html';
 import { extractedToCourse } from '../src/app/ingestion/build-course';
 import { validateProgram } from '../src/app/parsing/validate-program';
@@ -95,8 +96,9 @@ const DATA_DIR = join(process.cwd(), 'src', 'assets', 'data');
 const DATASET_DIR = join(process.cwd(), 'src', 'app', 'data');
 
 /** Same cap as catalog-import-store.ts's MAX_AUTO_SUBJECTS — bounds worst-case cost against a
- *  malformed requirements page or an over-eager subjectsFromHtml fallback match. */
-const MAX_AUTO_SUBJECTS = 8;
+ *  malformed requirements page or an over-eager subjectsFromHtml fallback match. See that file's
+ *  doc comment for why this is 12, not the original 8. */
+const MAX_AUTO_SUBJECTS = 12;
 
 interface CliArgs {
   url: string | null;
@@ -288,26 +290,29 @@ export const ${constName}: SchoolDataset = {
   return path;
 }
 
-/** Fetches one subject's course-description page and returns its extracted courses, or null on any
- *  failure (page unreachable, or extractCoursesFromHtml finds nothing) — a soft failure, mirroring
- *  the runtime store's discoverAndImportSubjects(), which records an unresolved subject and moves on
- *  rather than aborting the whole ingestion over one bad subject guess. */
-async function tryFetchSubject(domain: string, subject: string): Promise<ExtractedCourse[] | null> {
-  const url = `https://catalog.${domain}/course-catalog/descriptions/${subject}/`;
-  try {
-    console.log(`Fetching ${url} ...`);
-    const html = await fetchText(url);
-    const extracted = extractCoursesFromHtml(html);
-    if (extracted.length === 0) {
-      console.warn(`  no courses found on ${url} — skipping ${subject.toUpperCase()}.`);
-      return null;
+/** Fetches one subject's course-description page and returns its extracted courses plus which URL
+ *  shape actually worked, or null on any failure — tries subjectPageUrls()'s shapes in turn (same
+ *  helper the live store's discoverAndImportSubjects() uses, so a subject resolves the same way in
+ *  both). A soft failure (every shape fails) mirrors the runtime store, which records an unresolved
+ *  subject and moves on rather than aborting the whole ingestion over one bad subject guess. */
+async function tryFetchSubject(domain: string, subject: string): Promise<{ url: string; extracted: ExtractedCourse[] } | null> {
+  for (const url of subjectPageUrls(domain, subject)) {
+    try {
+      console.log(`Fetching ${url} ...`);
+      const html = await fetchText(url);
+      const extracted = extractCoursesFromHtml(html);
+      if (extracted.length === 0) {
+        console.warn(`  no courses found on ${url} — trying next shape.`);
+        continue;
+      }
+      console.log(`Extracted ${extracted.length} courses from ${subject}.`);
+      return { url, extracted };
+    } catch (err) {
+      console.warn(`  couldn't fetch ${url} (${(err as Error).message}) — trying next shape.`);
     }
-    console.log(`Extracted ${extracted.length} courses from ${subject}.`);
-    return extracted;
-  } catch (err) {
-    console.warn(`  couldn't fetch ${url} (${(err as Error).message}) — skipping ${subject.toUpperCase()}.`);
-    return null;
   }
+  console.warn(`  no working course-description URL found for ${subject.toUpperCase()} — skipping.`);
+  return null;
 }
 
 /** Requirements-first ingestion: mirrors catalog-import-store.ts's submitRequirementsUrl() +
@@ -332,11 +337,13 @@ async function ingestFromRequirementsUrl(
 
   let extracted: ExtractedCourse[] = [];
   const resolvedSubjects: string[] = [];
+  const resolvedUrlBySubject = new Map<string, string>();
   for (const subject of candidateSubjects.slice(0, MAX_AUTO_SUBJECTS).map((s) => s.toLowerCase())) {
-    const subjectCourses = await tryFetchSubject(domain, subject);
-    if (!subjectCourses) continue;
-    extracted = dedupeById([...extracted, ...subjectCourses]);
+    const result = await tryFetchSubject(domain, subject);
+    if (!result) continue;
+    extracted = dedupeById([...extracted, ...result.extracted]);
     resolvedSubjects.push(subject);
+    resolvedUrlBySubject.set(subject, result.url);
   }
   if (resolvedSubjects.length === 0) {
     throw new Error("Couldn't automatically import any of this degree's subjects — try --url with a course-description page instead.");
@@ -357,13 +364,20 @@ async function ingestFromRequirementsUrl(
 
   const id = `${slugifyDomain(domain)}-${primarySubject}`;
   const institution = domain;
+  // The page's own "Minimum Credits Required" header block, when present, is the authoritative
+  // total — summing SUBTOTAL rows (what the LLM sees the same way the deterministic fallback would)
+  // double-counts credits that satisfy both a gen-ed category and a major requirement. Same override
+  // catalog-import-store.ts's attemptParseProgram() applies at runtime; this script skipped it
+  // entirely, so a requirements-first ingest here could carry the same overcounting mistake the
+  // runtime store's own tests exist to catch.
+  const authoritativeCredits = extractDegreeMetaFromHtml(html).minTotalCredits;
   let program: Program;
   try {
     const text = await callClaudeForProgram(client, input);
     const raw = JSON.parse(stripJsonFences(text)) as unknown;
     const result = validateProgram(raw, new Set(knownCourseIds));
     if (!result.ok) throw new Error(`auto-detect validation failed: ${result.reason}`);
-    program = result.program;
+    program = authoritativeCredits !== null ? { ...result.program, minTotalCredits: authoritativeCredits } : result.program;
     console.log('Auto-detected program requirements — still review before trusting (see the .program.json file).');
   } catch (err) {
     console.warn(`Auto-detect failed (${(err as Error).message}); falling back to "every course required".`);
@@ -371,8 +385,10 @@ async function ingestFromRequirementsUrl(
   }
 
   // sourceUrl mirrors the runtime store's convention (sourceUrl keys off importedSubjects()[0].url,
-  // the primary subject's own course-description page — never the requirements URL itself).
-  const sourceUrl = `https://catalog.${domain}/course-catalog/descriptions/${primarySubject}/`;
+  // the primary subject's own course-description page — never the requirements URL itself). Uses
+  // the URL shape that actually resolved for the primary subject, not a reconstructed guess — the
+  // shape that worked isn't always subjectPageUrls()'s first candidate.
+  const sourceUrl = resolvedUrlBySubject.get(primarySubject)!;
   return { domain, subject: primarySubject, sourceUrl, courses, program };
 }
 
@@ -458,7 +474,9 @@ async function main(): Promise<void> {
         const raw = JSON.parse(stripJsonFences(text)) as unknown;
         const result = validateProgram(raw, new Set(knownCourseIds));
         if (!result.ok) throw new Error(`auto-detect validation failed: ${result.reason}`);
-        program = result.program;
+        // Same authoritative-credits override as ingestFromRequirementsUrl() above — see its comment.
+        const authoritativeCredits = extractDegreeMetaFromHtml(programHtml).minTotalCredits;
+        program = authoritativeCredits !== null ? { ...result.program, minTotalCredits: authoritativeCredits } : result.program;
         console.log('Auto-detected program requirements — still review before trusting (see the .program.json file).');
       } catch (err) {
         console.warn(`Auto-detect failed (${(err as Error).message}); falling back to "every course required".`);

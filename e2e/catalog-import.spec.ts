@@ -251,12 +251,18 @@ An introduction to statistical methods, including estimation and hypothesis test
 </div>
 `;
 
+  // Subject discovery guesses 3 URL shapes per subject (subject-page-url.ts) and stops at the first
+  // one that returns courses, so these need to match by subject regardless of which shape the app
+  // tries first — a fallback that returns real course data for ANY unmatched URL would let the
+  // wrong (earlier-tried) shape "succeed" with the wrong subject's content before the app ever
+  // reaches the shape this test cares about.
   await page.route('**/api/fetch-catalog**', (route: Route) => {
     const requested = new URL(route.request().url()).searchParams.get('url') ?? '';
     if (requested === curriculumUrl) return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_MAJOR_TABLE_HTML });
-    if (requested === mathUrl) return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_MATH_SAMPLE_HTML });
-    if (requested === statUrl) return route.fulfill({ status: 200, contentType: 'text/plain', body: statSampleHtml });
-    return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_SAMPLE_HTML });
+    if (/\/csci\/$/.test(requested)) return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_SAMPLE_HTML });
+    if (/\/math\/$/.test(requested)) return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_MATH_SAMPLE_HTML });
+    if (/\/stat\/$/.test(requested)) return route.fulfill({ status: 200, contentType: 'text/plain', body: statSampleHtml });
+    return route.fulfill({ status: 200, contentType: 'text/plain', body: '<html>no courses here</html>' });
   });
 
   await page.route('**/api/parse-program', async (route: Route) => {
@@ -323,15 +329,20 @@ An introduction to statistical methods, including estimation and hypothesis test
   // a clean app-level failure — an actual non-2xx response logs its own browser-level "Failed to
   // load resource" console message that has nothing to do with app correctness.
   let statShouldFail = true;
+  // Same subject-based matching as the test above — and here every STAT URL shape (not just the one
+  // exact statUrl) must fail while statShouldFail is true, since discovery exhausts all 3 guessed
+  // shapes before giving up on a subject; the manual "Add subject" retry later in this test submits
+  // the exact statUrl too, so it's covered by the same regex once statShouldFail flips to false.
   await page.route('**/api/fetch-catalog**', (route: Route) => {
     const requested = new URL(route.request().url()).searchParams.get('url') ?? '';
     if (requested === curriculumUrl) return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_MAJOR_TABLE_HTML });
-    if (requested === mathUrl) return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_MATH_SAMPLE_HTML });
-    if (requested === statUrl) {
+    if (/\/csci\/$/.test(requested)) return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_SAMPLE_HTML });
+    if (/\/math\/$/.test(requested)) return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_MATH_SAMPLE_HTML });
+    if (/\/stat\/$/.test(requested)) {
       if (statShouldFail) return route.fulfill({ status: 200, contentType: 'text/plain', body: '<html>no courses here</html>' });
       return route.fulfill({ status: 200, contentType: 'text/plain', body: statSampleHtml });
     }
-    return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_SAMPLE_HTML });
+    return route.fulfill({ status: 200, contentType: 'text/plain', body: '<html>no courses here</html>' });
   });
 
   await page.route('**/api/parse-program', async (route: Route) => {

@@ -489,6 +489,43 @@ Descriptive and inferential statistics.<br>
       expect(importStore.parsedCourses().length).toBeGreaterThan(0);
     });
 
+    it('resolves a discovered subject via a non-NDSU CourseLeaf URL shape, not just course-catalog/descriptions/', async () => {
+      // Most real CourseLeaf schools use catalog.<school>/course-descriptions/<subject>/ or bare
+      // .../courses/<subject>/, not NDSU's own .../course-catalog/descriptions/<subject>/ shape
+      // (found during multi-school ingestion validation). Discovery has no explicit URL for a
+      // subject it only guessed at, so it must try every real shape before giving up.
+      const statAltUrl = 'https://catalog.ndsu.edu/course-descriptions/stat/';
+      const parseProgram = vi.fn(async () =>
+        JSON.stringify({
+          id: 'ndsu-csci',
+          institution: 'North Dakota State University',
+          name: 'Computer Science',
+          catalogYear: '2025-2026',
+          degreeType: 'B.S.',
+          minTotalCredits: 120,
+          requirements: [{ kind: 'COURSE', course: 'CSCI 160' }, { kind: 'COURSE', course: 'STAT 330' }],
+        }),
+      );
+      const { importStore } = setup({
+        fetchCatalogHtml: vi.fn(async (url: string) => {
+          if (url === curriculumUrl) return COURSELEAF_MAJOR_TABLE_HTML;
+          if (url === csciUrl) return COURSELEAF_SAMPLE_HTML;
+          if (url === mathUrl) return COURSELEAF_MATH_SAMPLE_HTML;
+          if (url === statAltUrl) return STAT_SAMPLE_HTML;
+          throw new Error(`unexpected fetch: ${url}`); // includes the NDSU-shape statUrl — never tried, since the first shape already resolved
+        }),
+        parseProgram,
+      });
+
+      importStore.open();
+      importStore.setRequirementsUrlInput(curriculumUrl);
+      await importStore.submitRequirementsUrl();
+
+      expect(importStore.unresolvedSubjects()).toEqual([]);
+      expect(importStore.importedSubjects().find((s) => s.subject === 'stat')?.url).toBe(statAltUrl);
+      expect(importStore.phase()).toBe('REVIEW');
+    });
+
     it('returns to REQUIREMENTS_URL when every discovered subject fails to import', async () => {
       const { importStore } = setup({
         fetchCatalogHtml: fetchByUrl({

@@ -36,6 +36,7 @@ import { recognizeCatalogHost, recognizeCatalogUrl } from './catalog-url';
 import { derivePresets } from './derive-presets';
 import { subjectsFromHtml, subjectsFromRows } from './discover-subjects';
 import { extractCoursesFromHtml, type ExtractedCourse } from './extract-courses';
+import { subjectPageUrls } from './subject-page-url';
 import {
   extractDegreeMetaFromHtml,
   extractProgramRowsFromHtml,
@@ -68,9 +69,11 @@ export type CatalogImportPhase =
   | 'REVIEW';
 
 /** Hard cap on how many subjects a requirements-first import will auto-fetch — bounds worst-case
- *  cost/time against a malformed page or an over-eager subjectsFromHtml fallback match. No real
- *  degree needs anywhere close to this many cognate subjects. */
-const MAX_AUTO_SUBJECTS = 8;
+ *  cost/time against a malformed page or an over-eager subjectsFromHtml fallback match. Raised from
+ *  8 to 12 after multi-school validation found a real degree (Oklahoma State's CS B.S., which
+ *  references ENGL/HIST/POLS/CS/MATH/UNIV/STAT/MSIS/PHIL — 9 subjects) that the old cap silently
+ *  truncated, causing auto-detect to fail on an "unknown course" it never got a chance to fetch. */
+const MAX_AUTO_SUBJECTS = 12;
 
 export type CatalogImportErrorCode = CatalogClientErrorCode | 'BAD_URL' | 'EXTRACT_EMPTY';
 
@@ -492,7 +495,12 @@ export class CatalogImportStore {
    *  shouldn't block every other subject that *did* resolve. Reuses runImportPipeline unchanged, so
    *  phase transiently visits FETCHING/EXTRACTING/PARSING during each subject the same way
    *  addAnotherSubject's calls already do — the UI distinguishes this from that legacy path by
-   *  checking discoveryProgress() is non-null (see catalog-import.ts's loadingLabel). */
+   *  checking discoveryProgress() is non-null (see catalog-import.ts's loadingLabel). Since a
+   *  discovered subject has no explicit URL to import from (unlike addAnotherSubject/submitUrl,
+   *  which always start from a URL the user pasted), the subject page's URL has to be guessed —
+   *  subjectPageUrls() tries every real CourseLeaf path shape in turn, and the first one that
+   *  resolves to a non-empty course list wins; a subject only lands in unresolvedSubjects once
+   *  every shape has failed. */
   private async discoverAndImportSubjects(domain: string, subjects: string[]): Promise<void> {
     const toFetch = subjects
       .map((s) => s.toLowerCase())
@@ -503,15 +511,18 @@ export class CatalogImportStore {
     for (let i = 0; i < toFetch.length; i++) {
       const subject = toFetch[i];
       this.discoveryProgress.set({ subject: subject.toUpperCase(), done: i, total: toFetch.length });
-      const url = `https://catalog.${domain}/course-catalog/descriptions/${subject}/`;
-      const result = await this.runImportPipeline(url, domain, subject);
-      if (!result.ok) {
-        unresolved.push(subject.toUpperCase());
-        continue;
+
+      let succeeded = false;
+      for (const url of subjectPageUrls(domain, subject)) {
+        const attempt = await this.runImportPipeline(url, domain, subject);
+        if (!attempt.ok) continue;
+        this.extractedCourses.set(dedupeById([...this.extractedCourses(), ...attempt.extracted]));
+        this.parsedCourses.set(dedupeById([...this.parsedCourses(), ...attempt.courses]));
+        this.importedSubjects.update((prev) => [...prev, attempt.subject]);
+        succeeded = true;
+        break;
       }
-      this.extractedCourses.set(dedupeById([...this.extractedCourses(), ...result.extracted]));
-      this.parsedCourses.set(dedupeById([...this.parsedCourses(), ...result.courses]));
-      this.importedSubjects.update((prev) => [...prev, result.subject]);
+      if (!succeeded) unresolved.push(subject.toUpperCase());
     }
 
     this.discoveryProgress.set(null);

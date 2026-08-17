@@ -34,7 +34,7 @@ Degree-requirements / curriculum URL
                                                   when the page doesn't fit CourseLeaf's table shape)
   = subject codes referenced by the degree, e.g. ["CSCI", "MATH", "STAT"]
 
-  -> discoverAndImportSubjects(domain, subjects)  (sequential, up to MAX_AUTO_SUBJECTS = 8; each
+  -> discoverAndImportSubjects(domain, subjects)  (sequential, up to MAX_AUTO_SUBJECTS = 12; each
        for each subject:                           subject reuses the exact Stage 0 pipeline below —
          GET /api/fetch-catalog?url=.../descriptions/{subject}/                                    a
          -> extractCoursesFromHtml(html)                                                             per-
@@ -108,7 +108,7 @@ reusable from both `CatalogImportStore` and `scripts/ingest-catalog.ts`. Two fun
 `CatalogImportStore.discoverAndImportSubjects(domain, subjects)` then fetches
 `https://catalog.{domain}/course-catalog/descriptions/{subject}/` for each discovered subject in
 sequence (not parallel — respects the same per-IP relay rate limits `addAnotherSubject` already
-respects), capped at `MAX_AUTO_SUBJECTS = 8` to bound worst-case cost against a malformed page or an
+respects), capped at `MAX_AUTO_SUBJECTS = 12` to bound worst-case cost against a malformed page or an
 over-eager `subjectsFromHtml` match. Each subject reuses `runImportPipeline` — the exact
 FETCHING → EXTRACTING → PARSING body described in Stage 0 below — unchanged; a per-subject failure
 is soft (recorded into `unresolvedSubjects`, loop continues) since one wrong subject guess shouldn't
@@ -262,7 +262,7 @@ npm run ingest:catalog -- --url <course-description-url> --school <slug> \
 
 Exactly one of `--requirements-url`/`--url` is required. On `--requirements-url`, subject discovery
 and per-subject fetching reuse `discover-subjects.ts`'s exact `subjectsFromRows`/`subjectsFromHtml`
-functions (capped at the same `MAX_AUTO_SUBJECTS = 8`), a per-subject fetch failure is soft-skipped
+functions (capped at the same `MAX_AUTO_SUBJECTS = 12`), a per-subject fetch failure is soft-skipped
 (mirroring `discoverAndImportSubjects()`'s `unresolvedSubjects` handling — logged and skipped, not
 fatal), and the `Program` is parsed from the requirements page's already-fetched rows/HTML with no
 second fetch, same as the runtime store does. On `--url`, `--extra-url` (repeatable) mirrors the live
