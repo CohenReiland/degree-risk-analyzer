@@ -1,14 +1,28 @@
 /**
- * Drives the catalog-import dialog's state machine end to end:
+ * Drives the catalog-import dialog's state machine end to end. Two entry paths converge on the same
+ * PROGRAM/REVIEW tail:
  *
- *   IDLE -> URL -> FETCHING -> EXTRACTING -> PARSING -> PROGRAM -> REVIEW
+ *   Primary (requirements-first), driven by submitRequirementsUrl():
+ *     IDLE -> REQUIREMENTS_URL -> FETCHING_REQUIREMENTS -> EXTRACTING_REQUIREMENTS
+ *          -> DISCOVERING_SUBJECTS -> PARSING_PROGRAM -> PROGRAM -> REVIEW
+ *     Paste the degree-requirements/curriculum URL first; every subject it references gets
+ *     discovered (discover-subjects.ts) and auto-imported (discoverAndImportSubjects()) before the
+ *     Program itself is parsed, so a cognate-subject reference (e.g. a CS major needing MATH) no
+ *     longer has to be manually anticipated.
  *
- * URL/FETCHING/EXTRACTING/PARSING are driven by submitUrl(). PROGRAM is the
- * components/catalog-import/requirement-picker sub-view (Phase E) building a full Program object
- * and handing it to setProgramDraft(), which is the only way into REVIEW. confirmImport() is the
- * only method that touches anything outside this store: it builds the SchoolDataset, registers it,
- * switches PlannerStore to it, and shows a toast — nothing before that click has side effects on
- * the rest of the app.
+ *   Fallback (catalog-first), driven by submitUrl(), reachable via switchToManualEntry():
+ *     REQUIREMENTS_URL -> URL -> FETCHING -> EXTRACTING -> PARSING -> PROGRAM -> REVIEW
+ *     Paste a course-description URL directly; "add another subject" (addAnotherSubject()) and
+ *     "Try auto-detect" (tryAutoDetectProgram()) are both still available from PROGRAM, same as
+ *     before this pass. This is the guaranteed-usable path (E1's manual requirement picker) for a
+ *     school whose requirements page can't be found or doesn't parse.
+ *
+ * PROGRAM is the components/catalog-import/requirement-picker sub-view (Phase E) building a full
+ * Program object and handing it to setProgramDraft(), which — along with a successful
+ * requirements-first parse — is the only way into REVIEW. confirmImport() is the only method that
+ * touches anything outside this store: it builds the SchoolDataset, registers it, switches
+ * PlannerStore to it, and shows a toast — nothing before that click has side effects on the rest of
+ * the app.
  */
 import { Service, computed, effect, inject, signal } from '@angular/core';
 
@@ -18,8 +32,9 @@ import type { SchoolDataset } from '../data/school-dataset';
 import type { Course, CourseFlag, Program } from '../engine/types';
 import { CatalogClient, CatalogClientError, type CatalogClientErrorCode } from './catalog-client';
 import { CatalogImportTrigger } from './catalog-import-trigger';
-import { recognizeCatalogUrl } from './catalog-url';
+import { recognizeCatalogHost, recognizeCatalogUrl } from './catalog-url';
 import { derivePresets } from './derive-presets';
+import { subjectsFromHtml, subjectsFromRows } from './discover-subjects';
 import { extractCoursesFromHtml, type ExtractedCourse } from './extract-courses';
 import { extractProgramRowsFromHtml } from './extract-program';
 import { extractedToCourse } from './build-course';
@@ -33,7 +48,24 @@ import {
 import { trimHtmlForModel } from './trim-html';
 import { validateProgram } from '../parsing/validate-program';
 
-export type CatalogImportPhase = 'IDLE' | 'URL' | 'FETCHING' | 'EXTRACTING' | 'PARSING' | 'PROGRAM' | 'REVIEW';
+export type CatalogImportPhase =
+  | 'IDLE'
+  | 'REQUIREMENTS_URL'
+  | 'FETCHING_REQUIREMENTS'
+  | 'EXTRACTING_REQUIREMENTS'
+  | 'DISCOVERING_SUBJECTS'
+  | 'PARSING_PROGRAM'
+  | 'URL'
+  | 'FETCHING'
+  | 'EXTRACTING'
+  | 'PARSING'
+  | 'PROGRAM'
+  | 'REVIEW';
+
+/** Hard cap on how many subjects a requirements-first import will auto-fetch — bounds worst-case
+ *  cost/time against a malformed page or an over-eager subjectsFromHtml fallback match. No real
+ *  degree needs anywhere close to this many cognate subjects. */
+const MAX_AUTO_SUBJECTS = 8;
 
 export type CatalogImportErrorCode = CatalogClientErrorCode | 'BAD_URL' | 'EXTRACT_EMPTY';
 
@@ -79,6 +111,24 @@ function urlRejectionMessage(reason: string): string {
     case 'SHAPE_MISMATCH':
     default:
       return "That doesn't look like a CourseLeaf course-description page — it should look like https://catalog.yourschool.edu/course-catalog/descriptions/subject/.";
+  }
+}
+
+/** Same BLOCKED_URL reasons as urlRejectionMessage above, but worded for the requirements-first
+ *  entry screen's primary field — that URL has no fixed path shape (recognizeCatalogHost's doc
+ *  comment), and unlike autoDetectUrlRejectionMessage below there's no "the one you just imported
+ *  from" to refer back to, since this is the very first thing a requirements-first import asks for. */
+function requirementsUrlRejectionMessage(reason: string): string {
+  switch (reason) {
+    case 'EMPTY':
+      return 'Paste your degree-requirements page URL to get started.';
+    case 'NOT_HTTPS':
+      return 'That URL needs to start with https://.';
+    case 'PRIVATE_HOST':
+      return "That host isn't allowed.";
+    case 'SHAPE_MISMATCH':
+    default:
+      return "That doesn't look like a catalog page — it should be on a catalog.yourschool.edu site, e.g. https://catalog.yourschool.edu/curriculum/undergraduate/your-program/.";
   }
 }
 
@@ -139,6 +189,18 @@ export class CatalogImportStore {
   readonly error = signal<CatalogImportError | null>(null);
   readonly progress = signal<{ done: number; total: number } | null>(null);
 
+  /** Requirements-first entry (the default): paste the degree-requirements/curriculum URL first,
+   *  see submitRequirementsUrl() below. */
+  readonly requirementsUrlInput = signal('');
+  /** Set while discoverAndImportSubjects() is auto-fetching a discovered subject's course page —
+   *  null outside that loop, including during the legacy addAnotherSubject()/submitUrl() paths. */
+  readonly discoveryProgress = signal<{ subject: string; done: number; total: number } | null>(null);
+  /** Subjects the requirements page referenced that couldn't be auto-imported (network error, no
+   *  courses found on the guessed URL, etc.) — surfaced on the PROGRAM phase so the user knows what
+   *  to add manually via "add another subject", regardless of whether auto-detect still succeeded
+   *  without them. Cleared on reset() and at the start of every submitRequirementsUrl() call. */
+  readonly unresolvedSubjects = signal<string[]>([]);
+
   /** Every imported subject, in import order — [0] is always the primary/first one. */
   readonly importedSubjects = signal<ImportedSubject[]>([]);
   readonly sourceUrl = computed(() => this.importedSubjects()[0]?.url ?? null);
@@ -198,7 +260,7 @@ export class CatalogImportStore {
 
   open(): void {
     this.reset();
-    this.phase.set('URL');
+    this.phase.set('REQUIREMENTS_URL');
     this.trigger.open();
   }
 
@@ -217,6 +279,9 @@ export class CatalogImportStore {
     this.urlInput.set('');
     this.error.set(null);
     this.progress.set(null);
+    this.requirementsUrlInput.set('');
+    this.discoveryProgress.set(null);
+    this.unresolvedSubjects.set([]);
     this.importedSubjects.set([]);
     this.addSubjectInput.set('');
     this.addSubjectError.set(null);
@@ -227,6 +292,143 @@ export class CatalogImportStore {
     this.autoDetectPhase.set('IDLE');
     this.autoDetectError.set(null);
     this.parseCache = createInMemoryParseCache();
+  }
+
+  setRequirementsUrlInput(value: string): void {
+    this.requirementsUrlInput.set(value);
+  }
+
+  /** Escape hatch off the requirements-first entry screen: falls through to the legacy
+   *  catalog-first flow (paste a course-description URL, then optionally auto-detect or use the
+   *  manual picker) for schools whose requirements page can't be found or doesn't parse. */
+  switchToManualEntry(): void {
+    this.error.set(null);
+    this.phase.set('URL');
+  }
+
+  /** Requirements-first import: paste the degree-requirements/curriculum URL first, discover every
+   *  subject it references (deterministically from the extracted rows when possible, via
+   *  discover-subjects.ts's HTML fallback otherwise), auto-fetch each of those subjects' course
+   *  pages, then structure the Program against the now-complete course set. Any failure here — the
+   *  requirements page itself, or every discovered subject failing to import — returns to
+   *  REQUIREMENTS_URL; a failure once courses are already known (the parseProgram/validateProgram
+   *  step) instead lands on PROGRAM with those courses populated, same safety net as
+   *  tryAutoDetectProgram() below. */
+  async submitRequirementsUrl(): Promise<void> {
+    const trimmed = this.requirementsUrlInput().trim();
+    const recognized = recognizeCatalogHost(trimmed);
+    if (!recognized.ok) {
+      this.error.set({ code: 'BAD_URL', message: requirementsUrlRejectionMessage(recognized.reason) });
+      return;
+    }
+
+    this.error.set(null);
+    this.unresolvedSubjects.set([]);
+    this.phase.set('FETCHING_REQUIREMENTS');
+
+    let html: string;
+    try {
+      html = await this.client.fetchCatalogHtml(trimmed);
+    } catch (err) {
+      this.error.set(this.toImportError(err));
+      this.phase.set('REQUIREMENTS_URL');
+      return;
+    }
+
+    this.phase.set('EXTRACTING_REQUIREMENTS');
+    const rows = extractProgramRowsFromHtml(html);
+    const candidateSubjects = rows.length > 0 ? subjectsFromRows(rows) : subjectsFromHtml(html);
+
+    if (candidateSubjects.length === 0) {
+      this.error.set({
+        code: 'EXTRACT_EMPTY',
+        message: "Couldn't find any course references on that page — double check it's a degree-requirements or curriculum page, not a course-description page.",
+      });
+      this.phase.set('REQUIREMENTS_URL');
+      return;
+    }
+
+    this.phase.set('DISCOVERING_SUBJECTS');
+    await this.discoverAndImportSubjects(recognized.domain, candidateSubjects);
+
+    if (this.parsedCourses().length === 0) {
+      this.error.set({
+        code: 'EXTRACT_EMPTY',
+        message: "Couldn't automatically import any of this degree's subjects — try starting from a course catalog instead.",
+      });
+      this.phase.set('REQUIREMENTS_URL');
+      return;
+    }
+
+    this.phase.set('PARSING_PROGRAM');
+    const knownCourseIds = [...new Set(this.parsedCourses().map((c) => c.id))];
+    const domain = this.domain() ?? recognized.domain;
+    const subject = this.subject() ?? candidateSubjects[0].toLowerCase();
+
+    let text: string;
+    try {
+      text = await this.client.parseProgram(
+        rows.length > 0
+          ? { domain, subject, knownCourseIds, rows }
+          : { domain, subject, knownCourseIds, html: trimHtmlForModel(html) },
+      );
+    } catch (err) {
+      this.autoDetectError.set(this.toImportError(err).message);
+      this.phase.set('PROGRAM');
+      return;
+    }
+
+    let raw: unknown;
+    try {
+      raw = JSON.parse(stripJsonFences(text));
+    } catch {
+      this.autoDetectError.set('The auto-detected result was malformed — try the builder below instead.');
+      this.phase.set('PROGRAM');
+      return;
+    }
+
+    const result = validateProgram(raw, new Set(knownCourseIds));
+    if (!result.ok) {
+      this.autoDetectError.set(`Auto-detect result failed validation (${result.reason}) — try the builder below instead.`);
+      this.phase.set('PROGRAM');
+      return;
+    }
+
+    this.setProgramDraft(result.program);
+  }
+
+  /** Sequentially fetches/extracts/parses each subject not already imported, up to
+   *  MAX_AUTO_SUBJECTS, appending successes into extractedCourses/parsedCourses/importedSubjects
+   *  exactly like addAnotherSubject() does. A per-subject failure is soft — recorded into
+   *  unresolvedSubjects and skipped, never aborts the loop, since a wrong subject guess (from the
+   *  HTML fallback's looser matching, or a subject page that just doesn't exist on this domain)
+   *  shouldn't block every other subject that *did* resolve. Reuses runImportPipeline unchanged, so
+   *  phase transiently visits FETCHING/EXTRACTING/PARSING during each subject the same way
+   *  addAnotherSubject's calls already do — the UI distinguishes this from that legacy path by
+   *  checking discoveryProgress() is non-null (see catalog-import.ts's loadingLabel). */
+  private async discoverAndImportSubjects(domain: string, subjects: string[]): Promise<void> {
+    const toFetch = subjects
+      .map((s) => s.toLowerCase())
+      .filter((s) => !this.importedSubjects().some((imported) => imported.subject === s))
+      .slice(0, MAX_AUTO_SUBJECTS);
+
+    const unresolved: string[] = [];
+    for (let i = 0; i < toFetch.length; i++) {
+      const subject = toFetch[i];
+      this.discoveryProgress.set({ subject: subject.toUpperCase(), done: i, total: toFetch.length });
+      const url = `https://catalog.${domain}/course-catalog/descriptions/${subject}/`;
+      const result = await this.runImportPipeline(url, domain, subject);
+      if (!result.ok) {
+        unresolved.push(subject.toUpperCase());
+        continue;
+      }
+      this.extractedCourses.set(dedupeById([...this.extractedCourses(), ...result.extracted]));
+      this.parsedCourses.set(dedupeById([...this.parsedCourses(), ...result.courses]));
+      this.importedSubjects.update((prev) => [...prev, result.subject]);
+    }
+
+    this.discoveryProgress.set(null);
+    this.unresolvedSubjects.set(unresolved);
   }
 
   setUrlInput(value: string): void {

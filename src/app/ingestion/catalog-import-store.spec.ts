@@ -56,10 +56,19 @@ describe('CatalogImportStore', () => {
     TestBed.resetTestingModule();
   });
 
-  it('open() enters the URL phase; close()/cancel() reset to IDLE', () => {
+  it('open() enters the REQUIREMENTS_URL phase; close()/cancel() reset to IDLE', () => {
     const { importStore } = setup();
     expect(importStore.phase()).toBe('IDLE');
     importStore.open();
+    expect(importStore.phase()).toBe('REQUIREMENTS_URL');
+    importStore.close();
+    expect(importStore.phase()).toBe('IDLE');
+  });
+
+  it('switchToManualEntry() falls through to the legacy URL phase', () => {
+    const { importStore } = setup();
+    importStore.open();
+    importStore.switchToManualEntry();
     expect(importStore.phase()).toBe('URL');
     importStore.close();
     expect(importStore.phase()).toBe('IDLE');
@@ -68,6 +77,7 @@ describe('CatalogImportStore', () => {
   it('rejects a non-https URL locally without calling the client', async () => {
     const { importStore, client } = setup();
     importStore.open();
+    importStore.switchToManualEntry();
     importStore.setUrlInput('not a url');
     await importStore.submitUrl();
 
@@ -79,6 +89,7 @@ describe('CatalogImportStore', () => {
   it('rejects a well-formed but non-CourseLeaf URL locally', async () => {
     const { importStore, client } = setup();
     importStore.open();
+    importStore.switchToManualEntry();
     importStore.setUrlInput('https://ndsu.edu/admissions/');
     await importStore.submitUrl();
 
@@ -90,6 +101,7 @@ describe('CatalogImportStore', () => {
   it('walks FETCHING -> EXTRACTING -> PARSING -> PROGRAM on a happy path', async () => {
     const { importStore } = setup();
     importStore.open();
+    importStore.switchToManualEntry();
     importStore.setUrlInput('https://catalog.ndsu.edu/course-catalog/descriptions/csci/');
     await importStore.submitUrl();
 
@@ -103,6 +115,7 @@ describe('CatalogImportStore', () => {
   it('reports EXTRACT_EMPTY and returns to URL when the page has no course blocks', async () => {
     const { importStore } = setup({ fetchCatalogHtml: vi.fn(async () => '<html>no courses</html>') });
     importStore.open();
+    importStore.switchToManualEntry();
     importStore.setUrlInput('https://catalog.ndsu.edu/course-catalog/descriptions/csci/');
     await importStore.submitUrl();
 
@@ -117,6 +130,7 @@ describe('CatalogImportStore', () => {
       }),
     });
     importStore.open();
+    importStore.switchToManualEntry();
     importStore.setUrlInput('https://catalog.ndsu.edu/course-catalog/descriptions/csci/');
     await importStore.submitUrl();
 
@@ -131,6 +145,7 @@ describe('CatalogImportStore', () => {
       }),
     });
     importStore.open();
+    importStore.switchToManualEntry();
     importStore.setUrlInput('https://catalog.ndsu.edu/course-catalog/descriptions/csci/');
     await importStore.submitUrl();
 
@@ -141,6 +156,7 @@ describe('CatalogImportStore', () => {
   it('setProgramDraft() enters REVIEW; backToProgram() returns to PROGRAM', async () => {
     const { importStore } = setup();
     importStore.open();
+    importStore.switchToManualEntry();
     importStore.setUrlInput('https://catalog.ndsu.edu/course-catalog/descriptions/csci/');
     await importStore.submitUrl();
 
@@ -155,6 +171,7 @@ describe('CatalogImportStore', () => {
   it('confirmImport() registers the dataset, switches the active school, and resets to IDLE', async () => {
     const { importStore, registry, plannerStore } = setup();
     importStore.open();
+    importStore.switchToManualEntry();
     importStore.setUrlInput('https://catalog.ndsu.edu/course-catalog/descriptions/csci/');
     await importStore.submitUrl();
     importStore.setProgramDraft(fakeProgram('ndsu-csci'));
@@ -175,6 +192,7 @@ describe('CatalogImportStore', () => {
       parsePrereqs: vi.fn(async () => JSON.stringify([])), // every input comes back unmatched -> PREREQ_UNPARSED
     });
     importStore.open();
+    importStore.switchToManualEntry();
     importStore.setUrlInput('https://catalog.ndsu.edu/course-catalog/descriptions/csci/');
     await importStore.submitUrl();
 
@@ -200,6 +218,7 @@ describe('CatalogImportStore', () => {
     it('accumulates a second subject, keeping the primary subject for id/domain/sourceUrl', async () => {
       const { importStore } = setup({ fetchCatalogHtml: fetchByUrl() });
       importStore.open();
+      importStore.switchToManualEntry();
       importStore.setUrlInput(csciUrl);
       await importStore.submitUrl();
       const csciCount = importStore.parsedCourses().length;
@@ -225,6 +244,7 @@ describe('CatalogImportStore', () => {
       const fetchCatalogHtml = fetchByUrl();
       const { importStore } = setup({ fetchCatalogHtml });
       importStore.open();
+      importStore.switchToManualEntry();
       importStore.setUrlInput(csciUrl);
       await importStore.submitUrl();
       fetchCatalogHtml.mockClear();
@@ -241,6 +261,7 @@ describe('CatalogImportStore', () => {
       const fetchCatalogHtml = fetchByUrl();
       const { importStore } = setup({ fetchCatalogHtml });
       importStore.open();
+      importStore.switchToManualEntry();
       importStore.setUrlInput(csciUrl);
       await importStore.submitUrl();
       fetchCatalogHtml.mockClear();
@@ -262,6 +283,7 @@ describe('CatalogImportStore', () => {
         }),
       });
       importStore.open();
+      importStore.switchToManualEntry();
       importStore.setUrlInput(csciUrl);
       await importStore.submitUrl();
       const csciCount = importStore.parsedCourses().length;
@@ -294,6 +316,7 @@ Functions and graphs.<br>
 `;
       const { importStore } = setup({ fetchCatalogHtml: fetchByUrl({ [mathUrl]: duplicateMathHtml }) });
       importStore.open();
+      importStore.switchToManualEntry();
       importStore.setUrlInput(csciUrl);
       await importStore.submitUrl();
       const csciCount = importStore.parsedCourses().length;
@@ -309,6 +332,7 @@ Functions and graphs.<br>
       const parsePrereqs = vi.fn(async (inputs: string[]) => fakeParseResponse(inputs));
       const { importStore } = setup({ fetchCatalogHtml: fetchByUrl(), parsePrereqs });
       importStore.open();
+      importStore.switchToManualEntry();
       importStore.setUrlInput(csciUrl);
       await importStore.submitUrl();
 
@@ -342,6 +366,7 @@ Functions and graphs.<br>
         parseProgram,
       });
       importStore.open();
+      importStore.switchToManualEntry();
       importStore.setUrlInput(csciUrl);
       await importStore.submitUrl();
       importStore.setAddSubjectInput(mathUrl);
@@ -356,6 +381,160 @@ Functions and graphs.<br>
         { kind: 'COURSE', course: 'CSCI 160' },
         { kind: 'COURSE', course: 'MATH 129' },
       ]);
+    });
+  });
+
+  describe('requirements-first import (submitRequirementsUrl)', () => {
+    const curriculumUrl = 'https://catalog.ndsu.edu/curriculum/undergraduate/computer-science-bs-major/';
+    const csciUrl = 'https://catalog.ndsu.edu/course-catalog/descriptions/csci/';
+    const mathUrl = 'https://catalog.ndsu.edu/course-catalog/descriptions/math/';
+    const statUrl = 'https://catalog.ndsu.edu/course-catalog/descriptions/stat/';
+
+    const STAT_SAMPLE_HTML = `
+<div class="courseblock">
+<p class="courseblocktitle"><strong>STAT&nbsp;330.  Introductory Statistics.  3 Credits.</strong></p>
+<p class="courseblockdesc">
+Descriptive and inferential statistics.<br>
+</p>
+</div>
+`;
+
+    // COURSELEAF_MAJOR_TABLE_HTML's rows reference CSCI, MATH, and STAT (confirmed by
+    // discover-subjects.spec.ts) — the same real curriculum-table fixture the legacy
+    // tryAutoDetectProgram tests below use, so this exercises the same deterministic-rows path.
+    function fetchByUrl(overrides: Record<string, string | (() => never)> = {}) {
+      return vi.fn(async (url: string) => {
+        if (url in overrides) {
+          const value = overrides[url];
+          return typeof value === 'function' ? value() : value;
+        }
+        if (url === curriculumUrl) return COURSELEAF_MAJOR_TABLE_HTML;
+        if (url === csciUrl) return COURSELEAF_SAMPLE_HTML;
+        if (url === mathUrl) return COURSELEAF_MATH_SAMPLE_HTML;
+        if (url === statUrl) return STAT_SAMPLE_HTML;
+        throw new Error(`unexpected fetch: ${url}`);
+      });
+    }
+
+    it('discovers every subject the requirements page references, auto-imports each, and lands in REVIEW', async () => {
+      const parseProgram = vi.fn(async (payload: unknown) => {
+        const known = (payload as { knownCourseIds: string[] }).knownCourseIds;
+        expect(known).toEqual(expect.arrayContaining(['CSCI 160', 'MATH 165', 'STAT 330']));
+        return JSON.stringify({
+          id: 'ndsu-csci',
+          institution: 'North Dakota State University',
+          name: 'Computer Science',
+          catalogYear: '2025-2026',
+          degreeType: 'B.S.',
+          minTotalCredits: 120,
+          requirements: [
+            { kind: 'COURSE', course: 'CSCI 160' },
+            { kind: 'COURSE', course: 'MATH 165' },
+            { kind: 'COURSE', course: 'STAT 330' },
+          ],
+        });
+      });
+      const { importStore } = setup({ fetchCatalogHtml: fetchByUrl(), parseProgram });
+
+      importStore.open();
+      expect(importStore.phase()).toBe('REQUIREMENTS_URL');
+      importStore.setRequirementsUrlInput(curriculumUrl);
+      await importStore.submitRequirementsUrl();
+
+      expect(importStore.phase()).toBe('REVIEW');
+      expect(importStore.error()).toBeNull();
+      expect(importStore.unresolvedSubjects()).toEqual([]);
+      expect(importStore.importedSubjects().map((s) => s.subject)).toEqual(['csci', 'math', 'stat']);
+      expect(importStore.programDraft()?.requirements).toEqual([
+        { kind: 'COURSE', course: 'CSCI 160' },
+        { kind: 'COURSE', course: 'MATH 165' },
+        { kind: 'COURSE', course: 'STAT 330' },
+      ]);
+    });
+
+    it('records a subject that fails to auto-import in unresolvedSubjects and still reaches PROGRAM with the rest', async () => {
+      const parseProgram = vi.fn(async () =>
+        JSON.stringify({
+          id: 'ndsu-csci',
+          institution: 'North Dakota State University',
+          name: 'Computer Science',
+          catalogYear: '2025-2026',
+          degreeType: 'B.S.',
+          minTotalCredits: 120,
+          // References a STAT course that never got imported (its fetch fails below) — this is
+          // exactly the failure multi-subject discovery is meant to prevent when it *can* resolve
+          // the subject; here it can't, so validateProgram should still reject it.
+          requirements: [{ kind: 'COURSE', course: 'CSCI 160' }, { kind: 'COURSE', course: 'STAT 330' }],
+        }),
+      );
+      const { importStore } = setup({
+        fetchCatalogHtml: fetchByUrl({
+          [statUrl]: () => {
+            throw new CatalogClientError('NETWORK', 'offline');
+          },
+        }),
+        parseProgram,
+      });
+
+      importStore.open();
+      importStore.setRequirementsUrlInput(curriculumUrl);
+      await importStore.submitRequirementsUrl();
+
+      expect(importStore.phase()).toBe('PROGRAM');
+      expect(importStore.unresolvedSubjects()).toEqual(['STAT']);
+      expect(importStore.autoDetectError()).toContain('validation');
+      expect(importStore.programDraft()).toBeNull();
+      // CSCI and MATH still imported fine despite STAT failing.
+      expect(importStore.importedSubjects().map((s) => s.subject)).toEqual(['csci', 'math']);
+      expect(importStore.parsedCourses().length).toBeGreaterThan(0);
+    });
+
+    it('returns to REQUIREMENTS_URL when every discovered subject fails to import', async () => {
+      const { importStore } = setup({
+        fetchCatalogHtml: fetchByUrl({
+          [csciUrl]: () => {
+            throw new CatalogClientError('NETWORK', 'offline');
+          },
+          [mathUrl]: () => {
+            throw new CatalogClientError('NETWORK', 'offline');
+          },
+          [statUrl]: () => {
+            throw new CatalogClientError('NETWORK', 'offline');
+          },
+        }),
+      });
+
+      importStore.open();
+      importStore.setRequirementsUrlInput(curriculumUrl);
+      await importStore.submitRequirementsUrl();
+
+      expect(importStore.phase()).toBe('REQUIREMENTS_URL');
+      expect(importStore.error()?.code).toBe('EXTRACT_EMPTY');
+      expect(importStore.unresolvedSubjects()).toEqual(['CSCI', 'MATH', 'STAT']);
+    });
+
+    it('returns to REQUIREMENTS_URL when the requirements page references no courses at all', async () => {
+      const { importStore } = setup({
+        fetchCatalogHtml: fetchByUrl({ [curriculumUrl]: '<html>no requirements here</html>' }),
+      });
+
+      importStore.open();
+      importStore.setRequirementsUrlInput(curriculumUrl);
+      await importStore.submitRequirementsUrl();
+
+      expect(importStore.phase()).toBe('REQUIREMENTS_URL');
+      expect(importStore.error()?.code).toBe('EXTRACT_EMPTY');
+    });
+
+    it('rejects a non-https requirements URL locally without calling the client', async () => {
+      const { importStore, client } = setup();
+      importStore.open();
+      importStore.setRequirementsUrlInput('not a url');
+      await importStore.submitRequirementsUrl();
+
+      expect(importStore.error()).toEqual({ code: 'BAD_URL', message: expect.stringContaining('https://') });
+      expect(importStore.phase()).toBe('REQUIREMENTS_URL');
+      expect(client.fetchCatalogHtml).not.toHaveBeenCalled();
     });
   });
 
@@ -376,6 +555,7 @@ Functions and graphs.<br>
 
     async function openAndFetchCourses(importStore: CatalogImportStore) {
       importStore.open();
+      importStore.switchToManualEntry();
       importStore.setUrlInput('https://catalog.ndsu.edu/course-catalog/descriptions/csci/');
       await importStore.submitUrl();
     }
