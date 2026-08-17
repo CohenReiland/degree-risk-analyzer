@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { extractProgramRowsFromHtml } from './extract-program';
+import { extractDegreeMetaFromHtml, extractProgramRowsFromHtml } from './extract-program';
 import { COURSELEAF_GENED_TABLE_HTML, COURSELEAF_MAJOR_TABLE_HTML } from './testing/courseleaf-program-sample';
 
 describe('extractProgramRowsFromHtml', () => {
@@ -64,5 +64,27 @@ describe('extractProgramRowsFromHtml', () => {
     const html = `<table class="sc_courselist"><tr><td class="codecol"><a href="/search/?P=ECE%20211" class="bubblelink code">ECE 211</a></td><td>Circuit Analysis I</td><td class="hourscol">4</td></tr></table>`;
     const rows = extractProgramRowsFromHtml(html);
     expect(rows).toEqual([{ kind: 'COURSE', text: 'ECE 211 Circuit Analysis I 4', options: [['ECE 211']], credits: 4 }]);
+  });
+});
+
+describe('extractDegreeMetaFromHtml', () => {
+  it('extracts degree type and minimum credits from the page header pre block', () => {
+    // Real markup from NDSU's live Computer Engineering curriculum page — a standard CourseLeaf
+    // program-header block, separate from any sc_courselist table.
+    const html = '<pre><strong>Degree Type: B.S.Cpr.E\nMinimum Credits Required: 126</strong></pre>';
+    expect(extractDegreeMetaFromHtml(html)).toEqual({ degreeType: 'B.S.Cpr.E', minTotalCredits: 126 });
+  });
+
+  it('returns nulls when no pre block is present', () => {
+    expect(extractDegreeMetaFromHtml('<html><body>no header block here</body></html>')).toEqual({
+      degreeType: null,
+      minTotalCredits: null,
+    });
+  });
+
+  it('skips an unrelated pre block and finds the one with Minimum Credits Required', () => {
+    const html =
+      '<pre>some unrelated code sample</pre><p>...</p><pre><strong>Degree Type: B.S.\nMinimum Credits Required: 120</strong></pre>';
+    expect(extractDegreeMetaFromHtml(html)).toEqual({ degreeType: 'B.S.', minTotalCredits: 120 });
   });
 });

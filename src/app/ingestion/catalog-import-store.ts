@@ -36,7 +36,12 @@ import { recognizeCatalogHost, recognizeCatalogUrl } from './catalog-url';
 import { derivePresets } from './derive-presets';
 import { subjectsFromHtml, subjectsFromRows } from './discover-subjects';
 import { extractCoursesFromHtml, type ExtractedCourse } from './extract-courses';
-import { extractProgramRowsFromHtml } from './extract-program';
+import {
+  extractDegreeMetaFromHtml,
+  extractProgramRowsFromHtml,
+  type ExtractedDegreeMeta,
+  type ExtractedRequirementRow,
+} from './extract-program';
 import { extractedToCourse } from './build-course';
 import {
   createInMemoryParseCache,
@@ -201,6 +206,56 @@ export class CatalogImportStore {
    *  without them. Cleared on reset() and at the start of every submitRequirementsUrl() call. */
   readonly unresolvedSubjects = signal<string[]>([]);
 
+  /** Deterministically-extracted requirement rows from the most recent requirements-first parse
+   *  attempt (extract-program.ts) — kept around so a later-added subject can retry the LLM
+   *  structuring step (see addAnotherSubject()) without re-fetching the requirements page, and so
+   *  the manual requirement-picker fallback can seed its default selection/credit total from the
+   *  same deterministic data even when the LLM step never succeeds. Empty for the legacy
+   *  catalog-first flow (submitUrl()), which never extracts rows at all. Cleared on reset(). */
+  readonly requirementRows = signal<ExtractedRequirementRow[]>([]);
+  /** Raw requirements-page HTML, held only for a parseProgram retry in html-mode (when rows() was
+   *  empty on the original attempt) — never rendered, never read by the UI. Cleared on reset(). */
+  private pendingRequirementsHtml: string | null = null;
+
+  /** The requirements page's own declared "Degree Type" / "Minimum Credits Required" (extract-
+   *  program.ts's extractDegreeMetaFromHtml), when present — the authoritative source for
+   *  suggestedTotalCredits below and for overriding an LLM-produced minTotalCredits, both of which
+   *  would otherwise fall back to summing SUBTOTAL rows across tables (double-counts credits that
+   *  satisfy both a gen-ed category and a major requirement). null fields mean "not on this page."
+   *  Cleared on reset(). */
+  readonly degreeMeta = signal<ExtractedDegreeMeta>({ degreeType: null, minTotalCredits: null });
+
+  /** Which course ids the requirements page actually requires, seeded from requirementRows() for
+   *  RequirementPicker's default selection — null means "no deterministic data available," which
+   *  keeps the picker's original select-everything default. A COURSE row with 2+ options is an
+   *  OR-choice; the picker is a flat checklist with no OR concept, so only the first-listed
+   *  alternative is pre-selected (avoids double-counting credits) — the student can still check the
+   *  others by hand. */
+  readonly requiredCourseIds = computed<string[] | null>(() => {
+    const ids = new Set<string>();
+    for (const row of this.requirementRows()) {
+      if (row.kind === 'COURSE' && row.options && row.options.length > 0) {
+        for (const id of row.options[0]) ids.add(id);
+      }
+    }
+    return ids.size > 0 ? [...ids] : null;
+  });
+
+  /** Seeds RequirementPicker's total-credits field: prefers the page's own authoritative
+   *  "Minimum Credits Required" (degreeMeta above) when present, since it's already the school's
+   *  real total; only falls back to summing SUBTOTAL rows across tables (which can overcount, see
+   *  degreeMeta's doc comment) when that authoritative figure isn't on the page. null when neither
+   *  source has anything. */
+  readonly suggestedTotalCredits = computed<number | null>(() => {
+    const authoritative = this.degreeMeta().minTotalCredits;
+    if (authoritative !== null) return authoritative;
+
+    const subtotals = this.requirementRows()
+      .filter((r) => r.kind === 'SUBTOTAL' && r.credits != null)
+      .map((r) => r.credits as number);
+    return subtotals.length > 0 ? subtotals.reduce((sum, c) => sum + c, 0) : null;
+  });
+
   /** Every imported subject, in import order — [0] is always the primary/first one. */
   readonly importedSubjects = signal<ImportedSubject[]>([]);
   readonly sourceUrl = computed(() => this.importedSubjects()[0]?.url ?? null);
@@ -282,6 +337,9 @@ export class CatalogImportStore {
     this.requirementsUrlInput.set('');
     this.discoveryProgress.set(null);
     this.unresolvedSubjects.set([]);
+    this.requirementRows.set([]);
+    this.pendingRequirementsHtml = null;
+    this.degreeMeta.set({ degreeType: null, minTotalCredits: null });
     this.importedSubjects.set([]);
     this.addSubjectInput.set('');
     this.addSubjectError.set(null);
@@ -324,6 +382,9 @@ export class CatalogImportStore {
 
     this.error.set(null);
     this.unresolvedSubjects.set([]);
+    this.requirementRows.set([]);
+    this.pendingRequirementsHtml = null;
+    this.degreeMeta.set({ degreeType: null, minTotalCredits: null });
     this.phase.set('FETCHING_REQUIREMENTS');
 
     let html: string;
@@ -348,6 +409,10 @@ export class CatalogImportStore {
       return;
     }
 
+    this.requirementRows.set(rows);
+    this.pendingRequirementsHtml = html;
+    this.degreeMeta.set(extractDegreeMetaFromHtml(html));
+
     this.phase.set('DISCOVERING_SUBJECTS');
     await this.discoverAndImportSubjects(recognized.domain, candidateSubjects);
 
@@ -360,10 +425,25 @@ export class CatalogImportStore {
       return;
     }
 
-    this.phase.set('PARSING_PROGRAM');
-    const knownCourseIds = [...new Set(this.parsedCourses().map((c) => c.id))];
     const domain = this.domain() ?? recognized.domain;
     const subject = this.subject() ?? candidateSubjects[0].toLowerCase();
+    await this.attemptParseProgram(domain, subject, rows, html);
+  }
+
+  /** Runs the parseProgram -> validate -> setProgramDraft tail shared by submitRequirementsUrl()
+   *  (the initial attempt) and addAnotherSubject() (a retry once a missing subject's courses fill
+   *  in a course id the first attempt didn't know about yet). Recomputes knownCourseIds fresh from
+   *  parsedCourses() on every call, since that list can grow between attempts. On any failure sets
+   *  autoDetectError and falls back to phase PROGRAM, same behavior as before this was extracted;
+   *  returns whether it succeeded so callers can decide what to do next. */
+  private async attemptParseProgram(
+    domain: string,
+    subject: string,
+    rows: ExtractedRequirementRow[],
+    html: string,
+  ): Promise<boolean> {
+    this.phase.set('PARSING_PROGRAM');
+    const knownCourseIds = [...new Set(this.parsedCourses().map((c) => c.id))];
 
     let text: string;
     try {
@@ -375,7 +455,7 @@ export class CatalogImportStore {
     } catch (err) {
       this.autoDetectError.set(this.toImportError(err).message);
       this.phase.set('PROGRAM');
-      return;
+      return false;
     }
 
     let raw: unknown;
@@ -384,17 +464,24 @@ export class CatalogImportStore {
     } catch {
       this.autoDetectError.set('The auto-detected result was malformed — try the builder below instead.');
       this.phase.set('PROGRAM');
-      return;
+      return false;
     }
 
     const result = validateProgram(raw, new Set(knownCourseIds));
     if (!result.ok) {
       this.autoDetectError.set(`Auto-detect result failed validation (${result.reason}) — try the builder below instead.`);
       this.phase.set('PROGRAM');
-      return;
+      return false;
     }
 
-    this.setProgramDraft(result.program);
+    // The LLM sees the same SUBTOTAL rows the deterministic fallback does and can make the same
+    // overcounting mistake (see suggestedTotalCredits' doc comment) — override with the page's own
+    // authoritative figure whenever one was found, rather than trusting the model's arithmetic.
+    const authoritativeCredits = this.degreeMeta().minTotalCredits;
+    const program =
+      authoritativeCredits !== null ? { ...result.program, minTotalCredits: authoritativeCredits } : result.program;
+    this.setProgramDraft(program);
+    return true;
   }
 
   /** Sequentially fetches/extracts/parses each subject not already imported, up to
@@ -465,7 +552,16 @@ export class CatalogImportStore {
    *  CS degree requires but that only lives on the math subject's own course-description page.
    *  Same FETCHING/EXTRACTING/PARSING pipeline as the first subject, just appended rather than
    *  replacing, and any failure returns to PROGRAM (not URL) since the first subject's import is
-   *  already complete and shouldn't be disturbed. */
+   *  already complete and shouldn't be disturbed.
+   *
+   *  If this subject was previously unresolved (the requirements-first flow's auto-discovery
+   *  couldn't fetch it), a successful add here clears it from unresolvedSubjects — otherwise the
+   *  PROGRAM screen's "couldn't automatically import" banner would keep reporting a failure that's
+   *  now fixed. And if this session came from the requirements-first flow and doesn't have a
+   *  Program yet, this retries attemptParseProgram() with the now-larger course set: the original
+   *  auto-detect attempt most likely failed *because* this subject's courses were missing (an
+   *  unknown-course-id validation failure), so adding them is very likely to make it succeed this
+   *  time, jumping straight to REVIEW instead of leaving the user on the manual picker forever. */
   async addAnotherSubject(): Promise<void> {
     const trimmed = this.addSubjectInput().trim();
     const recognized = recognizeCatalogUrl(trimmed);
@@ -497,7 +593,17 @@ export class CatalogImportStore {
     this.extractedCourses.set(dedupeById([...this.extractedCourses(), ...result.extracted]));
     this.parsedCourses.set(dedupeById([...this.parsedCourses(), ...result.courses]));
     this.importedSubjects.update((prev) => [...prev, result.subject]);
+    this.unresolvedSubjects.update((prev) => prev.filter((s) => s !== recognized.subject.toUpperCase()));
     this.addSubjectInput.set('');
+
+    const pendingHtml = this.pendingRequirementsHtml;
+    if (pendingHtml !== null && !this.programDraft()) {
+      const domain = this.domain() ?? recognized.domain;
+      const subject = this.subject() ?? recognized.subject;
+      await this.attemptParseProgram(domain, subject, this.requirementRows(), pendingHtml);
+      return;
+    }
+
     this.phase.set('PROGRAM');
   }
 
@@ -589,6 +695,7 @@ export class CatalogImportStore {
     try {
       const html = await this.client.fetchCatalogHtml(url);
       const rows = extractProgramRowsFromHtml(html);
+      const degreeMeta = extractDegreeMetaFromHtml(html);
       const knownCourseIds = [...new Set(this.parsedCourses().map((c) => c.id))];
       const domain = this.domain() ?? '';
       const subject = this.subject() ?? '';
@@ -611,8 +718,12 @@ export class CatalogImportStore {
         throw new Error(`Auto-detect result failed validation (${result.reason}) — try the builder below instead.`);
       }
 
+      const program =
+        degreeMeta.minTotalCredits !== null
+          ? { ...result.program, minTotalCredits: degreeMeta.minTotalCredits }
+          : result.program;
       this.autoDetectPhase.set('IDLE');
-      this.setProgramDraft(result.program);
+      this.setProgramDraft(program);
     } catch (err) {
       this.autoDetectPhase.set('ERROR');
       if (err instanceof CatalogClientError && err.code === 'BLOCKED_URL') {

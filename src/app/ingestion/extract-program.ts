@@ -28,6 +28,11 @@
  * rather than trusted blindly like Stage 0's course extractor is.
  */
 
+export interface ExtractedDegreeMeta {
+  degreeType: string | null;
+  minTotalCredits: number | null;
+}
+
 export type RequirementRowKind = 'HEADER' | 'COURSE' | 'CATEGORY' | 'SUBTOTAL';
 
 export interface ExtractedRequirementRow {
@@ -52,6 +57,9 @@ const CLASS_RE = /class="([^"]*)"/;
 const CODE_RE = /class="bubblelink code"[^>]*>([A-Z]{2,5})(?:&nbsp;|\s)+(\d{3}[A-Z]?)</gi;
 const HOURS_RE = /class="hourscol"[^>]*>([^<]*)</i;
 const COMMENT_RE = /class="courselistcomment[^"]*"[^>]*>([^<]*)</i;
+const PRE_RE = /<pre>([\s\S]*?)<\/pre>/gi;
+const DEGREE_TYPE_RE = /Degree Type:\s*([^\n<]+)/i;
+const MIN_CREDITS_RE = /Minimum Credits Required:\s*(\d+)/i;
 
 /** Exported for discover-subjects.ts's raw-HTML fallback, which needs the same tag/entity
  *  stripping to scan free-form page text for course-code-shaped tokens. */
@@ -129,4 +137,29 @@ export function extractProgramRowsFromHtml(html: string): ExtractedRequirementRo
   }
 
   return rows;
+}
+
+/**
+ * Pulls the page's own "Degree Type: X / Minimum Credits Required: N" block when present — a
+ * standard CourseLeaf program-header block (verified against several live NDSU curriculum pages:
+ * Computer Engineering, Computer Science B.S., Data Science), rendered as a single
+ * `<pre><strong>...</strong></pre>` outside any `sc_courselist` table. This is the authoritative
+ * total-credits figure for the degree; summing the page's per-table SUBTOTAL rows instead (the
+ * only fallback when this block is absent) overcounts whenever a course satisfies both a gen-ed
+ * category and a major requirement, since CourseLeaf tables don't dedupe across each other.
+ * Scans every `<pre>` block for one containing "Minimum Credits Required" rather than assuming
+ * it's the first `<pre>` on the page, since an unrelated `<pre>` (e.g. in program notes) could
+ * otherwise be picked up instead.
+ */
+export function extractDegreeMetaFromHtml(html: string): ExtractedDegreeMeta {
+  const preRe = new RegExp(PRE_RE.source, 'gi');
+  let match: RegExpExecArray | null;
+  while ((match = preRe.exec(html))) {
+    const block = match[1];
+    if (!MIN_CREDITS_RE.test(block)) continue;
+    const degreeType = DEGREE_TYPE_RE.exec(block)?.[1]?.trim() ?? null;
+    const creditsText = MIN_CREDITS_RE.exec(block)?.[1];
+    return { degreeType, minTotalCredits: creditsText ? parseInt(creditsText, 10) : null };
+  }
+  return { degreeType: null, minTotalCredits: null };
 }

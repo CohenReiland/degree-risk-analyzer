@@ -150,6 +150,8 @@
           [courses]="store.parsedCourses()"
           [suggestedId]="store.suggestedId()"
           [domain]="store.domain()"
+          [requiredIds]="store.requiredCourseIds()"
+          [suggestedCredits]="store.suggestedTotalCredits()"
           (built)="onProgramBuilt($event)"
         />
 

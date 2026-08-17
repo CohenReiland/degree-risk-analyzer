@@ -296,6 +296,86 @@ An introduction to statistical methods, including estimation and hypothesis test
   expect(errors, `console errors:\n${errors.join('\n')}`).toEqual([]);
 });
 
+test('requirements-first import: a subject that fails to auto-import can be added manually, clearing the banner and finishing automatically', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  page.on('pageerror', (err) => errors.push(err.message));
+
+  await mockRelays(page);
+
+  const curriculumUrl = 'https://catalog.example.edu/curriculum/undergraduate/computer-science-bs/';
+  const mathUrl = 'https://catalog.example.edu/course-catalog/descriptions/math/';
+  const statUrl = 'https://catalog.example.edu/course-catalog/descriptions/stat/';
+  const statSampleHtml = `
+<div class="courseblock">
+<p class="courseblocktitle"><strong>STAT&nbsp;330.  Introductory Statistics.  3 Credits.</strong></p>
+<p class="courseblockdesc">
+An introduction to statistical methods, including estimation and hypothesis testing.<br>
+</p>
+</div>
+`;
+
+  // STAT's guessed URL doesn't have any courses on it the first time (the reported bug's trigger —
+  // a subject discovery guess that lands on the wrong page), then succeeds once the user adds the
+  // right URL manually below. A 200 with no course blocks, not an HTTP error status, so this stays
+  // a clean app-level failure — an actual non-2xx response logs its own browser-level "Failed to
+  // load resource" console message that has nothing to do with app correctness.
+  let statShouldFail = true;
+  await page.route('**/api/fetch-catalog**', (route: Route) => {
+    const requested = new URL(route.request().url()).searchParams.get('url') ?? '';
+    if (requested === curriculumUrl) return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_MAJOR_TABLE_HTML });
+    if (requested === mathUrl) return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_MATH_SAMPLE_HTML });
+    if (requested === statUrl) {
+      if (statShouldFail) return route.fulfill({ status: 200, contentType: 'text/plain', body: '<html>no courses here</html>' });
+      return route.fulfill({ status: 200, contentType: 'text/plain', body: statSampleHtml });
+    }
+    return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_SAMPLE_HTML });
+  });
+
+  await page.route('**/api/parse-program', async (route: Route) => {
+    const program = {
+      id: 'example-csci',
+      institution: 'Example University',
+      name: 'Computer Science',
+      catalogYear: '2025-2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 120,
+      // References a STAT course, so auto-detect keeps failing (unknown course id) for as long as
+      // STAT hasn't imported yet — exactly what makes the picker fall back to manual entry.
+      requirements: [
+        { kind: 'COURSE', course: 'CSCI 160' },
+        { kind: 'COURSE', course: 'MATH 165' },
+        { kind: 'COURSE', course: 'STAT 330' },
+      ],
+    };
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ text: JSON.stringify(program) }) });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: /NDSU Computer Science/ }).click();
+  await page.getByRole('button', { name: 'Add a school from its catalog URL…' }).click();
+
+  await expect(page.getByRole('dialog', { name: 'Add a school' })).toBeVisible();
+  await page.getByPlaceholder('https://catalog.yourschool.edu/curriculum/undergraduate/your-program/').fill(curriculumUrl);
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  await expect(page.getByText(/Couldn't automatically import: STAT/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/courses found under CSCI, MATH\./)).toBeVisible();
+
+  statShouldFail = false;
+  await page.getByPlaceholder('https://catalog.yourschool.edu/course-catalog/descriptions/math/').fill(statUrl);
+  await page.getByRole('button', { name: 'Add subject' }).click();
+
+  // The stale banner is gone and the dialog jumped straight to REVIEW on its own — no manual
+  // picker work, no "Try auto-detect" click needed.
+  await expect(page.getByText(/Couldn't automatically import/)).not.toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Example University — Computer Science (B.S.)')).toBeVisible({ timeout: 20_000 });
+
+  expect(errors, `console errors:\n${errors.join('\n')}`).toEqual([]);
+});
+
 test('Escape closes the dialog without importing anything', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /NDSU Computer Science/ }).click();

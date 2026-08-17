@@ -33,6 +33,11 @@
   box-shadow: var(--focus-ring);
 }
 
+.field-hint {
+  font: var(--text-caption);
+  color: var(--muted-2);
+}
+
 .course-select-header {
   display: flex;
   align-items: baseline;

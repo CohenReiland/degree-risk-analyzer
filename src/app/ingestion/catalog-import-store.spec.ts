@@ -536,6 +536,168 @@ Descriptive and inferential statistics.<br>
       expect(importStore.phase()).toBe('REQUIREMENTS_URL');
       expect(client.fetchCatalogHtml).not.toHaveBeenCalled();
     });
+
+    it('exposes deterministic requiredCourseIds/suggestedTotalCredits for the picker to seed from', async () => {
+      const { importStore } = setup({
+        fetchCatalogHtml: fetchByUrl(),
+        parseProgram: vi.fn(async () => {
+          throw new CatalogClientError('SERVER', 'not exercised by this test');
+        }),
+      });
+
+      importStore.open();
+      importStore.setRequirementsUrlInput(curriculumUrl);
+      await importStore.submitRequirementsUrl();
+
+      // COURSELEAF_MAJOR_TABLE_HTML's four COURSE rows, each taking the first listed alternative
+      // (CSCI 160's "or CSCI 227 & CSCI 228" and STAT 368's "or STAT 330 & STAT 331" are skipped),
+      // plus its one SUBTOTAL row ("Total Credits 73-77" -> 73).
+      expect(importStore.requiredCourseIds()).toEqual(['CSCI 160', 'CSCI 161', 'MATH 165', 'STAT 368']);
+      expect(importStore.suggestedTotalCredits()).toBe(73);
+    });
+
+    it("prefers the page's own authoritative Minimum Credits Required over summing SUBTOTAL rows", async () => {
+      // The reported bug: NDSU Computer Engineering's page sums to 146 across its gen-ed (39) and
+      // major-requirements (107) tables' own SUBTOTAL footers, but those double-count credits that
+      // satisfy both a gen-ed category and a major requirement — the page's own header block states
+      // the real total (126) directly.
+      const htmlWithDegreeMeta =
+        COURSELEAF_MAJOR_TABLE_HTML + '<pre><strong>Degree Type: B.S.Cpr.E\nMinimum Credits Required: 126</strong></pre>';
+      const { importStore } = setup({
+        fetchCatalogHtml: fetchByUrl({ [curriculumUrl]: htmlWithDegreeMeta }),
+        parseProgram: vi.fn(async () => {
+          throw new CatalogClientError('SERVER', 'not exercised by this test');
+        }),
+      });
+
+      importStore.open();
+      importStore.setRequirementsUrlInput(curriculumUrl);
+      await importStore.submitRequirementsUrl();
+
+      expect(importStore.suggestedTotalCredits()).toBe(126);
+    });
+
+    it("overrides an LLM-produced minTotalCredits with the page's authoritative figure when they disagree", async () => {
+      const htmlWithDegreeMeta =
+        COURSELEAF_MAJOR_TABLE_HTML + '<pre><strong>Degree Type: B.S.Cpr.E\nMinimum Credits Required: 126</strong></pre>';
+      const parseProgram = vi.fn(async () =>
+        JSON.stringify({
+          id: 'ndsu-csci',
+          institution: 'North Dakota State University',
+          name: 'Computer Science',
+          catalogYear: '2025-2026',
+          degreeType: 'B.S.',
+          minTotalCredits: 146, // the same overcounting mistake the deterministic fallback would make
+          requirements: [{ kind: 'COURSE', course: 'CSCI 160' }],
+        }),
+      );
+      const { importStore } = setup({
+        fetchCatalogHtml: fetchByUrl({ [curriculumUrl]: htmlWithDegreeMeta }),
+        parseProgram,
+      });
+
+      importStore.open();
+      importStore.setRequirementsUrlInput(curriculumUrl);
+      await importStore.submitRequirementsUrl();
+
+      expect(importStore.phase()).toBe('REVIEW');
+      expect(importStore.programDraft()?.minTotalCredits).toBe(126);
+    });
+
+    it('the reported bug: adding a subject that previously failed to auto-import clears the stale banner and retries straight into REVIEW', async () => {
+      let statShouldFail = true;
+      const parseProgram = vi.fn(async () =>
+        JSON.stringify({
+          id: 'ndsu-csci',
+          institution: 'North Dakota State University',
+          name: 'Computer Science',
+          catalogYear: '2025-2026',
+          degreeType: 'B.S.',
+          minTotalCredits: 120,
+          requirements: [{ kind: 'COURSE', course: 'CSCI 160' }, { kind: 'COURSE', course: 'STAT 330' }],
+        }),
+      );
+      const { importStore } = setup({
+        fetchCatalogHtml: vi.fn(async (url: string) => {
+          if (url === curriculumUrl) return COURSELEAF_MAJOR_TABLE_HTML;
+          if (url === csciUrl) return COURSELEAF_SAMPLE_HTML;
+          if (url === mathUrl) return COURSELEAF_MATH_SAMPLE_HTML;
+          if (url === statUrl) {
+            if (statShouldFail) throw new CatalogClientError('NETWORK', 'offline');
+            return STAT_SAMPLE_HTML;
+          }
+          throw new Error(`unexpected fetch: ${url}`);
+        }),
+        parseProgram,
+      });
+
+      importStore.open();
+      importStore.setRequirementsUrlInput(curriculumUrl);
+      await importStore.submitRequirementsUrl();
+
+      // Matches the reported bug exactly: STAT failed to auto-import, but CSCI/MATH succeeding
+      // means the flow still reaches the LLM step, which references a STAT course anyway and gets
+      // rejected for it — landing on the manual picker with a "couldn't import STAT" banner.
+      expect(importStore.phase()).toBe('PROGRAM');
+      expect(importStore.unresolvedSubjects()).toEqual(['STAT']);
+      expect(importStore.programDraft()).toBeNull();
+
+      statShouldFail = false;
+      importStore.setAddSubjectInput(statUrl);
+      await importStore.addAnotherSubject();
+
+      expect(importStore.unresolvedSubjects()).toEqual([]);
+      expect(importStore.phase()).toBe('REVIEW');
+      expect(importStore.programDraft()?.requirements).toEqual([
+        { kind: 'COURSE', course: 'CSCI 160' },
+        { kind: 'COURSE', course: 'STAT 330' },
+      ]);
+    });
+
+    it('clears the banner for the added subject even when the retry still fails for an unrelated reason', async () => {
+      let statShouldFail = true;
+      const parseProgram = vi.fn(async () =>
+        JSON.stringify({
+          id: 'ndsu-csci',
+          institution: 'North Dakota State University',
+          name: 'Computer Science',
+          catalogYear: '2025-2026',
+          degreeType: 'B.S.',
+          minTotalCredits: 120,
+          // Still references a course nothing ever imports -> validation keeps failing even once
+          // STAT is added, so this exercises the "retry attempted, still failed" branch.
+          requirements: [{ kind: 'COURSE', course: 'CSCI 160' }, { kind: 'COURSE', course: 'ENGL 110' }],
+        }),
+      );
+      const { importStore } = setup({
+        fetchCatalogHtml: vi.fn(async (url: string) => {
+          if (url === curriculumUrl) return COURSELEAF_MAJOR_TABLE_HTML;
+          if (url === csciUrl) return COURSELEAF_SAMPLE_HTML;
+          if (url === mathUrl) return COURSELEAF_MATH_SAMPLE_HTML;
+          if (url === statUrl) {
+            if (statShouldFail) throw new CatalogClientError('NETWORK', 'offline');
+            return STAT_SAMPLE_HTML;
+          }
+          throw new Error(`unexpected fetch: ${url}`);
+        }),
+        parseProgram,
+      });
+
+      importStore.open();
+      importStore.setRequirementsUrlInput(curriculumUrl);
+      await importStore.submitRequirementsUrl();
+      expect(importStore.unresolvedSubjects()).toEqual(['STAT']);
+
+      statShouldFail = false;
+      importStore.setAddSubjectInput(statUrl);
+      await importStore.addAnotherSubject();
+
+      expect(importStore.unresolvedSubjects()).toEqual([]);
+      expect(importStore.phase()).toBe('PROGRAM');
+      expect(importStore.programDraft()).toBeNull();
+      expect(importStore.autoDetectError()).toContain('validation');
+      expect(importStore.importedSubjects().map((s) => s.subject)).toEqual(['csci', 'math', 'stat']);
+    });
   });
 
   describe('tryAutoDetectProgram (Stage 4 E2, stretch)', () => {
