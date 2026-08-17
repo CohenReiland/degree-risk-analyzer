@@ -17,6 +17,11 @@ describe('extractProgramRowsFromHtml', () => {
     expect(categories.some((c) => c.text.includes('Category I'))).toBe(false);
     expect(categories.some((c) => c.text.includes('Category L'))).toBe(false);
 
+    // A row with an hourscol of literally "0" (an overlap/footnote row) is equally not a real
+    // requirement — validate-program.ts's schema rejects any CREDIT_BUCKET with credits <= 0, so
+    // letting one through here would tank auto-detect for the whole page over one footnote row.
+    expect(categories.some((c) => c.text.includes('Overlap note'))).toBe(false);
+
     const subtotal = rows.find((r) => r.kind === 'SUBTOTAL');
     expect(subtotal).toEqual({ kind: 'SUBTOTAL', text: 'Total Credits 39', credits: 39 });
   });

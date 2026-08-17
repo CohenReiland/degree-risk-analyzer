@@ -54,7 +54,12 @@ const CLASS_RE = /class="([^"]*)"/;
 // separate decode step. Verified against a real, live CourseLeaf curriculum page that only ever
 // emits the raw byte (NDSU's Computer Engineering major) — the entity-only version of this regex
 // matched zero course codes on that page.
-const CODE_RE = /class="bubblelink code"[^>]*>([A-Z]{2,5})(?:&nbsp;|\s)+(\d{3}[A-Z]?)</gi;
+// Course numbers aren't always 3 digits — University of Idaho's curriculum pages use 4-digit
+// numbers ("CS 1120"), found during multi-school requirements-first validation; the 3-digit-only
+// version matched zero rows on that school's page (extractProgramRowsFromHtml silently returning
+// empty, same failure mode as an unsupported table shape). Matches extract-courses.ts's
+// TITLE_RE_PARENS, which already tolerates both digit counts for course-description pages.
+const CODE_RE = /class="bubblelink code"[^>]*>([A-Z]{2,5})(?:&nbsp;|\s)+(\d{3,4}[A-Z]?)</gi;
 const HOURS_RE = /class="hourscol"[^>]*>([^<]*)</i;
 const COMMENT_RE = /class="courselistcomment[^"]*"[^>]*>([^<]*)</i;
 const PRE_RE = /<pre>([\s\S]*?)<\/pre>/gi;
@@ -130,7 +135,12 @@ export function extractProgramRowsFromHtml(html: string): ExtractedRequirementRo
       currentCourseRow = null;
       const comment = COMMENT_RE.exec(body)?.[1]?.trim();
       const credits = parseCredits(body);
-      if (comment && credits !== null) {
+      // A CATEGORY row with an hourscol of literally "0" is a footnote/overlap note (found on
+      // Oklahoma State's CS requirements page: "Courses designated (Q), (H), (N), (S), (D), (G),
+      // or (F)", crediting courses already counted elsewhere), not a real schedulable requirement —
+      // passing it through produced a Program-schema-invalid CREDIT_BUCKET (validate-program.ts
+      // requires credits > 0), tanking auto-detect for the whole page over one footnote row.
+      if (comment && credits !== null && credits > 0) {
         rows.push({ kind: 'CATEGORY', text: comment, credits });
       }
     }
