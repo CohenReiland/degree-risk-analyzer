@@ -13,18 +13,36 @@
  * parse/validate module with it so an offline-ingested school and a live-imported one never
  * disagree on how a page gets turned into data.
  *
+ * Two entry modes, mirroring the runtime store's requirements-first primary flow and catalog-first
+ * fallback flow (catalog-import-store.ts's own doc comment):
+ *
+ *   npm run ingest:catalog -- --requirements-url <curriculum-url> --school <slug> [--label "..."]
+ *
+ *   Primary/requirements-first: fetches the degree-requirements page, deterministically discovers
+ *   every subject it references (discover-subjects.ts's subjectsFromRows/subjectsFromHtml — same
+ *   pure helpers the live store's discoverAndImportSubjects() uses), auto-fetches each of those
+ *   subjects' course-description pages, then structures the Program from the requirements page's
+ *   already-fetched rows/HTML against the now-complete course set. No --url needed at all.
+ *
  *   npm run ingest:catalog -- --url <course-description-url> --school <slug> \
  *     [--extra-url <another-subject-course-description-url>]... \
  *     [--program-url <curriculum-url>] [--label "Display Name"]
  *
- * --extra-url is repeatable and mirrors the runtime "Add a school" dialog's multi-subject import
- * (catalog-import-store.ts's addAnotherSubject()) — a real degree usually references courses from
- * more than one subject (math/gen-ed cognates), so a program built from only --url's subject would
- * fail validate-program.ts's cross-reference check the same way a single-subject live import does.
- * Every --extra-url must be on the same catalog domain as --url. --url's own subject stays the
- * "primary" one for the dataset's id/institution/sourceUrl, same as the live store's rule.
+ *   Fallback/catalog-first: --extra-url is repeatable and mirrors the runtime dialog's manual
+ *   multi-subject import (catalog-import-store.ts's addAnotherSubject()) — a real degree usually
+ *   references courses from more than one subject (math/gen-ed cognates), so a program built from
+ *   only --url's subject would fail validate-program.ts's cross-reference check the same way a
+ *   single-subject live import does. Every --extra-url must be on the same catalog domain as --url.
+ *   --url's own subject stays the "primary" one for the dataset's id/institution/sourceUrl, same as
+ *   the live store's rule.
  *
- * Example:
+ * Exactly one of --requirements-url / --url must be given.
+ *
+ * Examples:
+ *   npm run ingest:catalog -- \
+ *     --requirements-url https://catalog.boisestate.edu/undergraduate/engineering/computer-science/computer-science-bs/ \
+ *     --school boisestate-cs --label "Boise State Computer Science"
+ *
  *   npm run ingest:catalog -- \
  *     --url https://catalog.boisestate.edu/course-catalog/descriptions/cs/ \
  *     --extra-url https://catalog.boisestate.edu/course-catalog/descriptions/math/ \
@@ -33,8 +51,8 @@
  *     --label "Boise State Computer Science"
  *
  * Requires ANTHROPIC_API_KEY (see .env.example) — costs money (one Claude call per unique
- * prereq/coreq string, plus one call for the program if --program-url is given), so this is a
- * "run it deliberately, review the output" tool, never invoked automatically. Writes:
+ * prereq/coreq string, plus one call for the program), so this is a "run it deliberately, review
+ * the output" tool, never invoked automatically. Writes:
  *
  *   src/assets/data/<slug>.courses.parsed.json   the parsed Course[] (for inspection/diffing)
  *   src/assets/data/<slug>.program.json          the Program draft — auto-detected from
@@ -61,9 +79,10 @@ import {
   buildProgramMessage,
   type ProgramPromptInput,
 } from '../src/app/parsing/program-prompt';
-import { runPrereqParse, stripJsonFences, type ParseTransport } from '../src/app/ingestion/parse-runner';
-import { extractCoursesFromHtml } from '../src/app/ingestion/extract-courses';
+import { runPrereqParse, stripJsonFences, type CachedParse, type ParseTransport } from '../src/app/ingestion/parse-runner';
+import { extractCoursesFromHtml, type ExtractedCourse } from '../src/app/ingestion/extract-courses';
 import { extractProgramRowsFromHtml } from '../src/app/ingestion/extract-program';
+import { subjectsFromHtml, subjectsFromRows } from '../src/app/ingestion/discover-subjects';
 import { trimHtmlForModel } from '../src/app/ingestion/trim-html';
 import { extractedToCourse } from '../src/app/ingestion/build-course';
 import { validateProgram } from '../src/app/parsing/validate-program';
@@ -75,8 +94,13 @@ const MODEL = process.env['ANTHROPIC_MODEL'] ?? 'claude-sonnet-4-5';
 const DATA_DIR = join(process.cwd(), 'src', 'assets', 'data');
 const DATASET_DIR = join(process.cwd(), 'src', 'app', 'data');
 
+/** Same cap as catalog-import-store.ts's MAX_AUTO_SUBJECTS — bounds worst-case cost against a
+ *  malformed requirements page or an over-eager subjectsFromHtml fallback match. */
+const MAX_AUTO_SUBJECTS = 8;
+
 interface CliArgs {
-  url: string;
+  url: string | null;
+  requirementsUrl: string | null;
   school: string;
   programUrl: string | null;
   label: string | null;
@@ -95,15 +119,24 @@ function parseArgs(argv: string[]): CliArgs {
     }
     return values;
   };
+  const usage =
+    'Usage: npm run ingest:catalog -- --requirements-url <curriculum-url> --school <slug> [--label "Display Name"]\n' +
+    '   or: npm run ingest:catalog -- --url <course-description-url> --school <slug> ' +
+    '[--extra-url <another-subject-course-description-url>]... [--program-url <curriculum-url>] [--label "Display Name"]';
   const url = get('--url');
+  const requirementsUrl = get('--requirements-url');
   const school = get('--school');
-  if (!url || !school) {
-    throw new Error(
-      'Usage: npm run ingest:catalog -- --url <course-description-url> --school <slug> ' +
-        '[--extra-url <another-subject-course-description-url>]... [--program-url <curriculum-url>] [--label "Display Name"]',
-    );
+  if (!school || (!url && !requirementsUrl) || (url && requirementsUrl)) {
+    throw new Error(`${usage}\n\nExactly one of --requirements-url or --url is required, along with --school.`);
   }
-  return { url, school, programUrl: get('--program-url'), label: get('--label'), extraUrls: getAll('--extra-url') };
+  return {
+    url,
+    requirementsUrl,
+    school,
+    programUrl: get('--program-url'),
+    label: get('--label'),
+    extraUrls: getAll('--extra-url'),
+  };
 }
 
 /** First-seen-wins dedup by id, kept local rather than imported from catalog-import-store.ts —
@@ -140,6 +173,14 @@ function domainAndSubjectFromUrl(url: string): { domain: string; subject: string
   const match = /^https:\/\/catalog\.([a-z0-9.-]+)\/course-catalog\/descriptions\/([a-z0-9-]+)\/?$/i.exec(url.trim());
   if (!match) throw new Error(`--url doesn't look like a CourseLeaf course-description page: ${url}`);
   return { domain: match[1].toLowerCase(), subject: match[2].toLowerCase() };
+}
+
+/** --requirements-url has no fixed path shape (same reasoning as recognizeCatalogHost's doc
+ *  comment for the runtime store's requirements-first field) — only the catalog.* host is fixed. */
+function domainFromCatalogUrl(url: string): string {
+  const match = /^https:\/\/catalog\.([a-z0-9.-]+)\//i.exec(url.trim());
+  if (!match) throw new Error(`--requirements-url doesn't look like a catalog page (expected a catalog.<school>.edu host): ${url}`);
+  return match[1].toLowerCase();
 }
 
 function slugifyDomain(domain: string): string {
@@ -232,78 +273,188 @@ export const ${constName}: SchoolDataset = {
   return path;
 }
 
-async function main(): Promise<void> {
-  const { url, school, programUrl, label, extraUrls } = parseArgs(process.argv.slice(2));
-  const client = new Anthropic({ apiKey: apiKey() });
-
-  const { domain, subject } = domainAndSubjectFromUrl(url);
-  console.log(`Fetching ${url} ...`);
-  const html = await fetchText(url);
-
-  let extracted = extractCoursesFromHtml(html);
-  if (extracted.length === 0) {
-    throw new Error('No courses found on that page — is it really a course-description page?');
-  }
-  console.log(`Extracted ${extracted.length} courses from ${subject}.`);
-
-  for (const extraUrl of extraUrls) {
-    const extra = domainAndSubjectFromUrl(extraUrl);
-    if (extra.domain !== domain) {
-      throw new Error(
-        `--extra-url ${extraUrl} is on a different domain (${extra.domain}) than --url's (${domain}) — all subjects must be from the same school.`,
-      );
+/** Fetches one subject's course-description page and returns its extracted courses, or null on any
+ *  failure (page unreachable, or extractCoursesFromHtml finds nothing) — a soft failure, mirroring
+ *  the runtime store's discoverAndImportSubjects(), which records an unresolved subject and moves on
+ *  rather than aborting the whole ingestion over one bad subject guess. */
+async function tryFetchSubject(domain: string, subject: string): Promise<ExtractedCourse[] | null> {
+  const url = `https://catalog.${domain}/course-catalog/descriptions/${subject}/`;
+  try {
+    console.log(`Fetching ${url} ...`);
+    const html = await fetchText(url);
+    const extracted = extractCoursesFromHtml(html);
+    if (extracted.length === 0) {
+      console.warn(`  no courses found on ${url} — skipping ${subject.toUpperCase()}.`);
+      return null;
     }
-    console.log(`Fetching ${extraUrl} ...`);
-    const extraHtml = await fetchText(extraUrl);
-    const extraExtracted = extractCoursesFromHtml(extraHtml);
-    if (extraExtracted.length === 0) {
-      throw new Error(`No courses found on --extra-url ${extraUrl} — is it really a course-description page?`);
-    }
-    console.log(`Extracted ${extraExtracted.length} courses from ${extra.subject}.`);
-    extracted = dedupeById([...extracted, ...extraExtracted]);
+    console.log(`Extracted ${extracted.length} courses from ${subject}.`);
+    return extracted;
+  } catch (err) {
+    console.warn(`  couldn't fetch ${url} (${(err as Error).message}) — skipping ${subject.toUpperCase()}.`);
+    return null;
+  }
+}
+
+/** Requirements-first ingestion: mirrors catalog-import-store.ts's submitRequirementsUrl() +
+ *  discoverAndImportSubjects() — fetch the requirements page once, discover every subject it
+ *  references, auto-fetch each one, then structure the Program from the same already-fetched
+ *  rows/HTML (no second fetch of requirementsUrl needed, unlike the --program-url branch below,
+ *  which fetches a URL the script hasn't seen yet). */
+async function ingestFromRequirementsUrl(
+  requirementsUrl: string,
+  client: Anthropic,
+): Promise<{ domain: string; subject: string; sourceUrl: string; courses: Course[]; program: Program }> {
+  const domain = domainFromCatalogUrl(requirementsUrl);
+  console.log(`Fetching ${requirementsUrl} ...`);
+  const html = await fetchText(requirementsUrl);
+
+  const rows = extractProgramRowsFromHtml(html);
+  const candidateSubjects = rows.length > 0 ? subjectsFromRows(rows) : subjectsFromHtml(html);
+  if (candidateSubjects.length === 0) {
+    throw new Error("Couldn't find any course references on that page — is it really a degree-requirements/curriculum page?");
+  }
+  console.log(`Discovered subjects: ${candidateSubjects.join(', ')}`);
+
+  let extracted: ExtractedCourse[] = [];
+  const resolvedSubjects: string[] = [];
+  for (const subject of candidateSubjects.slice(0, MAX_AUTO_SUBJECTS).map((s) => s.toLowerCase())) {
+    const subjectCourses = await tryFetchSubject(domain, subject);
+    if (!subjectCourses) continue;
+    extracted = dedupeById([...extracted, ...subjectCourses]);
+    resolvedSubjects.push(subject);
+  }
+  if (resolvedSubjects.length === 0) {
+    throw new Error("Couldn't automatically import any of this degree's subjects — try --url with a course-description page instead.");
   }
 
+  const parsedByRaw = await parsePrereqs(extracted, client, `${resolvedSubjects[0]}-req`);
+  const courses = extracted.map((c) => extractedToCourse(c, parsedByRaw));
+  const knownCourseIds = courses.map((c) => c.id);
+  const primarySubject = resolvedSubjects[0];
+
+  const input: ProgramPromptInput =
+    rows.length > 0
+      ? { domain, subject: primarySubject, knownCourseIds, rows }
+      : { domain, subject: primarySubject, knownCourseIds, html: trimHtmlForModel(html) };
+  if (rows.length === 0) {
+    console.log('  no requirement tables found — falling back to sending Claude the raw page HTML.');
+  }
+
+  const id = `${slugifyDomain(domain)}-${primarySubject}`;
+  const institution = domain;
+  let program: Program;
+  try {
+    const text = await callClaudeForProgram(client, input);
+    const raw = JSON.parse(stripJsonFences(text)) as unknown;
+    const result = validateProgram(raw, new Set(knownCourseIds));
+    if (!result.ok) throw new Error(`auto-detect validation failed: ${result.reason}`);
+    program = result.program;
+    console.log('Auto-detected program requirements — still review before trusting (see the .program.json file).');
+  } catch (err) {
+    console.warn(`Auto-detect failed (${(err as Error).message}); falling back to "every course required".`);
+    program = fallbackProgram(id, institution, primarySubject, courses);
+  }
+
+  // sourceUrl mirrors the runtime store's convention (sourceUrl keys off importedSubjects()[0].url,
+  // the primary subject's own course-description page — never the requirements URL itself).
+  const sourceUrl = `https://catalog.${domain}/course-catalog/descriptions/${primarySubject}/`;
+  return { domain, subject: primarySubject, sourceUrl, courses, program };
+}
+
+function parsePrereqs(extracted: ExtractedCourse[], client: Anthropic, cacheKey: string): Promise<Map<string, CachedParse>> {
   const uniqueInputs = [
     ...new Set(extracted.flatMap((c) => [c.prereqRaw, c.coreqRaw]).filter((s): s is string => s !== null)),
   ];
-  const cache = new ParseCache(join(process.cwd(), 'scripts', 'parse-prereqs', `.cache.${school}.json`));
+  const cache = new ParseCache(join(process.cwd(), 'scripts', 'parse-prereqs', `.cache.${cacheKey}.json`));
   console.log(`Parsing ${uniqueInputs.length} unique prereq/coreq strings...`);
-  const parsedByRaw = await runPrereqParse(uniqueInputs, makePrereqTransport(client), cache, {
+  return runPrereqParse(uniqueInputs, makePrereqTransport(client), cache, {
     onLog: (msg) => console.log(`  ${msg}`),
   });
-  const courses = extracted.map((c) => extractedToCourse(c, parsedByRaw));
+}
 
-  const institution = label ?? domain;
-  const id = `${slugifyDomain(domain)}-${subject}`;
-  const knownCourseIds = courses.map((c) => c.id);
+async function main(): Promise<void> {
+  const { url, requirementsUrl, school, programUrl, label, extraUrls } = parseArgs(process.argv.slice(2));
+  const client = new Anthropic({ apiKey: apiKey() });
 
+  let domain: string;
+  let subject: string;
+  let sourceUrl: string;
+  let courses: Course[];
   let program: Program;
-  if (programUrl) {
-    console.log(`Fetching ${programUrl} for auto-detect...`);
-    try {
-      const programHtml = await fetchText(programUrl);
-      const rows = extractProgramRowsFromHtml(programHtml);
-      const input: ProgramPromptInput =
-        rows.length > 0
-          ? { domain, subject, knownCourseIds, rows }
-          : { domain, subject, knownCourseIds, html: trimHtmlForModel(programHtml) };
-      if (rows.length === 0) {
-        console.log('  no requirement tables found — falling back to sending Claude the raw page HTML.');
+
+  if (requirementsUrl) {
+    const result = await ingestFromRequirementsUrl(requirementsUrl, client);
+    domain = result.domain;
+    subject = result.subject;
+    sourceUrl = result.sourceUrl;
+    courses = result.courses;
+    program = result.program;
+  } else {
+    const primary = domainAndSubjectFromUrl(url!);
+    domain = primary.domain;
+    subject = primary.subject;
+    sourceUrl = url!;
+    console.log(`Fetching ${url} ...`);
+    const html = await fetchText(url!);
+
+    let extracted = extractCoursesFromHtml(html);
+    if (extracted.length === 0) {
+      throw new Error('No courses found on that page — is it really a course-description page?');
+    }
+    console.log(`Extracted ${extracted.length} courses from ${subject}.`);
+
+    for (const extraUrl of extraUrls) {
+      const extra = domainAndSubjectFromUrl(extraUrl);
+      if (extra.domain !== domain) {
+        throw new Error(
+          `--extra-url ${extraUrl} is on a different domain (${extra.domain}) than --url's (${domain}) — all subjects must be from the same school.`,
+        );
       }
-      const text = await callClaudeForProgram(client, input);
-      const raw = JSON.parse(stripJsonFences(text)) as unknown;
-      const result = validateProgram(raw, new Set(knownCourseIds));
-      if (!result.ok) throw new Error(`auto-detect validation failed: ${result.reason}`);
-      program = result.program;
-      console.log('Auto-detected program requirements — still review before trusting (see the .program.json file).');
-    } catch (err) {
-      console.warn(`Auto-detect failed (${(err as Error).message}); falling back to "every course required".`);
+      console.log(`Fetching ${extraUrl} ...`);
+      const extraHtml = await fetchText(extraUrl);
+      const extraExtracted = extractCoursesFromHtml(extraHtml);
+      if (extraExtracted.length === 0) {
+        throw new Error(`No courses found on --extra-url ${extraUrl} — is it really a course-description page?`);
+      }
+      console.log(`Extracted ${extraExtracted.length} courses from ${extra.subject}.`);
+      extracted = dedupeById([...extracted, ...extraExtracted]);
+    }
+
+    const parsedByRaw = await parsePrereqs(extracted, client, school);
+    courses = extracted.map((c) => extractedToCourse(c, parsedByRaw));
+
+    const institution = label ?? domain;
+    const id = `${slugifyDomain(domain)}-${subject}`;
+    const knownCourseIds = courses.map((c) => c.id);
+
+    if (programUrl) {
+      console.log(`Fetching ${programUrl} for auto-detect...`);
+      try {
+        const programHtml = await fetchText(programUrl);
+        const rows = extractProgramRowsFromHtml(programHtml);
+        const input: ProgramPromptInput =
+          rows.length > 0
+            ? { domain, subject, knownCourseIds, rows }
+            : { domain, subject, knownCourseIds, html: trimHtmlForModel(programHtml) };
+        if (rows.length === 0) {
+          console.log('  no requirement tables found — falling back to sending Claude the raw page HTML.');
+        }
+        const text = await callClaudeForProgram(client, input);
+        const raw = JSON.parse(stripJsonFences(text)) as unknown;
+        const result = validateProgram(raw, new Set(knownCourseIds));
+        if (!result.ok) throw new Error(`auto-detect validation failed: ${result.reason}`);
+        program = result.program;
+        console.log('Auto-detected program requirements — still review before trusting (see the .program.json file).');
+      } catch (err) {
+        console.warn(`Auto-detect failed (${(err as Error).message}); falling back to "every course required".`);
+        program = fallbackProgram(id, institution, subject, courses);
+      }
+    } else {
       program = fallbackProgram(id, institution, subject, courses);
     }
-  } else {
-    program = fallbackProgram(id, institution, subject, courses);
   }
 
+  const institution = label ?? domain;
   const coursesPath = join(DATA_DIR, `${school}.courses.parsed.json`);
   const programPath = join(DATA_DIR, `${school}.program.json`);
   writeFileSync(coursesPath, JSON.stringify(courses, null, 2) + '\n');
@@ -318,7 +469,7 @@ async function main(): Promise<void> {
     presets: derivePresets(program, courses),
     defaultPresetId: 'fresh-start',
     origin: 'BUILT_IN',
-    sourceUrl: url,
+    sourceUrl,
     importedAt: new Date().toISOString(),
   };
   const modulePath = writeDatasetModule(school, dataset);
