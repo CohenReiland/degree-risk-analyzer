@@ -30,7 +30,12 @@ export const config = { runtime: 'edge' };
 
 const MODEL = process.env['ANTHROPIC_MODEL'] ?? 'claude-sonnet-4-5';
 const MAX_ROWS = 300;
-const MAX_KNOWN_IDS = 500;
+// Budgeted per subject rather than a flat total: a multi-subject major (e.g. Computer Engineering
+// cognate-ing in MATH/CHEM/PHYS/ECE alongside its own CSCI courses) can legitimately need well over
+// a flat cap's worth of known ids. Subject is derived from each id's own prefix ("MATH 129" ->
+// "MATH") rather than a separate field, since knownCourseIds is already namespaced that way and the
+// caller (catalog-import-store.ts) doesn't track subject boundaries once ids are merged.
+const MAX_KNOWN_IDS_PER_SUBJECT = 200;
 
 // 3 requests/minute/IP — see TokenBucket's own caveat (best-effort, not distributed).
 const bucket = new TokenBucket(3, 3 / 60_000);
@@ -88,8 +93,14 @@ export default async function handler(req: Request): Promise<Response> {
       return jsonError(400, 'BAD_REQUEST', `html must be non-empty and at most ${MAX_HTML_CHARS} characters.`);
     }
   }
-  if (body.knownCourseIds.length > MAX_KNOWN_IDS) {
-    return jsonError(400, 'BAD_REQUEST', `knownCourseIds must be at most ${MAX_KNOWN_IDS} entries.`);
+  const subjectCount = new Set(body.knownCourseIds.map((id) => id.split(' ')[0])).size || 1;
+  const maxKnownIds = subjectCount * MAX_KNOWN_IDS_PER_SUBJECT;
+  if (body.knownCourseIds.length > maxKnownIds) {
+    return jsonError(
+      400,
+      'BAD_REQUEST',
+      `knownCourseIds must be at most ${MAX_KNOWN_IDS_PER_SUBJECT} entries per subject (${subjectCount} subject(s) detected, ${maxKnownIds} max).`,
+    );
   }
 
   const isHtmlMode = 'html' in body;
