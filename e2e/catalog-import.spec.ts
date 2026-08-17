@@ -2,6 +2,7 @@ import { test, expect, type Route } from '@playwright/test';
 
 import { COURSELEAF_SAMPLE_HTML } from '../src/app/ingestion/testing/courseleaf-sample';
 import { COURSELEAF_MATH_SAMPLE_HTML } from '../src/app/ingestion/testing/courseleaf-math-sample';
+import { COURSELEAF_MAJOR_TABLE_HTML } from '../src/app/ingestion/testing/courseleaf-program-sample';
 
 /**
  * Full "Add a school" flow, driven entirely through page.route mocks of /api/fetch-catalog and
@@ -38,6 +39,7 @@ test('importing a school end to end: URL -> build requirements -> switches activ
   await page.getByRole('button', { name: 'Add a school from its catalog URL…' }).click();
 
   await expect(page.getByRole('dialog', { name: 'Add a school' })).toBeVisible();
+  await page.getByRole('button', { name: 'Or start from a course catalog instead' }).click();
   await page.getByPlaceholder('https://catalog.yourschool.edu/course-catalog/descriptions/csci/').fill(
     'https://catalog.example.edu/course-catalog/descriptions/csci/',
   );
@@ -71,6 +73,7 @@ test('rejects a non-CourseLeaf URL inline without touching the network', async (
   await page.goto('/');
   await page.getByRole('button', { name: /NDSU Computer Science/ }).click();
   await page.getByRole('button', { name: 'Add a school from its catalog URL…' }).click();
+  await page.getByRole('button', { name: 'Or start from a course catalog instead' }).click();
 
   await page.getByPlaceholder('https://catalog.yourschool.edu/course-catalog/descriptions/csci/').fill('https://example.com/not-a-catalog');
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -117,6 +120,7 @@ test('auto-detect falls back to the raw-HTML path when the requirements page has
   await page.getByRole('button', { name: 'Add a school from its catalog URL…' }).click();
 
   await expect(page.getByRole('dialog', { name: 'Add a school' })).toBeVisible();
+  await page.getByRole('button', { name: 'Or start from a course catalog instead' }).click();
   await page.getByPlaceholder('https://catalog.yourschool.edu/course-catalog/descriptions/csci/').fill(
     'https://catalog.example.edu/course-catalog/descriptions/csci/',
   );
@@ -173,6 +177,7 @@ test('multi-subject import: adding a second subject lets auto-detect validate a 
   await page.getByRole('button', { name: 'Add a school from its catalog URL…' }).click();
 
   await expect(page.getByRole('dialog', { name: 'Add a school' })).toBeVisible();
+  await page.getByRole('button', { name: 'Or start from a course catalog instead' }).click();
   await page.getByPlaceholder('https://catalog.yourschool.edu/course-catalog/descriptions/csci/').fill(
     'https://catalog.example.edu/course-catalog/descriptions/csci/',
   );
@@ -205,6 +210,7 @@ test('add-subject rejects a URL from a different domain inline, without a networ
   await page.goto('/');
   await page.getByRole('button', { name: /NDSU Computer Science/ }).click();
   await page.getByRole('button', { name: 'Add a school from its catalog URL…' }).click();
+  await page.getByRole('button', { name: 'Or start from a course catalog instead' }).click();
   await page.getByPlaceholder('https://catalog.yourschool.edu/course-catalog/descriptions/csci/').fill(
     'https://catalog.example.edu/course-catalog/descriptions/csci/',
   );
@@ -219,6 +225,75 @@ test('add-subject rejects a URL from a different domain inline, without a networ
 
   await expect(page.getByText(/different school/)).toBeVisible();
   expect(fetchCallCount).toBe(callsBefore);
+});
+
+test('requirements-first import: pasting a curriculum URL auto-discovers and imports every subject it needs', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  page.on('pageerror', (err) => errors.push(err.message));
+
+  await mockRelays(page);
+
+  const curriculumUrl = 'https://catalog.example.edu/curriculum/undergraduate/computer-science-bs/';
+  const mathUrl = 'https://catalog.example.edu/course-catalog/descriptions/math/';
+  const statUrl = 'https://catalog.example.edu/course-catalog/descriptions/stat/';
+  // COURSELEAF_MAJOR_TABLE_HTML (a real captured NDSU curriculum table) references CSCI, MATH, and
+  // STAT course ids, so discovery should fetch all three subject catalogs below without the user
+  // typing any of these URLs in by hand.
+  const statSampleHtml = `
+<div class="courseblock">
+<p class="courseblocktitle"><strong>STAT&nbsp;330.  Introductory Statistics.  3 Credits.</strong></p>
+<p class="courseblockdesc">
+An introduction to statistical methods, including estimation and hypothesis testing.<br>
+</p>
+</div>
+`;
+
+  await page.route('**/api/fetch-catalog**', (route: Route) => {
+    const requested = new URL(route.request().url()).searchParams.get('url') ?? '';
+    if (requested === curriculumUrl) return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_MAJOR_TABLE_HTML });
+    if (requested === mathUrl) return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_MATH_SAMPLE_HTML });
+    if (requested === statUrl) return route.fulfill({ status: 200, contentType: 'text/plain', body: statSampleHtml });
+    return route.fulfill({ status: 200, contentType: 'text/plain', body: COURSELEAF_SAMPLE_HTML });
+  });
+
+  await page.route('**/api/parse-program', async (route: Route) => {
+    const program = {
+      id: 'example-csci',
+      institution: 'Example University',
+      name: 'Computer Science',
+      catalogYear: '2025-2026',
+      degreeType: 'B.S.',
+      minTotalCredits: 120,
+      requirements: [
+        { kind: 'COURSE', course: 'CSCI 160' },
+        { kind: 'COURSE', course: 'MATH 165' },
+        { kind: 'COURSE', course: 'STAT 330' },
+      ],
+    };
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ text: JSON.stringify(program) }) });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: /NDSU Computer Science/ }).click();
+  await page.getByRole('button', { name: 'Add a school from its catalog URL…' }).click();
+
+  await expect(page.getByRole('dialog', { name: 'Add a school' })).toBeVisible();
+  await page.getByPlaceholder('https://catalog.yourschool.edu/curriculum/undergraduate/your-program/').fill(curriculumUrl);
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  await expect(page.getByText(/courses found under CSCI, MATH, STAT\./)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Example University — Computer Science (B.S.)')).toBeVisible({ timeout: 20_000 });
+
+  await page.getByRole('button', { name: 'Import this school' }).click();
+
+  await expect(page.getByRole('dialog', { name: 'Add a school' })).not.toBeVisible();
+  await expect(page.getByRole('button', { name: /Example University Computer Science/ })).toBeVisible();
+  await expect(page.getByText('Imported Example University Computer Science', { exact: false })).toBeVisible();
+
+  expect(errors, `console errors:\n${errors.join('\n')}`).toEqual([]);
 });
 
 test('Escape closes the dialog without importing anything', async ({ page }) => {
