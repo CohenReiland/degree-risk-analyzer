@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   COURSELEAF_ALT_TEMPLATE_SAMPLE_HTML,
+  COURSELEAF_NO_TITLE_CREDITS_SAMPLE_HTML,
   COURSELEAF_PARENS_CREDITS_SAMPLE_HTML,
   COURSELEAF_SAMPLE_HTML,
 } from './testing/courseleaf-sample';
@@ -142,5 +143,26 @@ describe('extractCoursesFromHtml against a third real CourseLeaf template (paren
     expect(c.credits).toBe(1);
     expect(c.creditsMax).toBe(16);
     expect(c.flags).toContain('VARIABLE_CREDIT');
+  });
+});
+
+describe('extractCoursesFromHtml against a fourth real CourseLeaf template (credits outside the title)', () => {
+  const courses = extractCoursesFromHtml(COURSELEAF_NO_TITLE_CREDITS_SAMPLE_HTML);
+  const byId = (id: string) => courses.find((c) => c.id === id);
+
+  it('parses a title with the course code as its own link and no credit figure at all', () => {
+    expect(byId('CS 1003')).toMatchObject({ title: 'Computer Proficiency', credits: 3 });
+  });
+
+  it("pulls credits from a separate 'Credit hours: N' courseblockextra paragraph, not the title", () => {
+    expect(byId('CS 1103')?.credits).toBe(3);
+  });
+
+  it('does not mistake a parenthetical title flag ("(Q)") for parenthesized credits', () => {
+    expect(byId('CS 1103')?.title).toBe('Computer Programming (Q)');
+  });
+
+  it('finds a Prerequisites paragraph that appears before courseblockdesc, not just after', () => {
+    expect(byId('CS 1103')?.prereqRaw).toBe('MATH 1513 or higher, each with a grade of "C" or better.');
   });
 });

@@ -153,3 +153,30 @@ export const COURSELEAF_PARENS_CREDITS_SAMPLE_HTML = `
 <p class="courseblockdesc noindent">Individual study in topics of special interest.</p>
 </div>
 `;
+
+/**
+ * A fourth real CourseLeaf markup shape — captured live from Oklahoma State University's CS
+ * course-description page (https://catalog.okstate.edu/courses/cs/) on 2026-08-17, found while
+ * validating requirements-first ingestion against several real schools. Two things no other sample
+ * above has: the course code is its own `<a class="bubblelink code">` link *inside* the title
+ * paragraph rather than plain text, and — the real gap — the title line carries no credit figure at
+ * all ("CS 1003 Computer Proficiency", full stop); credits instead live in their own
+ * "Credit hours: N" courseblockextra paragraph, one of several label/value metadata paragraphs this
+ * template renders per course (Contact hours, Levels, Schedule types, Department/School, ...).
+ * Prerequisites are also a courseblockextra paragraph here, same as Colorado Mesa's shape, but this
+ * school interleaves it *before* courseblockdesc in document order rather than after — included via
+ * CS 1103 below (whose title also carries a parenthetical flag, "(Q)", that must not be mistaken for
+ * TITLE_RE_PARENS's parenthesized-credits shape).
+ */
+export const COURSELEAF_NO_TITLE_CREDITS_SAMPLE_HTML = `
+<div class="courseblock">
+<p class="courseblocktitle noindent"><strong><a href="/search/?P=CS%201003" title="CS 1003" class="bubblelink code" onclick="return showCourse(this, 'CS 1003');">CS 1003</a> Computer Proficiency</strong></p>
+<p class="courseblockdesc noindent"><strong>Description: </strong>Introduces students to the fundamental concepts of computing in a way that is accessible and engaging for non-computer science majors.</p><p class="courseblockextra noindent"><strong>Credit hours: </strong>3</p><p class="courseblockextra noindent"><strong>Levels: </strong>Undergraduate</p>
+</div>
+<div class="courseblock">
+<p class="courseblocktitle noindent"><strong><a href="/search/?P=CS%201103" title="CS 1103" class="bubblelink code" onclick="return showCourse(this, 'CS 1103');">CS 1103</a> Computer Programming (Q)</strong></p>
+<p class="courseblockextra noindent"><strong>Prerequisites: </strong> <a href="/search/?P=MATH%201513" title="MATH 1513" class="bubblelink code" onclick="return showCourse(this, 'MATH 1513');">MATH 1513</a> or higher, each with a grade of &quot;C&quot; or better.
+</p><p class="courseblockdesc noindent"><strong>Description: </strong>Introduction to computer programming using a high-level computer language, including subprograms and arrays.
+</p><p class="courseblockextra noindent"><strong>Credit hours: </strong>3</p><p class="courseblockextra noindent"><strong>Levels: </strong>Undergraduate</p>
+</div>
+`;

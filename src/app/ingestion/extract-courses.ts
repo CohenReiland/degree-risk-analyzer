@@ -41,7 +41,7 @@ const EXTRA_BLOCK_RE = /<p class="courseblockextra(?:\s[^"]*)?">([\s\S]*?)<\/p>/
 // Colorado Mesa's has no periods at all ("CSCI 100 Title 3 Credits") — the periods after the course
 // number and the title are made optional to cover both; the non-greedy title group still resolves
 // unambiguously since the digits-then-"Credits" anchor at the end only matches once.
-const TITLE_RE = /^([A-Z]{2,5})\s+(\d{3}[A-Z]?)\.?\s+(.+?)\.?\s+(\d+)(?:-(\d+))?\s+Credits?\.?$/;
+const TITLE_RE = /^([A-Z]{2,5})\s+(\d{3,4}[A-Z]?)\.?\s+(.+?)\.?\s+(\d+)(?:-(\d+))?\s+Credits?\.?$/;
 // A third real shape (University of Idaho): credits parenthesized and lowercase at the end
 // ("CS 1120 Computer Science I (4 credits)"), sometimes with a repeatability flag right after the
 // course number ("CS 2040 (s) Special Topics (1-16 credits, max 99)") and a trailing note inside the
@@ -49,6 +49,16 @@ const TITLE_RE = /^([A-Z]{2,5})\s+(\d{3}[A-Z]?)\.?\s+(.+?)\.?\s+(\d+)(?:-(\d+))?
 // or no-period formats above.
 const TITLE_RE_PARENS =
   /^([A-Z]{2,5})\s+(\d{3,4}[A-Z]?)\s+(?:\([a-z]\)\s+)?(.+?)\s+\((\d+)(?:-(\d+))?\s+credits?(?:,.*)?\)$/i;
+// A fourth real shape (Oklahoma State): the course code is its own link inside the title paragraph
+// ("<a ...>CS 1003</a> Computer Proficiency"), and — unlike every other shape found so far — the
+// title line carries no credit figure at all; credits instead live in a separate "Credit hours: N"
+// courseblockextra paragraph (CREDIT_HOURS_RE below), the same paragraph-per-metadata-field layout
+// this template uses for Prereqs/Contact hours/Levels/etc. Tried only when both credit-bearing title
+// shapes above fail to match, since it has no distinguishing anchor of its own (no "Credits" word, no
+// parens) — false-positiving here would just mean a course lands without credits, caught below by
+// the extraText fallback finding nothing either and the course being dropped.
+const TITLE_RE_NO_CREDITS = /^([A-Z]{2,5})\s+(\d{3,4}[A-Z]?)\s+(.+)$/;
+const CREDIT_HOURS_RE = /Credit hours:\s*(\d+)(?:-(\d+))?/i;
 
 const PREREQ_RE = /\bPrereq(?:uisite)?s?:\s*(.+?\.)(?:\s|$)/;
 const COREQ_RE = /\bCoreq(?:uisite)?s?:\s*(.+?\.)(?:\s|$)/;
@@ -78,7 +88,7 @@ function splitCourseList(text: string): string[] {
   return text
     .split(/,|\band\b/i)
     .map((part) => part.trim().replace(/\s+/g, ' '))
-    .filter((part) => /^[A-Z]{2,5}\s+\d{3}[A-Z]?$/.test(part));
+    .filter((part) => /^[A-Z]{2,5}\s+\d{3,4}[A-Z]?$/.test(part));
 }
 
 function extractOne(blockHtml: string): ExtractedCourse | null {
@@ -87,15 +97,28 @@ function extractOne(blockHtml: string): ExtractedCourse | null {
   if (!titleMatch) return null;
 
   const titleText = htmlToText(titleMatch[1]);
-  const parsed = TITLE_RE.exec(titleText) ?? TITLE_RE_PARENS.exec(titleText);
+  const parsed = TITLE_RE.exec(titleText) ?? TITLE_RE_PARENS.exec(titleText) ?? TITLE_RE_NO_CREDITS.exec(titleText);
   if (!parsed) return null;
 
-  const [, subject, number, title, creditsLow, creditsHigh] = parsed;
-  const credits = Number(creditsLow);
-  const creditsMax = creditsHigh ? Number(creditsHigh) : undefined;
+  const [, subject, number, title, titleCreditsLow, titleCreditsHigh] = parsed;
 
   const extraText = [...blockHtml.matchAll(EXTRA_BLOCK_RE)].map((m) => htmlToText(m[1])).join(' ');
   const descText = [descMatch ? htmlToText(descMatch[1]) : '', extraText].filter(Boolean).join(' ');
+
+  let credits: number;
+  let creditsMax: number | undefined;
+  if (titleCreditsLow !== undefined) {
+    credits = Number(titleCreditsLow);
+    creditsMax = titleCreditsHigh ? Number(titleCreditsHigh) : undefined;
+  } else {
+    // TITLE_RE_NO_CREDITS matched — its title line carries no credit figure, so look for the
+    // "Credit hours: N" courseblockextra paragraph instead. If even that isn't there, this wasn't a
+    // real, complete course block; drop it rather than emit a course with a fabricated credit count.
+    const creditHoursMatch = CREDIT_HOURS_RE.exec(extraText);
+    if (!creditHoursMatch) return null;
+    credits = Number(creditHoursMatch[1]);
+    creditsMax = creditHoursMatch[2] ? Number(creditHoursMatch[2]) : undefined;
+  }
 
   const prereqMatch = PREREQ_RE.exec(descText);
   const coreqMatch = COREQ_RE.exec(descText);
