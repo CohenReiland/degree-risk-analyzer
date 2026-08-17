@@ -53,7 +53,9 @@ const CODE_RE = /class="bubblelink code"[^>]*>([A-Z]{2,5})(?:&nbsp;|\s)+(\d{3}[A
 const HOURS_RE = /class="hourscol"[^>]*>([^<]*)</i;
 const COMMENT_RE = /class="courselistcomment[^"]*"[^>]*>([^<]*)</i;
 
-function stripTags(html: string): string {
+/** Exported for discover-subjects.ts's raw-HTML fallback, which needs the same tag/entity
+ *  stripping to scan free-form page text for course-code-shaped tokens. */
+export function stripTags(html: string): string {
   return html
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ')
