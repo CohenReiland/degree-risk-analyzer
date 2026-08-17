@@ -37,14 +37,31 @@ describe('CatalogImport', () => {
     expect(fixture.nativeElement.querySelector('.import-backdrop')).toBeNull();
   });
 
-  it('shows the URL form once opened', () => {
+  it('shows the requirements-URL form once opened', () => {
     store.open();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('input[type="url"]')).not.toBeNull();
   });
 
-  it('shows an inline error message when the store reports one', async () => {
+  it('shows an inline error message on the requirements-URL form when the store reports one', async () => {
     store.open();
+    store.setRequirementsUrlInput('not a url');
+    await store.submitRequirementsUrl();
+    fixture.detectChanges();
+    const err = fixture.nativeElement.querySelector('.error');
+    expect(err?.textContent).toContain('https://');
+  });
+
+  it('switches to the course-catalog URL form via the manual-entry escape hatch', () => {
+    store.open();
+    store.switchToManualEntry();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('input[type="url"]')).not.toBeNull();
+  });
+
+  it('shows an inline error message on the course-catalog URL form when the store reports one', async () => {
+    store.open();
+    store.switchToManualEntry();
     store.setUrlInput('not a url');
     await store.submitUrl();
     fixture.detectChanges();
