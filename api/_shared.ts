@@ -9,10 +9,10 @@
 
 export type RelayErrorCode = 'BLOCKED_URL' | 'NETWORK' | 'SERVER' | 'RATE_LIMITED' | 'BAD_REQUEST';
 
-export function jsonError(status: number, code: RelayErrorCode, detail?: string): Response {
+export function jsonError(status: number, code: RelayErrorCode, detail?: string, extraHeaders?: Record<string, string>): Response {
   return new Response(JSON.stringify({ code, detail }), {
     status,
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...extraHeaders },
   });
 }
 
@@ -68,5 +68,18 @@ export class TokenBucket {
     bucket.tokens -= 1;
     this.buckets.set(key, bucket);
     return true;
+  }
+
+  /** How many seconds until `key` next has a token available, for a Retry-After header on the 429
+   *  this bucket just caused — lets a well-behaved client (CatalogClient) pace itself to the
+   *  server's actual capacity instead of hardcoding a guess that has to be kept in sync with
+   *  whatever capacity/refillPerMs this bucket was constructed with. */
+  retryAfterSeconds(key: string): number {
+    const now = Date.now();
+    const bucket = this.buckets.get(key) ?? { tokens: this.capacity, last: now };
+    const elapsed = now - bucket.last;
+    const tokens = Math.min(this.capacity, bucket.tokens + elapsed * this.refillPerMs);
+    if (tokens >= 1) return 0;
+    return Math.max(1, Math.ceil((1 - tokens) / this.refillPerMs / 1000));
   }
 }

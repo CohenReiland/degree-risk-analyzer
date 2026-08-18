@@ -31,8 +31,12 @@ export default async function handler(req: Request): Promise<Response> {
   const apiKey = process.env['ANTHROPIC_API_KEY'];
   if (!apiKey) return jsonError(500, 'SERVER', 'ANTHROPIC_API_KEY is not configured.');
 
-  if (!bucket.take(clientIp(req))) {
-    return jsonError(429, 'RATE_LIMITED', 'Too many parse requests — wait a moment and try again.');
+  const ip = clientIp(req);
+  if (!bucket.take(ip)) {
+    const retryAfter = bucket.retryAfterSeconds(ip);
+    return jsonError(429, 'RATE_LIMITED', 'Too many parse requests — wait a moment and try again.', {
+      'retry-after': String(retryAfter),
+    });
   }
 
   let body: unknown;
