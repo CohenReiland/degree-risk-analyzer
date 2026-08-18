@@ -64,6 +64,7 @@
         >
           <div class="term-head">
             <span class="term-name">{{ termLabel(pastView.term) }}</span>
+            <span class="term-credits">{{ pastView.credits }} / {{ store.maxCreditsPerTerm() }} cr</span>
           </div>
           <ul class="course-chips">
             @for (courseId of pastView.courses; track courseId) {
@@ -118,7 +119,9 @@
       >
         <div class="term-head">
           <span class="term-name">{{ termLabel(term.term) }}</span>
-          <span class="term-credits">{{ term.credits }} cr</span>
+          <span class="term-credits" [class.over-cap]="overCap(term.credits, false)">
+            {{ term.credits }} / {{ store.maxCreditsPerTerm() }} cr
+          </span>
         </div>
         <ul class="course-chips">
           @for (courseId of term.courses; track courseId) {

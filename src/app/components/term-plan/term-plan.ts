@@ -13,6 +13,7 @@ const TERM_LABEL: Record<Term, string> = { FALL: 'Fall', SPRING: 'Spring', SUMME
 interface PastTermView {
   term: TermRef;
   courses: CourseId[];
+  credits: number;
 }
 
 type DropTarget = TermRef | 'unplaced';
@@ -43,12 +44,13 @@ export class TermPlan {
   });
 
   protected readonly pastTermViews = computed<PastTermView[]>(() =>
-    this.store.pastTerms().map((term) => ({
-      term,
-      courses: [...this.store.completedTermAssignments().entries()]
+    this.store.pastTerms().map((term) => {
+      const courses = [...this.store.completedTermAssignments().entries()]
         .filter(([, t]) => termKey(t) === termKey(term))
-        .map(([id]) => id),
-    })),
+        .map(([id]) => id);
+      const credits = courses.reduce((sum, id) => sum + (this.courseLookup().get(id)?.credits ?? 0), 0);
+      return { term, courses, credits };
+    }),
   );
 
   protected readonly unplacedCompleted = computed(() => {
@@ -66,6 +68,13 @@ export class TermPlan {
 
   protected termLabel(term: TermRef): string {
     return `${TERM_LABEL[term.term]} ${term.year}`;
+  }
+
+  /** Past terms are historical record — a student can genuinely have taken more than today's
+   *  maxCreditsPerTerm setting in a given semester, so this only flags future/generated terms,
+   *  where credits over the cap indicate a real pin-driven overload rather than just history. */
+  protected overCap(credits: number, isPast: boolean): boolean {
+    return !isPast && credits > this.store.maxCreditsPerTerm();
   }
 
   protected termId(term: TermRef): string {

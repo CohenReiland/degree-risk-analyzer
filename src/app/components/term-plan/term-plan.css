@@ -105,6 +105,11 @@ app-course-badge.inspectable {
   margin-bottom: var(--space-2);
 }
 
+.term-credits.over-cap {
+  color: var(--warn);
+  font-weight: 600;
+}
+
 .course-chips {
   list-style: none;
   margin: 0;
