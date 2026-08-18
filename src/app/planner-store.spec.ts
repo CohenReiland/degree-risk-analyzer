@@ -71,7 +71,7 @@ describe('PlannerStore', () => {
 
   it('defaults to the junior-failed-gate preset', () => {
     expect(service.activePreset()).toBe('junior-failed-gate');
-    expect(service.completed().has('CSCI 313')).toBe(false);
+    expect(service.completed().has('STAT 367')).toBe(false); // the gate course this preset is built around
     expect(service.completed().has('CSCI 161')).toBe(true);
   });
 
@@ -85,7 +85,7 @@ describe('PlannerStore', () => {
     expect(service.offeringOverrides().size).toBe(0);
     expect([...service.completed()].sort()).toEqual(
       [
-        'CSCI 160', 'CSCI 161', 'CSCI 213', 'CSCI 222', 'MATH 165', 'MATH 166',
+        'CSCI 160', 'CSCI 161', 'MATH 165', 'MATH 166',
         'PRESET-GENED-sophomore-on-track',
       ].sort(),
     );
@@ -212,13 +212,13 @@ describe('PlannerStore', () => {
   });
 
   it('toggleCompleted completing a course drops any stale pin for it', () => {
-    service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
-    expect(service.pinnedTerms().has('CSCI 313')).toBe(true);
+    service.setPinnedTerm('STAT 367', { year: 2028, term: 'FALL' });
+    expect(service.pinnedTerms().has('STAT 367')).toBe(true);
 
-    service.toggleCompleted('CSCI 313'); // CSCI 313 is not completed in junior-failed-gate
+    service.toggleCompleted('STAT 367'); // STAT 367 is not completed in junior-failed-gate
 
-    expect(service.completed().has('CSCI 313')).toBe(true);
-    expect(service.pinnedTerms().has('CSCI 313')).toBe(false);
+    expect(service.completed().has('STAT 367')).toBe(true);
+    expect(service.pinnedTerms().has('STAT 367')).toBe(false);
   });
 
   it('setEntryTerm updates the signal and clears the active preset', () => {
@@ -260,19 +260,19 @@ describe('PlannerStore', () => {
     expect(service.completedTermAssignments().get('CSCI 161')).toEqual({ year: 2099, term: 'SPRING' });
 
     // Complete a course that wasn't part of the preset — toggleCompleted alone never backfills it.
-    service.toggleCompleted('CSCI 313');
-    expect(service.completedTermAssignments().has('CSCI 313')).toBe(false);
+    service.toggleCompleted('STAT 367');
+    expect(service.completedTermAssignments().has('STAT 367')).toBe(false);
 
     service.generateSchedule();
 
     // The manual override survives untouched...
     expect(service.completedTermAssignments().get('CSCI 161')).toEqual({ year: 2099, term: 'SPRING' });
     // ...and the newly-completed course now has a real historical slot instead of sitting unplaced.
-    expect(service.completedTermAssignments().has('CSCI 313')).toBe(true);
+    expect(service.completedTermAssignments().has('STAT 367')).toBe(true);
   });
 
   it('resetSchedule clears pinnedTerms and completedTermAssignments and rebuilds via generateSchedule', () => {
-    service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
+    service.setPinnedTerm('STAT 367', { year: 2028, term: 'FALL' });
     service.assignCompletedToTerm('CSCI 161', { year: 2099, term: 'SPRING' });
     expect(service.pinnedTerms().size).toBe(1);
     expect(service.completedTermAssignments().get('CSCI 161')).toEqual({ year: 2099, term: 'SPRING' });
@@ -291,7 +291,7 @@ describe('PlannerStore', () => {
     service.resetSchedule(); // nothing pinned/manually placed yet on the default preset
     expect(service.toastMessage()).toBeNull();
 
-    service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
+    service.setPinnedTerm('STAT 367', { year: 2028, term: 'FALL' });
     service.resetSchedule();
     expect(service.toastMessage()).not.toBeNull();
   });
@@ -303,9 +303,9 @@ describe('PlannerStore', () => {
   });
 
   it('assignCompletedToTerm is a no-op for a course not in completed()', () => {
-    expect(service.completed().has('CSCI 313')).toBe(false); // not completed in junior-failed-gate
-    service.assignCompletedToTerm('CSCI 313', { year: 2025, term: 'FALL' });
-    expect(service.completedTermAssignments().has('CSCI 313')).toBe(false);
+    expect(service.completed().has('STAT 367')).toBe(false); // not completed in junior-failed-gate
+    service.assignCompletedToTerm('STAT 367', { year: 2025, term: 'FALL' });
+    expect(service.completedTermAssignments().has('STAT 367')).toBe(false);
   });
 
   it('toggleCompleted off clears any completedTermAssignments entry', () => {
