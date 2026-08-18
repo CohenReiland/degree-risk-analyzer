@@ -52,6 +52,18 @@ function dropKey<T>(map: Map<CourseId, T>, id: CourseId): Map<CourseId, T> {
   return next;
 }
 
+/** Backfill is deterministic, so re-running it from a clean slate reproduces the same result when
+ *  nothing was manually overridden — used to decide whether resetSchedule() actually changed
+ *  anything a student would notice, as opposed to just re-deriving the same placements. */
+function termAssignmentsEqual(a: Map<CourseId, TermRef>, b: Map<CourseId, TermRef>): boolean {
+  if (a.size !== b.size) return false;
+  for (const [id, term] of a) {
+    const other = b.get(id);
+    if (!other || termKey(other) !== termKey(term)) return false;
+  }
+  return true;
+}
+
 @Service()
 export class PlannerStore {
   private readonly route = inject(ActivatedRoute);
@@ -214,6 +226,27 @@ export class PlannerStore {
       );
       this.completedTermAssignments.set(result.assignments);
       if (termKey(result.entryTerm) !== termKey(this.entryTerm())) this.entryTerm.set(result.entryTerm);
+    }
+  }
+
+  /** The Generate Schedule button's action: a full reset. Clears every manual override — future
+   *  pins and historical term corrections alike — then rebuilds both halves of the Plan tab from
+   *  scratch via generateSchedule(). Distinct from generateSchedule() itself, which internal
+   *  callers (setPinnedTerm/unpinTerm/applyPreset/loadFromUrl) use to refresh the snapshot without
+   *  undoing what they just did. Deliberately doesn't null activePreset — it's already null
+   *  whenever a pin exists, and completedTermAssignments changes never touch it either, so nulling
+   *  it here would wrongly deselect a preset on a first, no-op click. */
+  resetSchedule(): void {
+    const hadPins = this.pinnedTerms().size > 0;
+    const prevAssignments = this.completedTermAssignments();
+    this.pinnedTerms.set(new Map());
+    this.completedTermAssignments.set(new Map());
+    this.generateSchedule();
+    // Backfill is deterministic, so if nothing was pinned and the rebuilt past-term assignments
+    // come out identical, this click was a true no-op — stay silent rather than toasting on every
+    // press of the button.
+    if (hadPins || !termAssignmentsEqual(prevAssignments, this.completedTermAssignments())) {
+      this.showToastMessage('Cleared your manual placements and rebuilt a clean plan.');
     }
   }
 

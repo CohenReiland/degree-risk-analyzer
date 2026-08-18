@@ -271,6 +271,37 @@ describe('PlannerStore', () => {
     expect(service.completedTermAssignments().has('CSCI 313')).toBe(true);
   });
 
+  it('resetSchedule clears pinnedTerms and completedTermAssignments and rebuilds via generateSchedule', () => {
+    service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
+    service.assignCompletedToTerm('CSCI 161', { year: 2099, term: 'SPRING' });
+    expect(service.pinnedTerms().size).toBe(1);
+    expect(service.completedTermAssignments().get('CSCI 161')).toEqual({ year: 2099, term: 'SPRING' });
+
+    service.resetSchedule();
+
+    expect(service.pinnedTerms().size).toBe(0);
+    // The manual override is gone — the course is now backfilled fresh, not stuck at the old value.
+    expect(service.completedTermAssignments().get('CSCI 161')).not.toEqual({ year: 2099, term: 'SPRING' });
+    expect(service.completedTermAssignments().has('CSCI 161')).toBe(true);
+    // generateSchedule() ran as part of the reset, so the Plan tab isn't left empty.
+    expect(service.generatedPlan()).not.toBeNull();
+  });
+
+  it('resetSchedule shows a toast only when there was something to clear', () => {
+    service.resetSchedule(); // nothing pinned/manually placed yet on the default preset
+    expect(service.toastMessage()).toBeNull();
+
+    service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
+    service.resetSchedule();
+    expect(service.toastMessage()).not.toBeNull();
+  });
+
+  it('resetSchedule does not null activePreset by itself', () => {
+    service.applyPreset('sophomore-on-track');
+    service.resetSchedule();
+    expect(service.activePreset()).toBe('sophomore-on-track');
+  });
+
   it('assignCompletedToTerm is a no-op for a course not in completed()', () => {
     expect(service.completed().has('CSCI 313')).toBe(false); // not completed in junior-failed-gate
     service.assignCompletedToTerm('CSCI 313', { year: 2025, term: 'FALL' });
