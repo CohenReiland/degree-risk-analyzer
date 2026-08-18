@@ -230,8 +230,8 @@ describe('TermPlan', () => {
     expect(customEvent.stopPropagation).toHaveBeenCalled();
   });
 
-  it('the Generate Schedule button calls store.generateSchedule', () => {
-    const spy = vi.spyOn(store, 'generateSchedule');
+  it('the Generate Schedule button calls store.resetSchedule', () => {
+    const spy = vi.spyOn(store, 'resetSchedule');
     internal.generate();
     expect(spy).toHaveBeenCalled();
   });

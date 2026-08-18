@@ -109,7 +109,7 @@ export class TermPlan {
   }
 
   protected generate(): void {
-    this.store.generateSchedule();
+    this.store.resetSchedule();
   }
 
   /** Custom gen-ed cards have no meaningful offering terms to inspect (always offered every term,
