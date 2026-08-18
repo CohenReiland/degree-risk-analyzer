@@ -53,3 +53,30 @@ describe('parsed dataset vs. hand-transcribed ground truth', () => {
     }
   });
 });
+
+/**
+ * Student-reported offering/prereq corrections (OFFERING_OVERRIDES/PREREQ_OVERRIDES in
+ * ndsu-cs-bs.dataset.ts) — not catalog-verified, but the real data behind the app's demo story.
+ */
+describe('student-reported offering and prereq overrides', () => {
+  const byId = new Map(NDSU_CS_BS_COURSES.map((c) => [c.id, c]));
+
+  it('CSCI 313 runs both terms (no longer the flagship fall-only assumption)', () => {
+    expect(byId.get('CSCI 313')?.offering.terms.sort()).toEqual(['FALL', 'SPRING']);
+  });
+
+  it('STAT 367 is fall-only and STAT 368 is spring-only, with 368 requiring 367', () => {
+    expect(byId.get('STAT 367')?.offering.terms).toEqual(['FALL']);
+    expect(byId.get('STAT 368')?.offering.terms).toEqual(['SPRING']);
+    expect(byId.get('STAT 368')?.prereq).toEqual({ kind: 'COURSE', course: 'STAT 367' });
+  });
+
+  it('leaves the catalog-explicit CSCI 445/489 offering data untouched', () => {
+    expect(byId.get('CSCI 445')?.offering).toEqual(
+      expect.objectContaining({ terms: ['SPRING'], source: 'CATALOG_EXPLICIT', confidence: 'HIGH' }),
+    );
+    expect(byId.get('CSCI 489')?.offering).toEqual(
+      expect.objectContaining({ terms: ['FALL'], source: 'CATALOG_EXPLICIT', confidence: 'HIGH' }),
+    );
+  });
+});
