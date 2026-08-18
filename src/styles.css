@@ -1,4 +1,9 @@
 @import 'tailwindcss';
+/* Under this project's Angular CLI/Vite build, Tailwind v4's automatic content
+   detection doesn't reliably discover component templates outside this file's
+   own directory tree. Declare the app source explicitly so any future Tailwind
+   utility classes used in component HTML actually get generated. */
+@source './app';
 
 @font-face {
   font-family: 'Plus Jakarta Sans';
