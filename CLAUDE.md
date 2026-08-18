@@ -41,6 +41,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 >    steps only a human can do (connect the GitHub repo to Vercel, paste the real API key into its
 >    dashboard, click deploy) — see `docs/05-architecture.md`'s deployment checklist. Still don't
 >    start this without being asked; it's unblocked, not pre-approved.
+>
+> **Week-of-Aug-17 plan (submission deadline Aug 20):** three passes, in order, ahead of the
+> submission-mechanics list above. **1. Finish catalog/requirements ingestion** — reworking "Add a
+> school" to ask for the degree-requirements URL first, deterministically discover every subject it
+> references (e.g. a CS major needing MATH/STAT cognates), and auto-import each of those subjects'
+> catalogs before running Stage 4's Program parse, instead of today's catalog-first flow where a
+> missing cognate subject silently fails auto-detect. The existing catalog-first flow stays as a
+> fallback entry point. **2. A full visual style rework** across the app — not yet scoped in detail.
+> **3. Record the 2-minute demo video and submit.** Extraction robustness for oddly-formatted catalog
+> pages (a separate, known pain point) is explicitly deferred past this pass.
+>
+> **Fixed during item 1's verification pass:** `npm run e2e` was hanging for 15–30s per test and
+> failing on 5 of 7 `catalog-import.spec.ts` scenarios — not new breakage from the requirements-first
+> rework (confirmed pre-existing via `git stash` against clean `HEAD`), but a genuine, previously
+> undiscovered production bug in `components/catalog-import/requirement-picker/requirement-picker.ts`'s
+> constructor `effect()`: it read `selectedIds()` and then wrote a brand-new `Set` back to that same
+> signal every run, and since Angular's default signal equality is reference-based, that write always
+> looked like a change — so the effect re-triggered itself forever, pegging the tab's main thread
+> hard enough that it stopped responding to anything (which is what actually explained the "loop" a
+> 30-minute-stuck `ng test` background run was independently misread as around the same time — that
+> one turned out to be an unrelated Vitest worker-teardown hang on this Windows box, unblocked by
+> killing the stuck process; the two issues were coincidental, not the same bug). This would have hung
+> the browser for real for *any* user who ever completed "Add a school," not just under test mocks —
+> fixed by wrapping the read+write in `untracked()` so the effect only reacts to `courses()` changing.
+> `ng test` (323 passed/1 skipped) and `npm run e2e` (17/17, ~10s total) are both actually green now.
 
 ## What this is
 

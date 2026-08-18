@@ -7,7 +7,7 @@
  * client-side src/app/ingestion/catalog-url.ts check is UX only, trivially bypassable from the
  * network tab) and adds an SSRF guard the client can't meaningfully enforce at all.
  */
-import { recognizeCatalogUrl } from '../src/app/ingestion/catalog-url';
+import { recognizeCatalogHost } from '../src/app/ingestion/catalog-url';
 import { concatChunks, jsonError } from './_shared';
 
 export const config = { runtime: 'edge' };
@@ -32,7 +32,9 @@ export default async function handler(req: Request): Promise<Response> {
   const target = new URL(req.url).searchParams.get('url');
   if (!target) return jsonError(400, 'BAD_REQUEST', 'Missing ?url=');
 
-  const recognized = recognizeCatalogUrl(target);
+  // Host-only check, not the stricter course-description shape — this relay serves both the
+  // course-description URL and the degree-requirements/curriculum URL, which has no fixed shape.
+  const recognized = recognizeCatalogHost(target);
   if (!recognized.ok) return jsonError(400, 'BLOCKED_URL', recognized.reason);
   if (isBlockedDomain(recognized.domain)) return jsonError(400, 'BLOCKED_URL', 'PRIVATE_HOST');
 

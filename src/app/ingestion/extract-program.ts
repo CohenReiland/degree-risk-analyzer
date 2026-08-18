@@ -28,6 +28,11 @@
  * rather than trusted blindly like Stage 0's course extractor is.
  */
 
+export interface ExtractedDegreeMeta {
+  degreeType: string | null;
+  minTotalCredits: number | null;
+}
+
 export type RequirementRowKind = 'HEADER' | 'COURSE' | 'CATEGORY' | 'SUBTOTAL';
 
 export interface ExtractedRequirementRow {
@@ -43,11 +48,27 @@ export interface ExtractedRequirementRow {
 const TABLE_RE = /<table[^>]*class="[^"]*\bsc_courselist\b[^"]*"[^>]*>([\s\S]*?)<\/table>/gi;
 const ROW_RE = /<tr\b([^>]*)>([\s\S]*?)<\/tr>/gi;
 const CLASS_RE = /class="([^"]*)"/;
-const CODE_RE = /class="bubblelink code"[^>]*>([A-Z]{2,5})&nbsp;(\d{3}[A-Z]?)</gi;
+// The gap between subject and number varies by site (and even by page on the same site): some
+// serve the literal "&nbsp;" entity text, others serve an already-decoded U+00A0 byte. \s matches
+// U+00A0 per the ECMAScript WhiteSpace production, so the alternation covers both without a
+// separate decode step. Verified against a real, live CourseLeaf curriculum page that only ever
+// emits the raw byte (NDSU's Computer Engineering major) — the entity-only version of this regex
+// matched zero course codes on that page.
+// Course numbers aren't always 3 digits — University of Idaho's curriculum pages use 4-digit
+// numbers ("CS 1120"), found during multi-school requirements-first validation; the 3-digit-only
+// version matched zero rows on that school's page (extractProgramRowsFromHtml silently returning
+// empty, same failure mode as an unsupported table shape). Matches extract-courses.ts's
+// TITLE_RE_PARENS, which already tolerates both digit counts for course-description pages.
+const CODE_RE = /class="bubblelink code"[^>]*>([A-Z]{2,5})(?:&nbsp;|\s)+(\d{3,4}[A-Z]?)</gi;
 const HOURS_RE = /class="hourscol"[^>]*>([^<]*)</i;
 const COMMENT_RE = /class="courselistcomment[^"]*"[^>]*>([^<]*)</i;
+const PRE_RE = /<pre>([\s\S]*?)<\/pre>/gi;
+const DEGREE_TYPE_RE = /Degree Type:\s*([^\n<]+)/i;
+const MIN_CREDITS_RE = /Minimum Credits Required:\s*(\d+)/i;
 
-function stripTags(html: string): string {
+/** Exported for discover-subjects.ts's raw-HTML fallback, which needs the same tag/entity
+ *  stripping to scan free-form page text for course-code-shaped tokens. */
+export function stripTags(html: string): string {
   return html
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ')
@@ -114,11 +135,41 @@ export function extractProgramRowsFromHtml(html: string): ExtractedRequirementRo
       currentCourseRow = null;
       const comment = COMMENT_RE.exec(body)?.[1]?.trim();
       const credits = parseCredits(body);
-      if (comment && credits !== null) {
+      // A CATEGORY row with an hourscol of literally "0" is a footnote/overlap note (found on
+      // Oklahoma State's CS requirements page: "Courses designated (Q), (H), (N), (S), (D), (G),
+      // or (F)", crediting courses already counted elsewhere), not a real schedulable requirement —
+      // passing it through produced a Program-schema-invalid CREDIT_BUCKET (validate-program.ts
+      // requires credits > 0), tanking auto-detect for the whole page over one footnote row.
+      if (comment && credits !== null && credits > 0) {
         rows.push({ kind: 'CATEGORY', text: comment, credits });
       }
     }
   }
 
   return rows;
+}
+
+/**
+ * Pulls the page's own "Degree Type: X / Minimum Credits Required: N" block when present — a
+ * standard CourseLeaf program-header block (verified against several live NDSU curriculum pages:
+ * Computer Engineering, Computer Science B.S., Data Science), rendered as a single
+ * `<pre><strong>...</strong></pre>` outside any `sc_courselist` table. This is the authoritative
+ * total-credits figure for the degree; summing the page's per-table SUBTOTAL rows instead (the
+ * only fallback when this block is absent) overcounts whenever a course satisfies both a gen-ed
+ * category and a major requirement, since CourseLeaf tables don't dedupe across each other.
+ * Scans every `<pre>` block for one containing "Minimum Credits Required" rather than assuming
+ * it's the first `<pre>` on the page, since an unrelated `<pre>` (e.g. in program notes) could
+ * otherwise be picked up instead.
+ */
+export function extractDegreeMetaFromHtml(html: string): ExtractedDegreeMeta {
+  const preRe = new RegExp(PRE_RE.source, 'gi');
+  let match: RegExpExecArray | null;
+  while ((match = preRe.exec(html))) {
+    const block = match[1];
+    if (!MIN_CREDITS_RE.test(block)) continue;
+    const degreeType = DEGREE_TYPE_RE.exec(block)?.[1]?.trim() ?? null;
+    const creditsText = MIN_CREDITS_RE.exec(block)?.[1];
+    return { degreeType, minTotalCredits: creditsText ? parseInt(creditsText, 10) : null };
+  }
+  return { degreeType: null, minTotalCredits: null };
 }

@@ -48,6 +48,13 @@ class InMemoryParseCache implements ParseCacheLike {
   }
 }
 
+/** Factory for a throwaway in-memory cache, for callers that want to hold one instance across
+ *  multiple runPrereqParse calls (e.g. catalog-import-store.ts's multi-subject import, where a
+ *  prereq string shared across subjects should only be parsed/billed once per session). */
+export function createInMemoryParseCache(): ParseCacheLike {
+  return new InMemoryParseCache();
+}
+
 export interface RunPrereqParseOptions {
   batchSize?: number;
   onLog?: (message: string) => void;
@@ -60,25 +67,44 @@ export function batch<T>(items: T[], size: number): T[][] {
   return out;
 }
 
-/** Strips accidental markdown fences and parses a JSON array defensively. */
-export function parseModelArray(text: string): ParsedPrereqItem[] {
-  const stripped = text
+/**
+ * Strips a leading/trailing markdown code fence a model adds despite being told not to — every
+ * prompt in this app (prereq-prompt.ts, program-prompt.ts) says "no markdown fences," and every
+ * model call ignores that occasionally anyway. Shared so the same defense applies everywhere a raw
+ * model response gets JSON.parse'd: this file's own parseModelArray below, catalog-import-store.ts's
+ * tryAutoDetectProgram (the Program object, not an array), and scripts/ingest-catalog.ts's offline
+ * mirror of that same call.
+ */
+export function stripJsonFences(text: string): string {
+  return text
     .trim()
     .replace(/^```(?:json)?\s*/i, '')
     .replace(/```\s*$/, '');
-  const parsed = JSON.parse(stripped);
+}
+
+/** Strips accidental markdown fences and parses a JSON array defensively. */
+export function parseModelArray(text: string): ParsedPrereqItem[] {
+  const parsed = JSON.parse(stripJsonFences(text));
   if (!Array.isArray(parsed)) throw new Error('model response is not a JSON array');
   return parsed as ParsedPrereqItem[];
 }
 
-async function callTransport(transport: ParseTransport, inputs: string[]): Promise<Map<string, ParsedPrereqItem>> {
-  const text = await transport(inputs);
+/** Parses a raw transport response into an input->item map. Kept separate from callTransport so a
+ *  caller can catch just this step (a malformed JSON response) without also swallowing a failure
+ *  thrown by the transport call itself (rate limiting, network errors) — those must keep propagating
+ *  as hard failures, not be mistaken for a per-batch parsing hiccup. */
+function parseTransportResponse(text: string): Map<string, ParsedPrereqItem> {
   const items = parseModelArray(text);
   const byInput = new Map<string, ParsedPrereqItem>();
   for (const item of items) {
     if (typeof item.input === 'string') byInput.set(item.input, item);
   }
   return byInput;
+}
+
+async function callTransport(transport: ParseTransport, inputs: string[]): Promise<Map<string, ParsedPrereqItem>> {
+  const text = await transport(inputs);
+  return parseTransportResponse(text);
 }
 
 function toCachedParse(item: ParsedPrereqItem, input: string): CachedParse {
@@ -149,7 +175,19 @@ export async function runPrereqParse(
 
   for (const group of batch(uncached, batchSize)) {
     onLog(`  calling Claude for a batch of ${group.length}...`);
-    const responses = await callTransport(transport, group);
+    // The transport call itself is NOT caught here — a genuine transport failure (rate limiting,
+    // network error) must propagate and abort the whole run, same as before. Only the JSON-parsing
+    // step is defended: a malformed/unparseable response for the whole batch (e.g. a model slip on
+    // a string containing embedded quotes) falls back to parsing every input in this batch
+    // individually instead of crashing the entire import.
+    const text = await transport(group);
+    let responses: Map<string, ParsedPrereqItem>;
+    try {
+      responses = parseTransportResponse(text);
+    } catch (err) {
+      onLog(`  batch response failed to parse (${(err as Error).message}), retrying individually...`);
+      responses = new Map();
+    }
 
     for (const input of group) {
       const item = responses.get(input);

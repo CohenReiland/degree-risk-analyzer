@@ -9,7 +9,7 @@
  * model's raw text response unvalidated — validation (src/app/parsing/validate.ts) runs
  * client-side, the same module the offline script uses, so a bad parse is caught in one place.
  */
-import { buildBatchMessage, SYSTEM_PROMPT } from '../src/app/parsing/prereq-prompt';
+import { buildExamplesBlock, buildItemsBlock, SYSTEM_PROMPT } from '../src/app/parsing/prereq-prompt';
 import { clientIp, jsonError, jsonOk, TokenBucket } from './_shared';
 
 export const config = { runtime: 'edge' };
@@ -31,8 +31,12 @@ export default async function handler(req: Request): Promise<Response> {
   const apiKey = process.env['ANTHROPIC_API_KEY'];
   if (!apiKey) return jsonError(500, 'SERVER', 'ANTHROPIC_API_KEY is not configured.');
 
-  if (!bucket.take(clientIp(req))) {
-    return jsonError(429, 'RATE_LIMITED', 'Too many parse requests — wait a moment and try again.');
+  const ip = clientIp(req);
+  if (!bucket.take(ip)) {
+    const retryAfter = bucket.retryAfterSeconds(ip);
+    return jsonError(429, 'RATE_LIMITED', 'Too many parse requests — wait a moment and try again.', {
+      'retry-after': String(retryAfter),
+    });
   }
 
   let body: unknown;
@@ -65,8 +69,20 @@ export default async function handler(req: Request): Promise<Response> {
       body: JSON.stringify({
         model: MODEL,
         max_tokens: 4096,
-        system: SYSTEM_PROMPT,
-        messages: [{ role: 'user', content: buildBatchMessage(inputs as string[]) }],
+        // Both blocks below are static across every batch call (same system prompt, same
+        // few-shot examples) — cache_control lets repeat batches within one import (and other
+        // imports within the 5-minute cache TTL) read them at a fraction of input-token cost
+        // instead of paying full price each time. Only the per-batch items block is uncached.
+        system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: buildExamplesBlock(), cache_control: { type: 'ephemeral' } },
+              { type: 'text', text: buildItemsBlock(inputs as string[]) },
+            ],
+          },
+        ],
       }),
     });
   } catch {

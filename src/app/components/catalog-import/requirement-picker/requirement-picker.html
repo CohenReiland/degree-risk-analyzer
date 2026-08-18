@@ -19,6 +19,7 @@
     <label class="field">
       <span>Catalog year</span>
       <input type="text" [value]="catalogYearInput()" (input)="onCatalogYearInput($event)" placeholder="2025-2026" />
+      <small class="field-hint">Not listed in a consistent format across catalog sites — double-check this one.</small>
     </label>
     <label class="field">
       <span>Total credits to graduate</span>
@@ -34,8 +35,14 @@
     </div>
   </div>
   <p class="hint">
-    Checked by default — uncheck anything that's an elective or service course, not a required
-    part of the major. {{ selectedCount() }} selected ({{ selectedCredits() }} credits)
+    @if (requiredIds(); as required) {
+      Pre-selected from the requirements page ({{ required.length }} courses) — review before
+      building, then check anything else this major also requires.
+    } @else {
+      Checked by default — uncheck anything that's an elective or service course, not a required
+      part of the major.
+    }
+    {{ selectedCount() }} selected ({{ selectedCredits() }} credits)
     @if (genEdCredits() > 0) {
       — the remaining {{ genEdCredits() }} credits are tracked as general education.
     }

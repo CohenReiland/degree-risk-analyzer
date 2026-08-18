@@ -50,6 +50,19 @@ describe('RequirementPicker', () => {
     expect(component['selectedCredits']()).toBe(8);
   });
 
+  it('growing the courses input (multi-subject import) preserves existing unchecks and auto-checks new courses', async () => {
+    component['toggle']('CSCI 227');
+    expect(component['isSelected']('CSCI 227')).toBe(false);
+
+    fixture.componentRef.setInput('courses', [...courses, course('MATH 165', 4)]);
+    await fixture.whenStable();
+
+    expect(component['isSelected']('CSCI 227')).toBe(false);
+    expect(component['isSelected']('CSCI 160')).toBe(true);
+    expect(component['isSelected']('MATH 165')).toBe(true);
+    expect(component['selectedCount']()).toBe(3);
+  });
+
   it('cannot build until institution/name are filled in', () => {
     expect(component['canBuild']()).toBe(false);
     component['institutionInput'].set('Test University');
@@ -80,5 +93,61 @@ describe('RequirementPicker', () => {
   it('does not build when nothing is selected', () => {
     component['selectNone']();
     expect(component['canBuild']()).toBe(false);
+  });
+
+  describe('deterministic seeding (requiredIds/suggestedCredits)', () => {
+    it('defaults to select-everything when requiredIds is null', () => {
+      expect(component['selectedCount']()).toBe(3);
+    });
+
+    // These set requiredIds/suggestedCredits together with the initial courses/suggestedId inputs,
+    // before the first whenStable() — matching how catalog-import.html binds them in the real app
+    // (store.requiredCourseIds() is already computed by the time parsedCourses() first populates).
+    // Reusing the outer beforeEach's fixture wouldn't exercise that: it already stabilizes with
+    // requiredIds defaulted to null, at which point every course already counts as "previously
+    // seen" and a later setInput('requiredIds', ...) can no longer change what's selected.
+    async function createSeededFixture(requiredIds: string[] | null, suggestedCredits: number | null) {
+      const seededFixture = TestBed.createComponent(RequirementPicker);
+      seededFixture.componentRef.setInput('courses', courses);
+      seededFixture.componentRef.setInput('suggestedId', 'test-csci');
+      seededFixture.componentRef.setInput('requiredIds', requiredIds);
+      seededFixture.componentRef.setInput('suggestedCredits', suggestedCredits);
+      await seededFixture.whenStable();
+      return seededFixture;
+    }
+
+    it('pre-selects only requiredIds when provided, not every course', async () => {
+      const seeded = await createSeededFixture(['CSCI 160', 'CSCI 161'], null);
+      const seededComponent = seeded.componentInstance;
+
+      expect(seededComponent['isSelected']('CSCI 160')).toBe(true);
+      expect(seededComponent['isSelected']('CSCI 161')).toBe(true);
+      expect(seededComponent['isSelected']('CSCI 227')).toBe(false);
+      expect(seededComponent['selectedCount']()).toBe(2);
+    });
+
+    it('seeds minCreditsInput from suggestedCredits once, without clobbering a later manual edit', async () => {
+      const seeded = await createSeededFixture(null, 73);
+      const seededComponent = seeded.componentInstance;
+      expect(seededComponent['minCreditsInput']()).toBe(73);
+
+      seededComponent['onMinCreditsInput']({ target: { value: '90' } } as unknown as Event);
+      expect(seededComponent['minCreditsInput']()).toBe(90);
+
+      seeded.componentRef.setInput('suggestedCredits', 73);
+      await seeded.whenStable();
+      expect(seededComponent['minCreditsInput']()).toBe(90);
+    });
+
+    it('a newly-appearing course not in requiredIds stays unchecked as more subjects are added', async () => {
+      const seeded = await createSeededFixture(['CSCI 160', 'CSCI 161'], null);
+      const seededComponent = seeded.componentInstance;
+
+      seeded.componentRef.setInput('courses', [...courses, course('MATH 165', 4)]);
+      await seeded.whenStable();
+
+      expect(seededComponent['isSelected']('MATH 165')).toBe(false);
+      expect(seededComponent['selectedCount']()).toBe(2);
+    });
   });
 });

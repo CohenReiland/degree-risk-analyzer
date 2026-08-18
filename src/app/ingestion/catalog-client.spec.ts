@@ -73,15 +73,54 @@ describe('CatalogClient', () => {
       await expect(client.parsePrereqs(['x'])).rejects.toMatchObject({ code: 'SERVER' });
     });
 
-    it('throws RATE_LIMITED on a 429', async () => {
+    it('retries after the Retry-After hint and succeeds once the relay allows it', async () => {
+      vi.useFakeTimers();
+      let calls = 0;
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => {
+          calls++;
+          if (calls === 1) {
+            return new Response(JSON.stringify({ code: 'RATE_LIMITED', detail: 'slow down' }), {
+              status: 429,
+              headers: { 'retry-after': '12' },
+            });
+          }
+          return new Response(JSON.stringify({ text: '[{"input":"x"}]' }), { status: 200 });
+        }),
+      );
+
+      const pending = client.parsePrereqs(['x']);
+      // Let the first (429) fetch's microtasks resolve before the fake clock is what the retry's
+      // setTimeout is waiting on.
+      await Promise.resolve();
+      await Promise.resolve();
+      await vi.advanceTimersByTimeAsync(12_000);
+
+      await expect(pending).resolves.toBe('[{"input":"x"}]');
+      expect(calls).toBe(2);
+      vi.useRealTimers();
+    });
+
+    it('gives up and throws RATE_LIMITED once retries are exhausted', async () => {
+      vi.useFakeTimers();
       vi.stubGlobal(
         'fetch',
         vi.fn(
           async () =>
-            new Response(JSON.stringify({ code: 'RATE_LIMITED', detail: 'slow down' }), { status: 429 }),
+            new Response(JSON.stringify({ code: 'RATE_LIMITED', detail: 'slow down' }), {
+              status: 429,
+              headers: { 'retry-after': '1' },
+            }),
         ),
       );
-      await expect(client.parsePrereqs(['x'])).rejects.toMatchObject({ code: 'RATE_LIMITED', message: 'slow down' });
+
+      const pending = client.parsePrereqs(['x']);
+      const assertion = expect(pending).rejects.toMatchObject({ code: 'RATE_LIMITED', message: 'slow down' });
+      // 10 retries at a 1s hint each — advance well past all of them.
+      await vi.advanceTimersByTimeAsync(15_000);
+      await assertion;
+      vi.useRealTimers();
     });
   });
 

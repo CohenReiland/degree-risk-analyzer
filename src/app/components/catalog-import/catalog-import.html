@@ -3,6 +3,37 @@
     <div class="import-dialog" role="dialog" aria-modal="true" aria-label="Add a school" (click)="$event.stopPropagation()">
       <button type="button" class="dialog-close" aria-label="Close" (click)="store.close()">✕</button>
 
+      @if (store.phase() === 'REQUIREMENTS_URL') {
+        <h2>Add a school</h2>
+        <p class="dialog-intro">
+          Paste a link to the degree's requirements page — the kind most public university
+          catalogs publish through CourseLeaf. We'll work out which subjects it requires (e.g. a
+          computer science major usually also needs math and statistics) and fetch each of those
+          automatically. Everything runs through a stateless relay (no account, nothing stored on
+          our servers) and is parsed right here in your browser.
+        </p>
+        <form (submit)="submitRequirementsUrl($event)">
+          <label class="field">
+            <span>Degree-requirements URL</span>
+            <input
+              type="url"
+              [value]="store.requirementsUrlInput()"
+              (input)="onRequirementsUrlInput($event)"
+              placeholder="https://catalog.yourschool.edu/curriculum/undergraduate/your-program/"
+            />
+          </label>
+          @if (store.error(); as err) {
+            <p class="error" role="alert">{{ err.message }}</p>
+          }
+          <div class="actions">
+            <button type="button" class="ghost" (click)="switchToManualEntry()">
+              Or start from a course catalog instead
+            </button>
+            <button type="submit" class="primary">Continue</button>
+          </div>
+        </form>
+      }
+
       @if (store.phase() === 'URL') {
         <h2>Add a school</h2>
         <p class="dialog-intro">
@@ -48,7 +79,7 @@
       @if (store.phase() === 'PROGRAM' || store.phase() === 'REVIEW') {
         <h2>Build the degree requirements</h2>
         <p class="dialog-intro">
-          {{ store.parsedCourses().length }} courses found under {{ store.subject() }}.
+          {{ store.parsedCourses().length }} courses found under {{ store.subjectsLabel() }}.
           @if (flaggedEntries().length > 0) {
             <span class="flag-summary">
               @for (entry of flaggedEntries(); track entry.flag) {
@@ -59,6 +90,34 @@
         </p>
 
         @if (store.phase() === 'PROGRAM') {
+          @if (store.unresolvedSubjects().length > 0) {
+            <p class="error" role="alert">
+              Couldn't automatically import: {{ store.unresolvedSubjects().join(', ') }}. Add
+              {{ store.unresolvedSubjects().length > 1 ? 'them' : 'it' }} manually below if the
+              degree needs {{ store.unresolvedSubjects().length > 1 ? 'them' : 'it' }}.
+            </p>
+          }
+
+          <div class="add-subject">
+            <form (submit)="submitAddSubject($event)">
+              <label class="field">
+                <span>Need another subject this major requires (e.g. math, gen-ed cognates)? Add its catalog URL</span>
+                <input
+                  type="url"
+                  [value]="store.addSubjectInput()"
+                  (input)="onAddSubjectInput($event)"
+                  placeholder="https://catalog.yourschool.edu/course-catalog/descriptions/math/"
+                />
+              </label>
+              <div class="actions">
+                <button type="submit" class="ghost">Add subject</button>
+              </div>
+              @if (store.addSubjectError(); as addErr) {
+                <p class="error" role="alert">{{ addErr }}</p>
+              }
+            </form>
+          </div>
+
           <div class="auto-detect">
             <form (submit)="submitAutoDetect($event)">
               <label class="field">
@@ -91,6 +150,8 @@
           [courses]="store.parsedCourses()"
           [suggestedId]="store.suggestedId()"
           [domain]="store.domain()"
+          [requiredIds]="store.requiredCourseIds()"
+          [suggestedCredits]="store.suggestedTotalCredits()"
           (built)="onProgramBuilt($event)"
         />
 

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { COURSELEAF_SAMPLE_HTML } from './testing/courseleaf-sample';
+import {
+  COURSELEAF_ALT_TEMPLATE_SAMPLE_HTML,
+  COURSELEAF_NO_TITLE_CREDITS_SAMPLE_HTML,
+  COURSELEAF_PARENS_CREDITS_SAMPLE_HTML,
+  COURSELEAF_SAMPLE_HTML,
+} from './testing/courseleaf-sample';
 import { extractCoursesFromHtml } from './extract-courses';
 
 describe('extractCoursesFromHtml', () => {
@@ -100,5 +105,64 @@ describe('extractCoursesFromHtml', () => {
 
   it('returns an empty list for HTML with no course blocks', () => {
     expect(extractCoursesFromHtml('<html><body>no courses here</body></html>')).toEqual([]);
+  });
+});
+
+describe('extractCoursesFromHtml against a second real CourseLeaf template', () => {
+  const courses = extractCoursesFromHtml(COURSELEAF_ALT_TEMPLATE_SAMPLE_HTML);
+  const byId = (id: string) => courses.find((c) => c.id === id);
+
+  it('extracts every course despite the extra "noindent" CSS classes', () => {
+    expect(courses.map((c) => c.id)).toEqual(['CSCI 100', 'CSCI 110']);
+  });
+
+  it('parses a period-free title line ("CSCI 100 Title 3 Credits")', () => {
+    expect(byId('CSCI 100')).toMatchObject({ title: 'Computers In Our Society', credits: 3 });
+  });
+
+  it('finds a plural "Prerequisites:" line rendered as a sibling courseblockextra paragraph, not inline in courseblockdesc', () => {
+    expect(byId('CSCI 110')?.prereqRaw).toBe('MATH 110 or higher (may be taken concurrently).');
+  });
+});
+
+describe('extractCoursesFromHtml against a third real CourseLeaf template (parenthesized credits)', () => {
+  const courses = extractCoursesFromHtml(COURSELEAF_PARENS_CREDITS_SAMPLE_HTML);
+  const byId = (id: string) => courses.find((c) => c.id === id);
+
+  it('parses "Title (N credits)" — no leading period, credits lowercase and parenthesized', () => {
+    expect(byId('CS 1112')).toMatchObject({ title: 'Computational Thinking and Problem Solving', credits: 3 });
+  });
+
+  it('does not misapply the 600+ "graduate" heuristic to a 4-digit course number', () => {
+    expect(byId('CS 1112')?.flags ?? []).not.toContain('GRADUATE');
+  });
+
+  it('parses a repeatability flag after the course number and a ", max N" note inside the credit range', () => {
+    const c = byId('CS 2040')!;
+    expect(c.title).toBe('Special Topics');
+    expect(c.credits).toBe(1);
+    expect(c.creditsMax).toBe(16);
+    expect(c.flags).toContain('VARIABLE_CREDIT');
+  });
+});
+
+describe('extractCoursesFromHtml against a fourth real CourseLeaf template (credits outside the title)', () => {
+  const courses = extractCoursesFromHtml(COURSELEAF_NO_TITLE_CREDITS_SAMPLE_HTML);
+  const byId = (id: string) => courses.find((c) => c.id === id);
+
+  it('parses a title with the course code as its own link and no credit figure at all', () => {
+    expect(byId('CS 1003')).toMatchObject({ title: 'Computer Proficiency', credits: 3 });
+  });
+
+  it("pulls credits from a separate 'Credit hours: N' courseblockextra paragraph, not the title", () => {
+    expect(byId('CS 1103')?.credits).toBe(3);
+  });
+
+  it('does not mistake a parenthetical title flag ("(Q)") for parenthesized credits', () => {
+    expect(byId('CS 1103')?.title).toBe('Computer Programming (Q)');
+  });
+
+  it('finds a Prerequisites paragraph that appears before courseblockdesc, not just after', () => {
+    expect(byId('CS 1103')?.prereqRaw).toBe('MATH 1513 or higher, each with a grade of "C" or better.');
   });
 });

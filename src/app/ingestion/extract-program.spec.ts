@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { extractProgramRowsFromHtml } from './extract-program';
+import { extractDegreeMetaFromHtml, extractProgramRowsFromHtml } from './extract-program';
 import { COURSELEAF_GENED_TABLE_HTML, COURSELEAF_MAJOR_TABLE_HTML } from './testing/courseleaf-program-sample';
 
 describe('extractProgramRowsFromHtml', () => {
@@ -16,6 +16,11 @@ describe('extractProgramRowsFromHtml', () => {
     // buckets.
     expect(categories.some((c) => c.text.includes('Category I'))).toBe(false);
     expect(categories.some((c) => c.text.includes('Category L'))).toBe(false);
+
+    // A row with an hourscol of literally "0" (an overlap/footnote row) is equally not a real
+    // requirement — validate-program.ts's schema rejects any CREDIT_BUCKET with credits <= 0, so
+    // letting one through here would tank auto-detect for the whole page over one footnote row.
+    expect(categories.some((c) => c.text.includes('Overlap note'))).toBe(false);
 
     const subtotal = rows.find((r) => r.kind === 'SUBTOTAL');
     expect(subtotal).toEqual({ kind: 'SUBTOTAL', text: 'Total Credits 39', credits: 39 });
@@ -55,5 +60,36 @@ describe('extractProgramRowsFromHtml', () => {
 
   it('returns an empty array for HTML with no sc_courselist tables', () => {
     expect(extractProgramRowsFromHtml('<html><body>no tables here</body></html>')).toEqual([]);
+  });
+
+  it('extracts a course code when the subject/number gap is a raw U+00A0 byte instead of the &nbsp; entity', () => {
+    // Real CourseLeaf sites are inconsistent about which one they serve — NDSU's own Computer
+    // Engineering curriculum page emits the raw byte where its Computer Science page (the sample
+    // above) emits literal entity text. Both must parse the same way.
+    const html = `<table class="sc_courselist"><tr><td class="codecol"><a href="/search/?P=ECE%20211" class="bubblelink code">ECE 211</a></td><td>Circuit Analysis I</td><td class="hourscol">4</td></tr></table>`;
+    const rows = extractProgramRowsFromHtml(html);
+    expect(rows).toEqual([{ kind: 'COURSE', text: 'ECE 211 Circuit Analysis I 4', options: [['ECE 211']], credits: 4 }]);
+  });
+});
+
+describe('extractDegreeMetaFromHtml', () => {
+  it('extracts degree type and minimum credits from the page header pre block', () => {
+    // Real markup from NDSU's live Computer Engineering curriculum page — a standard CourseLeaf
+    // program-header block, separate from any sc_courselist table.
+    const html = '<pre><strong>Degree Type: B.S.Cpr.E\nMinimum Credits Required: 126</strong></pre>';
+    expect(extractDegreeMetaFromHtml(html)).toEqual({ degreeType: 'B.S.Cpr.E', minTotalCredits: 126 });
+  });
+
+  it('returns nulls when no pre block is present', () => {
+    expect(extractDegreeMetaFromHtml('<html><body>no header block here</body></html>')).toEqual({
+      degreeType: null,
+      minTotalCredits: null,
+    });
+  });
+
+  it('skips an unrelated pre block and finds the one with Minimum Credits Required', () => {
+    const html =
+      '<pre>some unrelated code sample</pre><p>...</p><pre><strong>Degree Type: B.S.\nMinimum Credits Required: 120</strong></pre>';
+    expect(extractDegreeMetaFromHtml(html)).toEqual({ degreeType: 'B.S.', minTotalCredits: 120 });
   });
 });

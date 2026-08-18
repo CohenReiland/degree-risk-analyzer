@@ -179,15 +179,29 @@ export const FEW_SHOT_EXAMPLES: Array<{ input: string; output: Record<string, un
   },
 ];
 
-/** Builds the user message for one batch of raw prereq/coreq strings. */
-export function buildBatchMessage(inputs: string[]): string {
+/**
+ * Static half of the batch message — identical on every call. Callers that want prompt caching
+ * (api/parse-prereqs.ts) send this as its own content block with cache_control so repeat batches
+ * within the same import only pay to write it once.
+ */
+export function buildExamplesBlock(): string {
   const examples = FEW_SHOT_EXAMPLES.map((ex) => JSON.stringify(ex.output)).join('\n');
-  const items = inputs.map((s) => JSON.stringify(s)).join('\n');
   return [
     'Examples of correct output (one JSON object per line, this is illustrative — your real output is a single JSON array):',
     examples,
-    '',
+  ].join('\n');
+}
+
+/** Dynamic half of the batch message — the strings to parse this call, never cacheable. */
+export function buildItemsBlock(inputs: string[]): string {
+  const items = inputs.map((s) => JSON.stringify(s)).join('\n');
+  return [
     'Now parse these input strings. Return a JSON array with exactly one item per input, in order:',
     items,
   ].join('\n');
+}
+
+/** Builds the user message for one batch of raw prereq/coreq strings. */
+export function buildBatchMessage(inputs: string[]): string {
+  return [buildExamplesBlock(), '', buildItemsBlock(inputs)].join('\n');
 }
