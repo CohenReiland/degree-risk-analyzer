@@ -73,9 +73,9 @@ export const NDSU_CS_BS_PRESETS: SchoolPreset[] = [
     },
     customCourses: [{ id: 'PRESET-GENED-transfer-junior-standing', credits: 33 }],
     // Transfer: this app can only model one continuous on-institution history, and most of a
-    // transfer's credits came from elsewhere. A short, recent entry term is realistic (most of
-    // their `completed` list starts in the Unplaced tray regardless) rather than pretending we
-    // know a 3-year history we don't have.
+    // transfer's credits came from elsewhere. A short, recent entry term is realistic rather than
+    // pretending we know a 3-year history we don't have — Generate Schedule's backward-fill will
+    // expand entryTerm further back as needed to fit everything before startTerm.
     entryTerm: { year: 2025, term: 'FALL' },
   },
 ];

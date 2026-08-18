@@ -227,14 +227,23 @@ describe('PlannerStore', () => {
     expect(service.activePreset()).toBeNull();
   });
 
-  it('applyPreset sets entryTerm to the documented default and resets completedTermAssignments', () => {
+  it('applyPreset sets entryTerm to the documented default and clears a stale manual completedTermAssignments entry from the previous school/preset', () => {
     service.assignCompletedToTerm('CSCI 161', { year: 2025, term: 'FALL' });
-    expect(service.completedTermAssignments().size).toBe(1);
+    expect(service.completedTermAssignments().get('CSCI 161')).toEqual({ year: 2025, term: 'FALL' });
 
     service.applyPreset('sophomore-on-track');
 
     expect(service.entryTerm()).toEqual(presetById('sophomore-on-track').entryTerm);
-    expect(service.completedTermAssignments().size).toBe(0);
+    // The stale manual entry from before the preset switch is gone, but generateSchedule() (called
+    // internally by applyPreset) now backward-fills the new preset's own completed courses, so the
+    // map isn't simply empty — it should cover every completed course, including the seeded
+    // custom gen-ed card.
+    const preset = presetById('sophomore-on-track');
+    const expectedIds = [...preset.state.completed, ...preset.customCourses.map((c) => c.id)];
+    for (const id of expectedIds) {
+      expect(service.completedTermAssignments().has(id)).toBe(true);
+    }
+    expect(service.completedTermAssignments().has('CSCI 161')).toBe(true); // re-placed, not just cleared
   });
 
   it('assignCompletedToTerm/unassignCompleted round-trip', () => {
@@ -243,6 +252,23 @@ describe('PlannerStore', () => {
 
     service.unassignCompleted('CSCI 161');
     expect(service.completedTermAssignments().has('CSCI 161')).toBe(false);
+  });
+
+  it('generateSchedule backfills a newly-completed course without disturbing an existing manual placement', () => {
+    // Override the auto-backfilled slot for an already-completed course with a manual choice.
+    service.assignCompletedToTerm('CSCI 161', { year: 2099, term: 'SPRING' });
+    expect(service.completedTermAssignments().get('CSCI 161')).toEqual({ year: 2099, term: 'SPRING' });
+
+    // Complete a course that wasn't part of the preset — toggleCompleted alone never backfills it.
+    service.toggleCompleted('CSCI 313');
+    expect(service.completedTermAssignments().has('CSCI 313')).toBe(false);
+
+    service.generateSchedule();
+
+    // The manual override survives untouched...
+    expect(service.completedTermAssignments().get('CSCI 161')).toEqual({ year: 2099, term: 'SPRING' });
+    // ...and the newly-completed course now has a real historical slot instead of sitting unplaced.
+    expect(service.completedTermAssignments().has('CSCI 313')).toBe(true);
   });
 
   it('assignCompletedToTerm is a no-op for a course not in completed()', () => {

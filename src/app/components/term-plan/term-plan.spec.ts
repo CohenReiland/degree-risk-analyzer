@@ -58,12 +58,18 @@ describe('TermPlan', () => {
     expect(futureIndices.every((i) => i > dividerIndex)).toBe(true);
   });
 
-  it('the Unplaced tray lists exactly the completed-but-unassigned courses', () => {
-    expect(internal.unplacedCompleted()).toEqual([...store.completed()].sort());
+  it('the Unplaced tray lists exactly the completed courses without a completedTermAssignments entry', () => {
+    // generateSchedule() (run internally by applyPreset on construction) now backward-fills most
+    // or all completed courses into a past-term slot — the tray only holds genuine leftovers.
+    const assigned = store.completedTermAssignments();
+    const expectedUnplaced = [...store.completed()].filter((id) => !assigned.has(id)).sort();
+    expect(internal.unplacedCompleted()).toEqual(expectedUnplaced);
 
     const [firstCompleted] = [...store.completed()];
-    store.assignCompletedToTerm(firstCompleted, { year: 2025, term: 'FALL' });
+    store.unassignCompleted(firstCompleted); // force it into the tray regardless of prior state
+    expect(internal.unplacedCompleted()).toContain(firstCompleted);
 
+    store.assignCompletedToTerm(firstCompleted, { year: 2025, term: 'FALL' });
     expect(internal.unplacedCompleted()).not.toContain(firstCompleted);
   });
 

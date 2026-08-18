@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { DEFAULT_SCHOOL_ID, SchoolRegistry } from './data/school-registry';
 import { advance, buildSchedulingContext, customCourseToCourse, termKey } from './engine/scheduler';
+import { backfillCompletedTerms } from './engine/historical-fill';
 import { generateRiskReport } from './engine/risk';
 import { computeXrayRanking } from './engine/graph';
 import type { Course, CourseId, CustomCourse, Offering, PlanResult, RiskReport, StudentState, Term, TermRef } from './engine/types';
@@ -190,9 +191,30 @@ export class PlannerStore {
   /** Snapshots the current live baseline into generatedPlan — the only thing that advances the
    *  Plan tab's frozen layout. Called explicitly by the button, and internally by direct placement
    *  actions (pin/drag) so those still show up immediately; NOT by completion or offering-term
-   *  edits, which must leave the layout stale until this is called again. */
+   *  edits, which must leave the layout stale until this is called again.
+   *
+   *  Also backward-fills any completed course that doesn't already have a manual
+   *  completedTermAssignments entry into a past-term slot (engine/historical-fill.ts), expanding
+   *  entryTerm backward if everything doesn't fit before startTerm. Existing manual placements are
+   *  never moved. This is what makes the button actually populate the Plan tab's history for a
+   *  student who already has completed courses, instead of leaving them all in the Unplaced tray. */
   generateSchedule(): void {
     this.generatedPlan.set(this.report().baseline);
+
+    const toPlace = [...this.completed()].filter((id) => !this.completedTermAssignments().has(id));
+    if (toPlace.length > 0) {
+      const result = backfillCompletedTerms(
+        toPlace,
+        this.completedTermAssignments(),
+        this.entryTerm(),
+        this.startTerm(),
+        this.maxCreditsPerTerm(),
+        this.willTakeSummer(),
+        this.ctx().fullGraph,
+      );
+      this.completedTermAssignments.set(result.assignments);
+      if (termKey(result.entryTerm) !== termKey(this.entryTerm())) this.entryTerm.set(result.entryTerm);
+    }
   }
 
   toggleCompleted(id: CourseId): void {
