@@ -235,9 +235,10 @@ prereq strings, extracted from `catalog.ndsu.edu`. Those `prereqRaw` strings are
 which validates every tree Claude returns (schema shape, depth ≤5, no hallucinated course ids —
 `src/app/parsing/validate.ts`) before committing the result to
 `src/assets/data/ndsu-cs-bs.courses.parsed.json`. `src/app/data/ndsu-cs-bs.dataset.ts` imports that
-file directly and is what `PlannerStore` actually consumes at runtime — layering on one manual
-offering override (`CSCI 313`, fall-only) that isn't the parser's concern (see
-`docs/10-offering-strategy.md`).
+file directly and is what `PlannerStore` actually consumes at runtime — layering on manual
+offering/prereq overrides (`OFFERING_OVERRIDES`/`PREREQ_OVERRIDES`, real data reported by a current
+NDSU CS student, e.g. STAT 367 is fall-only and STAT 368 requires it) that aren't the parser's
+concern (see `docs/10-offering-strategy.md`).
 
 `src/app/engine/testing/ndsu-fixture.ts` is a **separate, hand-transcribed** version of the same
 ~50 trees, used only by engine specs (excluded from the app build via `tsconfig.app.json`) — do not

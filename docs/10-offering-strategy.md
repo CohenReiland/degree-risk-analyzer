@@ -2,11 +2,13 @@
 
 > **STATUS:** The implementation section below is fully built — default-assumed offerings with
 > visible confidence badges, the offering editor with live recompute, and both scenario presets
-> (Optimistic / Realistic). The "still worth trying" outreach items (email the department, ask
-> other seniors, spot-check Campus Connection by hand) don't appear to have been done — nothing in
-> the repo or commit history reflects real offering data replacing the assumed/manual seed. None of
-> that blocks the build, as the doc says, but doing even one of them before the write-up would
-> strengthen the honest-limitations section of the pitch.
+> (Optimistic / Realistic). One of the "still worth trying" outreach items — ask other seniors —
+> has now actually been done: a current NDSU CS student supplied real term-offering data (and one
+> undocumented prereq edge, STAT 368 requiring STAT 367) for the courses in the three demo presets,
+> layered in via `OFFERING_OVERRIDES`/`PREREQ_OVERRIDES` in `ndsu-cs-bs.dataset.ts` at
+> `STUDENT_REPORTED`/`MEDIUM`. It changed the worked example below: CSCI 313 turned out to run both
+> terms, so the real bottleneck is the STAT 367 (fall only) -> STAT 368 (spring only, requires 367)
+> pair instead. Courses nobody could confirm are still left at the assumed/manual seed.
 
 **Read this before building the risk model.** It changes what the product actually argues.
 
@@ -42,8 +44,8 @@ That is not a gap in the project. That is the finding.
 > "Here's your NDSU degree risk analysis."
 
 **Strong version (needs nothing):**
-> "Here's your plan assuming every course runs both semesters. Now watch what happens if CSCI 313
-> is fall-only." *[graduation jumps from Spring 2027 to Spring 2028]*
+> "Here's your plan assuming every course runs both semesters. Now watch what happens if STAT 367
+> is fall-only and its follow-up, STAT 368, needs it first." *[graduation jumps a full year]*
 > "That one fact is worth about ten thousand dollars to me. My catalog doesn't publish it. My
 > registrar has it in a database right now."
 
