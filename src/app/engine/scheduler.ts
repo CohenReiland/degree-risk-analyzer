@@ -59,6 +59,20 @@ export function advance(term: TermRef, willTakeSummer: boolean): TermRef {
   }
 }
 
+/** The literal inverse of `advance()` — the term immediately before `term`. Used by
+ *  historical-fill.ts to expand `entryTerm` backward when a student's completed courses don't
+ *  fit between the current entryTerm and startTerm. */
+export function retreat(term: TermRef, willTakeSummer: boolean): TermRef {
+  switch (term.term) {
+    case 'SPRING':
+      return { year: term.year - 1, term: 'FALL' };
+    case 'FALL':
+      return willTakeSummer ? { year: term.year, term: 'SUMMER' } : { year: term.year, term: 'SPRING' };
+    case 'SUMMER':
+      return { year: term.year, term: 'SPRING' };
+  }
+}
+
 const TERM_RANK: Record<Term, number> = { SPRING: 0, SUMMER: 1, FALL: 2 };
 
 /** Monotonic ordering key consistent with `advance()`. */
@@ -284,7 +298,7 @@ function computeDepth(remaining: Set<CourseId>, graph: CourseGraph, willTakeSumm
 }
 
 /** Topological order restricted to a subset of ids, reusing the already-cycle-free full graph edges. */
-function topoOrderWithin(subset: Set<CourseId>, graph: CourseGraph): CourseId[] {
+export function topoOrderWithin(subset: Set<CourseId>, graph: CourseGraph): CourseId[] {
   const inDegree = new Map<CourseId, number>();
   for (const id of subset) inDegree.set(id, 0);
   for (const id of subset) {
@@ -320,6 +334,11 @@ export interface SchedulingContext {
   trackId?: string;
   graph: CourseGraph;
   metrics: GraphMetrics;
+  /** Unpruned graph — every course in the catalog, not just those reachable from the active
+   *  track's requirements. Used by historical-fill.ts, which needs offering/credit/prereq data
+   *  for any completed course, including ones outside the current track's requirement set (e.g.
+   *  scattered transfer electives). */
+  fullGraph: CourseGraph;
   /** Total CREDIT_BUCKET (gen-ed) credits for this program/track — no longer drives scheduling
    *  (see customCourseIds below); kept only as a reference total for UI display, e.g. "N of ~39
    *  credits added" against the sum of the student's custom gen-ed cards. */
@@ -344,6 +363,7 @@ export function buildSchedulingContext(
     trackId,
     graph,
     metrics,
+    fullGraph,
     totalGenEdCredits: totalGenEdCredits(program, trackId),
     customCourseIds: new Set(customCourseIds),
   };
