@@ -49,25 +49,6 @@
   background: var(--surface-raised);
 }
 
-.help-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border);
-  background: var(--surface-raised);
-  color: var(--muted);
-  font: var(--text-caption);
-  cursor: pointer;
-}
-
-.help-btn:hover {
-  border-color: var(--accent);
-  color: var(--fg);
-}
-
 .main-columns {
   display: flex;
   flex-direction: column;
