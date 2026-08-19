@@ -28,6 +28,10 @@ export class TermPlan {
   protected readonly store = inject(PlannerStore);
 
   protected readonly terms = computed(() => this.store.generatedPlan()?.terms ?? []);
+  protected readonly totalGenEdCredits = computed(() => this.store.ctx().totalGenEdCredits);
+  protected readonly addedGenEdCredits = computed(() =>
+    this.store.customCourses().reduce((sum, c) => sum + c.credits, 0),
+  );
   private readonly slackByCourse = computed(() => new Map(this.store.report().courses.map((c) => [c.course, c.slackTerms])));
   private readonly unschedulableIds = computed(() => new Set(this.store.generatedPlan()?.unschedulable ?? []));
 
