@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const PRESETS = ['Sophomore, first year done', 'Junior held up by a stats course', 'Transfer, junior standing'];
+const PRESETS = ['Sophomore, First Year Done', 'Junior Held Up by a Stats Course', 'Transfer, Junior Standing'];
 
 const TABS = ['Graph', 'Plan', 'Courses', 'X-ray'];
 

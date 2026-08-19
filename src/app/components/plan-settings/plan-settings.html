@@ -1,6 +1,6 @@
 <section class="plan-settings">
   <label class="field">
-    <span class="field-label">Max credits/term</span>
+    <span class="field-label">Max Credits/Term</span>
     <input
       type="number"
       min="1"
@@ -11,7 +11,7 @@
   </label>
 
   <label class="field">
-    <span class="field-label">Start term</span>
+    <span class="field-label">Start Term</span>
     <span class="start-term-controls">
       <select [value]="store.startTerm().term" (change)="onStartTermSelect($event)">
         @for (term of startTermOptions; track term) {
@@ -28,7 +28,7 @@
   </label>
 
   <label class="field">
-    <span class="field-label">Entry term</span>
+    <span class="field-label">Entry Term</span>
     <span class="start-term-controls">
       <select [value]="store.entryTerm().term" (change)="onEntryTermSelect($event)">
         @for (term of startTermOptions; track term) {
@@ -50,11 +50,11 @@
       [checked]="store.willTakeSummer()"
       (change)="onWillTakeSummerToggle($event)"
     />
-    <span class="field-label">Willing to take summer courses</span>
+    <span class="field-label">Summer Courses</span>
   </label>
 
   <label class="field">
-    <span class="field-label">Cost per term (optional)</span>
+    <span class="field-label">Cost Per Term (Optional)</span>
     <input
       type="number"
       min="0"

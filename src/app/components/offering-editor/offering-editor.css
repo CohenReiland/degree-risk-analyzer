@@ -9,8 +9,9 @@
 }
 
 .eyebrow {
-  font: var(--text-caption-upper);
+  font: 600 12px var(--font-ui);
   letter-spacing: var(--tracking-caption);
+  text-transform: uppercase;
   color: var(--muted);
   margin-right: var(--space-2);
 }

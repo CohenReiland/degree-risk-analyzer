@@ -25,7 +25,7 @@ const BASE = {
 export const NDSU_CS_BS_PRESETS: SchoolPreset[] = [
   {
     id: 'sophomore-on-track',
-    label: 'Sophomore, first year done',
+    label: 'Sophomore, First Year Done',
     description: 'Low risk. The happy path.',
     state: {
       ...BASE,
@@ -40,8 +40,8 @@ export const NDSU_CS_BS_PRESETS: SchoolPreset[] = [
   },
   {
     id: 'junior-failed-gate',
-    label: 'Junior held up by a stats course',
-    description: 'One missed prerequisite costs a full year — see what that actually costs.',
+    label: 'Junior Held Up by a Stats Course',
+    description: 'One missed prerequisite costs a full year. See what that actually costs.',
     state: {
       ...BASE,
       maxCreditsPerTerm: 15,
@@ -62,8 +62,8 @@ export const NDSU_CS_BS_PRESETS: SchoolPreset[] = [
   },
   {
     id: 'transfer-junior-standing',
-    label: 'Transfer, junior standing',
-    description: 'Scattered credits, missing early core — hidden fragility.',
+    label: 'Transfer, Junior Standing',
+    description: 'Scattered credits, missing early core. Hidden fragility.',
     state: {
       ...BASE,
       maxCreditsPerTerm: 16,
