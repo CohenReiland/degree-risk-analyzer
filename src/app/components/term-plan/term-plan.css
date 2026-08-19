@@ -17,9 +17,9 @@
 }
 
 .generate-actions {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
   margin-left: auto;
 }
 
@@ -39,8 +39,13 @@
 }
 
 .stale-note {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: var(--space-2);
   font: var(--text-caption);
   color: var(--warn);
+  white-space: nowrap;
 }
 
 .empty-plan {
