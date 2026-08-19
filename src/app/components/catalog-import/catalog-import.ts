@@ -54,7 +54,7 @@ export class CatalogImport {
           : this.store.phase() === 'PARSING'
             ? 'parsing prerequisites'
             : 'fetching';
-      return `Importing ${discovery.subject} (${discovery.done + 1} of ${discovery.total}) — ${step}…`;
+      return `Importing ${discovery.subject} (${discovery.done + 1} of ${discovery.total}): ${step}…`;
     }
 
     switch (this.store.phase()) {
@@ -64,7 +64,7 @@ export class CatalogImport {
         return 'Reading course listings…';
       case 'PARSING': {
         const p = this.store.progress();
-        return p && p.total > 0 ? `Parsing prerequisites — ${p.done} of ${p.total}…` : 'Parsing prerequisites…';
+        return p && p.total > 0 ? `Parsing prerequisites (${p.done} of ${p.total})…` : 'Parsing prerequisites…';
       }
       case 'FETCHING_REQUIREMENTS':
         return 'Fetching the requirements page…';

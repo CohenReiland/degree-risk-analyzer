@@ -6,11 +6,9 @@
       @if (store.phase() === 'REQUIREMENTS_URL') {
         <h2>Add a school</h2>
         <p class="dialog-intro">
-          Paste a link to the degree's requirements page — the kind most public university
-          catalogs publish through CourseLeaf. We'll work out which subjects it requires (e.g. a
-          computer science major usually also needs math and statistics) and fetch each of those
-          automatically. Everything runs through a stateless relay (no account, nothing stored on
-          our servers) and is parsed right here in your browser.
+          Paste a link to the degree's requirements page from a CourseLeaf catalog. We'll find
+          every subject it needs (like math or statistics for a CS major) and import them
+          automatically, right here in your browser. Nothing is stored on our servers.
         </p>
         <form (submit)="submitRequirementsUrl($event)">
           <label class="field">
@@ -27,7 +25,7 @@
           }
           <div class="actions">
             <button type="button" class="ghost" (click)="switchToManualEntry()">
-              Or start from a course catalog instead
+              Start from Course Catalog
             </button>
             <button type="submit" class="primary">Continue</button>
           </div>
@@ -37,9 +35,8 @@
       @if (store.phase() === 'URL') {
         <h2>Add a school</h2>
         <p class="dialog-intro">
-          Paste a link to another school's course-description page — the kind most public
-          university catalogs publish through CourseLeaf. We fetch it through a stateless relay
-          (no account, nothing stored on our servers) and parse it right here in your browser.
+          Paste a link to another school's course-description page from a CourseLeaf catalog.
+          It's fetched and parsed right here in your browser. Nothing is stored on our servers.
         </p>
         <form (submit)="submit($event)">
           <label class="field">
@@ -160,7 +157,7 @@
             <dl>
               <dt>Program</dt>
               <dd>
-                {{ store.programDraft()?.institution }} — {{ store.programDraft()?.name }}
+                {{ store.programDraft()?.institution }}, {{ store.programDraft()?.name }}
                 ({{ store.programDraft()?.degreeType }})
               </dd>
               <dt>Requirements</dt>
@@ -170,7 +167,7 @@
               </dd>
             </dl>
             <p class="disclosure">
-              This school stays in your browser — nothing is uploaded anywhere else. You can
+              This school stays in your browser. Nothing is uploaded anywhere else, and you can
               remove it any time from the school switcher.
             </p>
             <div class="actions">

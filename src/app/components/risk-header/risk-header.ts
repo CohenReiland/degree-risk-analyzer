@@ -26,6 +26,6 @@ export class RiskHeader {
 
   protected readonly sublineDetail = computed(() => {
     const drivers = this.overallRisk().drivers;
-    return drivers.length > 0 ? ` — watch ${drivers[0]}` : '';
+    return drivers.length > 0 ? `. Watch ${drivers[0]}` : '';
   });
 }

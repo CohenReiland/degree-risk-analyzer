@@ -51,9 +51,9 @@ export function collectAssumptionNotes(node: ReqNode | null): string[] {
   if (!node) return [];
   switch (node.kind) {
     case 'PLACEMENT':
-      return [`assumed satisfied — placement requirement "${node.description}".`];
+      return [`assumed satisfied: placement requirement "${node.description}".`];
     case 'NARRATIVE':
-      return [`assumed satisfied — narrative requirement "${node.text}".`];
+      return [`assumed satisfied: narrative requirement "${node.text}".`];
     case 'AND':
     case 'OR':
     case 'N_OF':
@@ -78,9 +78,9 @@ function buildExplanation(
   if (delay > 0) {
     bullets.push(`Failing ${courseId} pushes graduation back ${delay} term${delay === 1 ? '' : 's'}.`);
   } else if (Number.isFinite(delay)) {
-    bullets.push(`Failing ${courseId} does not change the graduation term — there is slack to retake it.`);
+    bullets.push(`Failing ${courseId} does not change the graduation term. There is slack to retake it.`);
   } else {
-    bullets.push(`${courseId} is never offered again after this point — failing it would block graduation entirely.`);
+    bullets.push(`${courseId} is never offered again after this point, so failing it would block graduation entirely.`);
   }
 
   if (downstreamCount > 0) {
@@ -91,13 +91,13 @@ function buildExplanation(
 
   const termsOffered = course.offering.terms.length;
   if (termsOffered === 1) {
-    bullets.push(`Only offered in ${course.offering.terms[0].toLowerCase()} — missing it costs a full year, not a term.`);
+    bullets.push(`Only offered in ${course.offering.terms[0].toLowerCase()}, so missing it costs a full year, not a term.`);
   } else if (termsOffered >= 2) {
     bullets.push(`Offered in ${course.offering.terms.join(' and ').toLowerCase()}, which limits the damage of a miss.`);
   }
 
   if (course.offering.confidence === 'LOW') {
-    bullets.push('Offering terms are assumed, not confirmed — treat this number as a lower bound.');
+    bullets.push('Offering terms are assumed, not confirmed. Treat this number as a lower bound.');
   }
 
   return bullets;
@@ -226,7 +226,7 @@ export function generateRiskReport(
   // `remainingIds`, but PlanResult.unschedulable must still surface — see docs/02-data-model.md.
   for (const id of baseline.unschedulable) {
     if (remainingIds.has(id)) continue;
-    warnings.push(`${id}: could not be scheduled — its prerequisite chain can never be satisfied.`);
+    warnings.push(`${id}: could not be scheduled. Its prerequisite chain can never be satisfied.`);
     const course = ctx.graph.courses.get(id);
     if (course?.offering.confidence === 'LOW') {
       warnings.push(`${id}: offering terms are assumed (${course.offering.source}), not confirmed.`);
