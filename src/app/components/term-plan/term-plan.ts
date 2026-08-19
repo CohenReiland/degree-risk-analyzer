@@ -85,6 +85,15 @@ export class TermPlan {
     return `term-${term.year}-${term.term}`;
   }
 
+  /** Gen-ed cards sink to the bottom of a term's chip list, real (catalog) courses stay on top in
+   *  their existing relative order — so the key major-requirement courses read first at a glance
+   *  regardless of the order the underlying data happens to store them in. */
+  protected orderedCourses(courses: CourseId[]): CourseId[] {
+    const real = courses.filter((id) => !this.isCustom(id));
+    const genEd = courses.filter((id) => this.isCustom(id));
+    return [...real, ...genEd];
+  }
+
   /** Identity function used only to force every cdkDropList's [cdkDropListData] binding to the
    *  same DropTarget union type — without it, Angular's template type-checker infers each drop
    *  list's data as its own narrower literal type ('unplaced' vs TermRef), which onDrop's shared
