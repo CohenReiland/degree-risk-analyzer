@@ -83,12 +83,11 @@ describe('PlannerStore', () => {
 
     expect(service.activePreset()).toBe('sophomore-on-track');
     expect(service.offeringOverrides().size).toBe(0);
-    expect([...service.completed()].sort()).toEqual(
-      [
-        'CSCI 160', 'CSCI 161', 'MATH 165', 'MATH 166',
-        'PRESET-GENED-sophomore-on-track',
-      ].sort(),
-    );
+    const preset = presetById('sophomore-on-track');
+    // state.completed is the sole source of truth for which customCourses (gen-ed cards) count as
+    // done — sophomore-on-track ships some still-remaining ones too, so this is NOT every
+    // customCourses id, unlike a preset (e.g. junior-failed-gate) that has banked all of them.
+    expect([...service.completed()].sort()).toEqual([...preset.state.completed].sort());
   });
 
   it('toggleCompleted flips membership and clears the active preset', () => {
@@ -163,13 +162,15 @@ describe('PlannerStore', () => {
 
     service.applyPreset('sophomore-on-track');
 
-    const preset = presetById('sophomore-on-track').state;
-    expect(service.startTerm()).toEqual(preset.startTerm);
-    expect(service.maxCreditsPerTerm()).toBe(preset.maxCreditsPerTerm);
-    expect(service.willTakeSummer()).toBe(preset.willTakeSummer);
-    expect(service.customCourses()).toEqual(presetById('sophomore-on-track').customCourses);
-    for (const c of presetById('sophomore-on-track').customCourses) {
-      expect(service.completed().has(c.id)).toBe(true);
+    const preset = presetById('sophomore-on-track');
+    expect(service.startTerm()).toEqual(preset.state.startTerm);
+    expect(service.maxCreditsPerTerm()).toBe(preset.state.maxCreditsPerTerm);
+    expect(service.willTakeSummer()).toBe(preset.state.willTakeSummer);
+    expect(service.customCourses()).toEqual(preset.customCourses);
+    // Only the customCourses ids state.completed actually lists count as done — sophomore-on-track
+    // ships both kinds (banked and still-remaining gen-ed), so this isn't "every customCourse".
+    for (const c of preset.customCourses) {
+      expect(service.completed().has(c.id)).toBe(preset.state.completed.includes(c.id));
     }
   });
 
@@ -202,13 +203,15 @@ describe('PlannerStore', () => {
     expect(service.activePreset()).toBeNull();
   });
 
-  it('applyPreset resets pinnedTerms', () => {
+  it('applyPreset resets pinnedTerms to the new preset\'s own (both junior-failed-gate and sophomore-on-track ship their own)', () => {
+    expect(service.pinnedTerms().size).toBe(1); // junior-failed-gate's own CSCI 467 -> Spring 2027 pin
     service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
-    expect(service.pinnedTerms().size).toBe(1);
+    expect(service.pinnedTerms().size).toBe(2);
 
     service.applyPreset('sophomore-on-track');
 
-    expect(service.pinnedTerms().size).toBe(0);
+    // sophomore-on-track's own two pins, not the manual CSCI 313 pin just set.
+    expect(service.pinnedTerms()).toEqual(new Map(presetById('sophomore-on-track').pinnedTerms));
   });
 
   it('toggleCompleted completing a course drops any stale pin for it', () => {
@@ -237,10 +240,10 @@ describe('PlannerStore', () => {
     // The stale manual entry from before the preset switch is gone, but generateSchedule() (called
     // internally by applyPreset) now backward-fills the new preset's own completed courses, so the
     // map isn't simply empty — it should cover every completed course, including the seeded
-    // custom gen-ed card.
+    // custom gen-ed cards (but not sophomore-on-track's still-remaining ones, which aren't completed
+    // and so get forward-scheduled into a future term instead of backward-filled here).
     const preset = presetById('sophomore-on-track');
-    const expectedIds = [...preset.state.completed, ...preset.customCourses.map((c) => c.id)];
-    for (const id of expectedIds) {
+    for (const id of preset.state.completed) {
       expect(service.completedTermAssignments().has(id)).toBe(true);
     }
     expect(service.completedTermAssignments().has('CSCI 161')).toBe(true); // re-placed, not just cleared
@@ -271,15 +274,18 @@ describe('PlannerStore', () => {
     expect(service.completedTermAssignments().has('STAT 367')).toBe(true);
   });
 
-  it('resetSchedule clears pinnedTerms and completedTermAssignments and rebuilds via generateSchedule', () => {
-    service.setPinnedTerm('STAT 367', { year: 2028, term: 'FALL' });
+  it('resetSchedule restores the active preset\'s own completedPlacements/pinnedTerms, discarding a manual completedTermAssignments override, and rebuilds via generateSchedule', () => {
+    // A historical drag-correction alone (unlike setPinnedTerm) doesn't null activePreset, so the
+    // preset — junior-failed-gate, which ships its own CSCI 467 -> Spring 2027 pin — stays active.
     service.assignCompletedToTerm('CSCI 161', { year: 2099, term: 'SPRING' });
-    expect(service.pinnedTerms().size).toBe(1);
+    expect(service.activePreset()).toBe('junior-failed-gate');
+    expect(service.pinnedTerms()).toEqual(new Map([['CSCI 467', { year: 2027, term: 'SPRING' }]]));
     expect(service.completedTermAssignments().get('CSCI 161')).toEqual({ year: 2099, term: 'SPRING' });
 
     service.resetSchedule();
 
-    expect(service.pinnedTerms().size).toBe(0);
+    // The preset's own pin survives untouched.
+    expect(service.pinnedTerms()).toEqual(new Map([['CSCI 467', { year: 2027, term: 'SPRING' }]]));
     // The manual override is gone — the course is now backfilled fresh, not stuck at the old value.
     expect(service.completedTermAssignments().get('CSCI 161')).not.toEqual({ year: 2099, term: 'SPRING' });
     expect(service.completedTermAssignments().has('CSCI 161')).toBe(true);

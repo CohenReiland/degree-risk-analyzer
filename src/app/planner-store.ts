@@ -235,17 +235,28 @@ export class PlannerStore {
    *  callers (setPinnedTerm/unpinTerm/applyPreset/loadFromUrl) use to refresh the snapshot without
    *  undoing what they just did. Deliberately doesn't null activePreset — it's already null
    *  whenever a pin exists, and completedTermAssignments changes never touch it either, so nulling
-   *  it here would wrongly deselect a preset on a first, no-op click. */
+   *  it here would wrongly deselect a preset on a first, no-op click.
+   *
+   *  "Clean" means back to the active preset's own hand-authored completedPlacements when one is
+   *  selected, not the generic backfill guess — otherwise this button would silently blow away a
+   *  preset's real semester pacing (e.g. CSCI 160 before CSCI 161) in favor of historical-fill.ts's
+   *  depth-only heuristic the moment a user re-clicked it. Only a from-scratch session (no active
+   *  preset) falls through to that heuristic, same as before. */
   resetSchedule(): void {
-    const hadPins = this.pinnedTerms().size > 0;
+    const preset = this.dataset().presets.find((p) => p.id === this.activePreset());
+    const prevPins = this.pinnedTerms();
     const prevAssignments = this.completedTermAssignments();
-    this.pinnedTerms.set(new Map());
-    this.completedTermAssignments.set(new Map());
+    this.pinnedTerms.set(new Map(preset?.pinnedTerms ?? []));
+    this.completedTermAssignments.set(new Map(preset?.completedPlacements ?? []));
     this.generateSchedule();
-    // Backfill is deterministic, so if nothing was pinned and the rebuilt past-term assignments
-    // come out identical, this click was a true no-op — stay silent rather than toasting on every
-    // press of the button.
-    if (hadPins || !termAssignmentsEqual(prevAssignments, this.completedTermAssignments())) {
+    // Backfill is deterministic, so if the rebuilt pins/past-term assignments come out identical
+    // to what was already there, this click was a true no-op — stay silent rather than toasting on
+    // every press of the button (including the very first press right after loading a preset that
+    // itself ships pins, which used to always toast under the old any-pin-exists check).
+    if (
+      !termAssignmentsEqual(prevPins, this.pinnedTerms()) ||
+      !termAssignmentsEqual(prevAssignments, this.completedTermAssignments())
+    ) {
       this.showToastMessage('Cleared your manual placements and rebuilt a clean plan.');
     }
   }
@@ -283,10 +294,16 @@ export class PlannerStore {
     this.entryTerm.set(preset.entryTerm);
     this.offeringOverrides.set(new Map());
     this.activeOfferingPreset.set(null);
-    this.pinnedTerms.set(new Map());
-    this.completedTermAssignments.set(new Map());
+    this.pinnedTerms.set(new Map(preset.pinnedTerms ?? []));
+    this.completedTermAssignments.set(new Map(preset.completedPlacements ?? []));
+    // preset.state.completed is the sole source of truth for which customCourses (gen-ed cards) are
+    // already banked vs. still owed — unlike a live user's own "Add" card (always starts un-banked),
+    // a preset can ship a mix: some gen-ed already done (listed here and in completedPlacements) and
+    // some still remaining, which generateSchedule() below picks up like any other zero-prereq course
+    // and schedules into a future term. Don't reintroduce a blanket "every customCourse is completed"
+    // update here — that was the actual bug this comment now documents, since it made it impossible
+    // for a preset to represent gen-ed still owed.
     this.customCourses.set(preset.customCourses);
-    this.completed.update((set) => new Set([...set, ...preset.customCourses.map((c) => c.id)]));
     this.activePreset.set(presetId);
     this.generateSchedule();
   }
