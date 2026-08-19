@@ -6,59 +6,61 @@
 @source './app';
 
 @font-face {
-  font-family: 'Plus Jakarta Sans';
+  font-family: 'Inter';
   font-style: normal;
   font-display: swap;
-  font-weight: 200 800;
-  src: url(https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans:vf@latest/latin-wght-normal.woff2) format('woff2-variations');
+  font-weight: 100 900;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/inter:vf@latest/latin-wght-normal.woff2) format('woff2-variations');
 }
 
 @font-face {
-  font-family: 'IBM Plex Mono';
+  font-family: 'Roboto Mono';
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(https://cdn.jsdelivr.net/fontsource/fonts/ibm-plex-mono@latest/latin-400-normal.woff2) format('woff2');
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/roboto-mono@latest/latin-400-normal.woff2) format('woff2');
 }
 
 @font-face {
-  font-family: 'IBM Plex Mono';
+  font-family: 'Roboto Mono';
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url(https://cdn.jsdelivr.net/fontsource/fonts/ibm-plex-mono@latest/latin-500-normal.woff2) format('woff2');
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/roboto-mono@latest/latin-500-normal.woff2) format('woff2');
 }
 
 @font-face {
-  font-family: 'IBM Plex Mono';
+  font-family: 'Roboto Mono';
   font-style: normal;
   font-display: swap;
-  font-weight: 600;
-  src: url(https://cdn.jsdelivr.net/fontsource/fonts/ibm-plex-mono@latest/latin-600-normal.woff2) format('woff2');
+  font-weight: 700;
+  src: url(https://cdn.jsdelivr.net/fontsource/fonts/roboto-mono@latest/latin-700-normal.woff2) format('woff2');
 }
 
 :root {
-  /* Ink & Ice palette */
-  --bg: #0a0f14;
-  --surface: #111820;
-  --surface-raised: #18212b;
-  --border: #24303c;
-  --fg: #e4edf4;
-  --muted: #91a3b2;
-  --muted-2: #5c6c79;
-  --accent: #5fe3d0;
-  --accent-dim: #1f5a54;
-  --text-on-accent: #04211d;
-  --alarm: #ff5a5a;
-  --warn: oklch(78% 0.16 70);
-  --warn-dim: oklch(32% 0.07 65);
-  --alarm-dim: oklch(30% 0.09 20);
-  --stable: #36444f;
-  --focus-ring: 0 0 0 3px oklch(78% 0.13 185 / 0.35);
+  /* palette — per the "UH Wireframes and design spec" Claude Design project's
+     Wireframe Rework.dc.html (supersedes the old Ink & Ice teal palette) */
+  --bg: #14151a;
+  --surface: #181920;
+  --surface-raised: #1d1e28;
+  --border: #262830;
+  --fg: #f0f0f3;
+  --muted: #a9aab2;
+  --muted-2: #83848f;
+  --accent: #7c7ffb;
+  --accent-dim: #1e1f30;
+  --text-on-accent: #f0f0f3;
+  --alarm: #f0506e;
+  --warn: #f0b429;
+  --warn-dim: #2a2010;
+  --alarm-dim: #2e141c;
+  --stable: #39c88e;
+  --stable-dim: #16261f;
+  --focus-ring: 0 0 0 3px oklch(70% 0.16 290 / 0.4);
 
   /* type */
-  --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-data: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-data: 'Roboto Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --text-display: 600 40px/1.1 var(--font-ui);
   --text-title: 600 24px/1.25 var(--font-ui);
   --text-subtitle: 600 17px/1.35 var(--font-ui);

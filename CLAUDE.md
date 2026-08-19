@@ -66,6 +66,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 > the browser for real for *any* user who ever completed "Add a school," not just under test mocks —
 > fixed by wrapping the read+write in `untracked()` so the effect only reacts to `courses()` changing.
 > `ng test` (323 passed/1 skipped) and `npm run e2e` (17/17, ~10s total) are both actually green now.
+>
+> **Item 2 (visual style rework) is done.** Scoped via a Claude Design project, "UH Wireframes and
+> design spec" (`projectId 21ad6f99-491a-4b9a-9abb-016681aba792`) — its `Wireframe Rework.dc.html`
+> (three click-through frames explicitly tagged with the real `app-*` component selectors, confirming
+> this was a re-skin against the existing structure, not a rebuild) and `New Logo.dc.html` (5 icon
+> options; "1d — risk ring on endpoint" was selected) supersede the original "Critical Path Design
+> System" project's teal Ink & Ice palette for this pass — see "Design system source of truth" below.
+> New palette: `#7C7FFB` indigo accent (was teal `#5FE3D0`), `#39C88E` green stable tier (was neutral
+> gray — a deliberate semantic shift in the new spec), `#F0B429` amber warning, `#F0506E` critical,
+> Inter + Roboto Mono (was Plus Jakarta Sans + IBM Plex Mono). Same token *names* in `src/styles.css`,
+> only values changed, per this file's existing "don't rename tokens as a driveby" convention. A new
+> icon-only logo (`public/logo.svg`) sits next to the header wordmark. `prereq-graph.ts`'s hardcoded
+> Cytoscape hex values were updated by hand alongside the CSS tokens (canvas can't read CSS custom
+> properties — same constraint noted below). `ng test` (367 passed/1 skipped) and `npm run e2e`
+> (19/19) both green after the reskin.
 
 ## What this is
 
@@ -325,13 +340,21 @@ everything else and finish this before touching the graph or parser.
 
 ### Design system source of truth
 
-The design pass (tokens, component idioms, color roles) is anchored to a **Claude Design
-System project named "Critical Path Design System"** (`projectId 3e8753b2-04e7-49f3-9e2f-99574cacc7db`,
-accessed via the `/design-sync` skill + `DesignSync` tool), not just `docs/06-ui-spec.md` freehand —
-that project has real coded components (`Button`, `Badge`, `Tag`, `Card`, `Switch`, `Tabs`,
-`Checkbox`, `Input`, `Select`, `Tooltip`, `CourseNode`, `RiskMeter`) with literal CSS-var usage, and
-is the tiebreaker when this file and `docs/06` are ambiguous about a specific pixel value. Re-pull it
-before any future visual-alignment pass rather than re-deriving values from screenshots.
+Component idioms (Card/Switch/Tabs shape, three-tier risk structure) were originally anchored to a
+**Claude Design System project named "Critical Path Design System"**
+(`projectId 3e8753b2-04e7-49f3-9e2f-99574cacc7db`, accessed via the `/design-sync` skill +
+`DesignSync` tool) — that project has real coded components (`Button`, `Badge`, `Tag`, `Card`,
+`Switch`, `Tabs`, `Checkbox`, `Input`, `Select`, `Tooltip`, `CourseNode`, `RiskMeter`) with literal
+CSS-var usage, and its component *shapes* (no left-border cards, switch-not-checkbox toggles,
+underline tabs) still hold today.
+
+**As of the Aug-17 visual style rework, the *palette* source of truth moved** to a different Claude
+Design project, **"UH Wireframes and design spec"** (`projectId 21ad6f99-491a-4b9a-9abb-016681aba792`,
+same access path) — specifically its `Wireframe Rework.dc.html` (full click-through, every region
+tagged with the real `app-*` selector) and `New Logo.dc.html` (the "1d" icon, now `public/logo.svg`).
+That project's indigo/green/amber/pink-red palette + Inter/Roboto Mono supersede the original
+project's teal Ink & Ice palette + Plus Jakarta Sans/IBM Plex Mono. Re-pull *that* project before any
+future palette-alignment pass; re-pull the original project only for component-shape questions.
 
 - **Token naming**: this app's `src/styles.css` uses its own token names (`--bg`, `--fg`, `--border`,
   `--surface`/`--surface-raised`, `--accent`, `--alarm`, `--warn`) rather than the design project's
@@ -350,17 +373,22 @@ before any future visual-alignment pass rather than re-deriving values from scre
 - **Card idiom**: hairline border + `--shadow-card`, no colored left-border accents (tier is signaled
   by border-color or text color instead — `keystone-list`'s cards used to have a 3px colored left
   border, since removed). The stable-tier graph-node border also moved off the generic layout-line
-  color (`#24303c`) to the design system's dedicated `--status-stable` value (`#36444f`), so a
-  "nothing wrong here" node reads as a deliberate tier color, not an unstyled default.
+  color to a dedicated `--stable` value, so a "nothing wrong here" node reads as a deliberate tier
+  color, not an unstyled default. As of the visual style rework, `--stable` is `#39c88e` (green) —
+  a deliberate semantic shift from the original design system's neutral-gray stable tier; see the
+  color-role rule below.
 - **Switch idiom** (`offering-editor`'s Fall/Spring/Summer toggles): solid accent track + dark thumb
   when checked, muted thumb on an elevated track when off — matches the design system's `Switch`
   component exactly; don't dim the checked-state track color, that was a bug fixed in the alignment
   pass.
 - **Tabs idiom**: underline (2px accent `border-bottom` on the active tab), not filled pill buttons.
-- **Color-role rule**: teal accent means interactive/selected only, never "safe" or "complete" — that
-  reads as `--status-stable` (neutral gray). The one deliberate exception is the risk-header's
-  "you're clear to graduate" state, which does use accent as a celebratory highlight — that's an
-  intentional one-off per the design brief, not a precedent for reusing accent as a fourth risk tier.
+- **Color-role rule**: accent (`#7c7ffb` indigo as of the visual style rework, was teal `#5fe3d0`)
+  means interactive/selected only, never "safe" or "complete" — that reads as `--stable`. As of the
+  rework `--stable` is a literal green (`#39c88e`), not the original neutral gray — the new spec's
+  own deliberate choice, not a violation of the old "don't imply judgment" rule; it's a different rule
+  now. The one deliberate exception is the risk-header's "you're clear to graduate" state, which does
+  use accent as a celebratory highlight — that's an intentional one-off per the design brief, not a
+  precedent for reusing accent as a fourth risk tier.
 
 **Net-new screens the design system's own handoff notes called for** — an X-ray tab (catalog-wide
 bottleneck ranking, no student input), a cost-of-delay dollar figure next to the graduation date, and
