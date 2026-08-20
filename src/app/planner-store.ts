@@ -6,7 +6,7 @@ import { advance, buildSchedulingContext, customCourseToCourse, termKey } from '
 import { backfillCompletedTerms } from './engine/historical-fill';
 import { generateRiskReport } from './engine/risk';
 import { computeXrayRanking } from './engine/graph';
-import type { Course, CourseId, CustomCourse, Offering, PlanResult, RiskReport, StudentState, Term, TermRef } from './engine/types';
+import type { Course, CourseId, CustomCourse, Offering, PlannedTerm, PlanResult, RiskReport, StudentState, Term, TermRef } from './engine/types';
 
 type OfferingPresetId = 'OPTIMISTIC' | 'REALISTIC';
 
@@ -200,10 +200,11 @@ export class PlannerStore {
     return true;
   }
 
-  /** Snapshots the current live baseline into generatedPlan — the only thing that advances the
-   *  Plan tab's frozen layout. Called explicitly by the button, and internally by direct placement
-   *  actions (pin/drag) so those still show up immediately; NOT by completion or offering-term
-   *  edits, which must leave the layout stale until this is called again.
+  /** Snapshots the current live baseline into generatedPlan. Called explicitly by the button, and
+   *  internally by applyPreset()/loadFromUrl() (loading a whole new state, not a single edit).
+   *  Direct placement actions (pin/drag) go through moveCourseInPlan() instead — a full recompute
+   *  here would reshuffle every course in the plan, not just the one the user placed. Completion or
+   *  offering-term edits don't call this either; they leave the layout stale until it's called again.
    *
    *  Also backward-fills any completed course that doesn't already have a manual
    *  completedTermAssignments entry into a past-term slot (engine/historical-fill.ts), expanding
@@ -232,8 +233,8 @@ export class PlannerStore {
   /** The Generate Schedule button's action: a full reset. Clears every manual override — future
    *  pins and historical term corrections alike — then rebuilds both halves of the Plan tab from
    *  scratch via generateSchedule(). Distinct from generateSchedule() itself, which internal
-   *  callers (setPinnedTerm/unpinTerm/applyPreset/loadFromUrl) use to refresh the snapshot without
-   *  undoing what they just did. Deliberately doesn't null activePreset — it's already null
+   *  callers (applyPreset/loadFromUrl) use to refresh the snapshot without undoing what they just
+   *  set. Deliberately doesn't null activePreset — it's already null
    *  whenever a pin exists, and completedTermAssignments changes never touch it either, so nulling
    *  it here would wrongly deselect a preset on a first, no-op click.
    *
@@ -412,13 +413,42 @@ export class PlannerStore {
   setPinnedTerm(id: CourseId, term: TermRef): void {
     this.pinnedTerms.update((m) => new Map(m).set(id, term));
     this.activePreset.set(null); // this changes engine output, unlike the historical bookkeeping below
-    this.generateSchedule(); // direct placement action — reflects immediately, unlike completion/offering edits
+    this.moveCourseInPlan(id, term); // move just this course — a full recompute would reshuffle everyone
   }
 
   unpinTerm(id: CourseId): void {
     this.pinnedTerms.update((m) => dropKey(m, id));
     this.activePreset.set(null);
-    this.generateSchedule();
+    // Leave the chip where it visually sits — without a real recompute there's no "natural" term to
+    // snap it back to, and moveCourseInPlan needs a destination it doesn't have here. planIsStale
+    // (report().baseline now differs, pin gone) surfaces the Generate Schedule prompt instead.
+  }
+
+  /** Moves a single course to a specific term inside the frozen generatedPlan snapshot, without
+   *  re-running the scheduler. A drag/pin should only move the course the user actually dragged —
+   *  generateSchedule() reruns the whole greedy scheduler and can reshuffle every other course's
+   *  placement too, which made building a plan by hand impossible. The rest of the layout only
+   *  catches up to the new pin when the user explicitly clicks Generate Schedule (planIsStale tracks
+   *  the divergence in the meantime). */
+  private moveCourseInPlan(id: CourseId, target: TermRef): void {
+    const plan = this.generatedPlan();
+    if (!plan) return;
+    const credits = this.courses().find((c) => c.id === id)?.credits ?? 0;
+
+    let terms = plan.terms.map((t) =>
+      t.courses.includes(id) ? { ...t, courses: t.courses.filter((c) => c !== id), credits: t.credits - credits } : t,
+    );
+    const targetIndex = terms.findIndex((t) => termKey(t.term) === termKey(target));
+    if (targetIndex >= 0) {
+      terms = terms.map((t, i) =>
+        i === targetIndex ? { ...t, courses: [...t.courses, id], credits: t.credits + credits } : t,
+      );
+    } else {
+      const newTerm: PlannedTerm = { term: target, courses: [id], credits };
+      const insertAt = terms.findIndex((t) => termKey(t.term) > termKey(target));
+      terms = insertAt === -1 ? [...terms, newTerm] : [...terms.slice(0, insertAt), newTerm, ...terms.slice(insertAt)];
+    }
+    this.generatedPlan.set({ ...plan, terms });
   }
 
   setEntryTerm(term: TermRef): void {

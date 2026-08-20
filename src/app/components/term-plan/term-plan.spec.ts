@@ -118,9 +118,16 @@ describe('TermPlan', () => {
     expect(internal.futurePredicate(fakeDrag('STAT 367'))).toBe(true);
   });
 
-  it('renders the pin-warnings banner from store.generatedPlan().pinWarnings', () => {
+  it('renders the pin-warnings banner from store.generatedPlan().pinWarnings once Generate Schedule picks up the pin', () => {
     // A pin the course isn't offered in produces a real pinWarnings entry (see scheduler.spec.ts).
     store.setPinnedTerm('CSCI 445', { year: 2026, term: 'FALL' }); // CSCI 445 is spring-only
+    fixture.detectChanges();
+
+    // The warning comes from a full recompute, not the local single-course move a pin/drag performs —
+    // it doesn't show until the user explicitly regenerates.
+    expect(fixture.nativeElement.querySelector('.pin-warnings')).toBeNull();
+
+    store.generateSchedule();
     fixture.detectChanges();
 
     const banner = fixture.nativeElement.querySelector('.pin-warnings');
@@ -198,14 +205,20 @@ describe('TermPlan', () => {
     expect(internal.terms()).not.toBe(before);
   });
 
-  it('dragging a chip updates the grid immediately, without a separate generate() call', () => {
+  it('dragging a chip moves just that chip in the grid immediately, without regenerating the rest of the plan', () => {
     fixture.detectChanges();
     expect(store.completed().has('STAT 367')).toBe(false); // not completed in the default preset
+    const target: TermRef = { year: 2027, term: 'SPRING' };
 
-    internal.onDrop(fakeDrop('STAT 367', { year: 2027, term: 'SPRING' }));
+    internal.onDrop(fakeDrop('STAT 367', target));
 
-    expect(store.planIsStale()).toBe(false);
+    // The grid reflects the moved chip right away, without a separate generate() call...
     expect(internal.terms()).toBe(store.generatedPlan()!.terms);
+    const newTerm = store.generatedPlan()!.terms.find((t: { courses: CourseId[] }) => t.courses.includes('STAT 367'))!.term;
+    expect(newTerm).toEqual(target);
+    // ...but a full recompute, which would reshuffle every other course too, waits for an explicit
+    // Generate Schedule click — dragging one course shouldn't move anyone else's plan.
+    expect(store.planIsStale()).toBe(true);
   });
 
   it('inspect opens the offering-editor panel for a real course, but is a no-op for a custom gen-ed card', () => {

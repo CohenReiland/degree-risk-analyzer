@@ -378,11 +378,24 @@ describe('PlannerStore', () => {
     expect(service.planIsStale()).toBe(false);
   });
 
-  it('planIsStale stays false after a pin/drag action, since those regenerate immediately', () => {
+  it('setPinnedTerm moves only the pinned course within the frozen plan, leaving everything else — and planIsStale — for the next Generate Schedule', () => {
+    expect(service.completed().has('STAT 367')).toBe(false); // not completed, so it's forward-scheduled
     service.generateSchedule();
-    service.setPinnedTerm('CSCI 313', { year: 2028, term: 'FALL' });
-    expect(service.planIsStale()).toBe(false);
-    expect(service.generatedPlan()).toBe(service.report().baseline);
+    const before = service.generatedPlan()!;
+    const originalTerm = before.terms.find((t) => t.courses.includes('STAT 367'))!.term;
+    const control = before.terms.flatMap((t) => t.courses).find((id) => id !== 'STAT 367')!;
+    const controlTermBefore = before.terms.find((t) => t.courses.includes(control))!.term;
+
+    service.setPinnedTerm('STAT 367', { year: 2028, term: 'FALL' });
+    const after = service.generatedPlan()!;
+
+    const newTerm = after.terms.find((t) => t.courses.includes('STAT 367'))!.term;
+    expect(newTerm).toEqual({ year: 2028, term: 'FALL' });
+    expect(newTerm).not.toEqual(originalTerm);
+    // Nothing else got reshuffled by a full recompute.
+    expect(after.terms.find((t) => t.courses.includes(control))!.term).toEqual(controlTermBefore);
+    // A full recompute (which would rebalance everyone around the new pin) only happens on demand.
+    expect(service.planIsStale()).toBe(true);
   });
 
   it('removeCustomGenEdCard strips the id from an already-generated generatedPlan', () => {
