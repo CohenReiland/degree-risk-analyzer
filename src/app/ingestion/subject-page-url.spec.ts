@@ -8,6 +8,7 @@ describe('subjectPageUrls', () => {
       'https://catalog.example.edu/course-descriptions/csci/',
       'https://catalog.example.edu/courses/csci/',
       'https://catalog.example.edu/course-catalog/descriptions/csci/',
+      'https://catalog.example.edu/courses-a-z/csci/',
     ]);
   });
 });
