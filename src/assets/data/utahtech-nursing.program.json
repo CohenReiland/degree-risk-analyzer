@@ -1,0 +1,220 @@
+{
+  "id": "utahtech-nurs",
+  "institution": "Utah Tech University",
+  "name": "Nursing (Pre-Licensure) B.S.",
+  "catalogYear": "2026-2027",
+  "degreeType": "B.S.",
+  "minTotalCredits": 120,
+  "requirements": [
+    {
+      "kind": "ONE_OF",
+      "options": [
+        ["BIOL 1200"],
+        ["BIOL 1010"],
+        ["BIOL 1610", "BIOL 1615"]
+      ],
+      "label": "Biology gen-ed (BIOL 1200, BIOL 1010, or BIOL 1610 + BIOL 1615)"
+    },
+    {
+      "kind": "COURSE",
+      "course": "ENGL 1010"
+    },
+    {
+      "kind": "ONE_OF",
+      "options": [
+        ["FSHD 1500"],
+        ["PSY 1100"]
+      ],
+      "label": "Human Development gen-ed (FSHD 1500 or PSY 1100)"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 2,
+      "label": "Year 1 Fall — Recommended Elective"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 1,
+      "label": "Year 1 Fall — Elective"
+    },
+    {
+      "kind": "COURSE",
+      "course": "ENGL 2010"
+    },
+    {
+      "kind": "COURSE",
+      "course": "BIOL 2320"
+    },
+    {
+      "kind": "COURSE",
+      "course": "BIOL 2325"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "General Education — Fine Arts"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 4,
+      "label": "General Education — Mathematics"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "Year 1 Spring — Elective (MATH 0980 or MATH 1010 if needed)"
+    },
+    {
+      "kind": "COURSE",
+      "course": "BIOL 2420"
+    },
+    {
+      "kind": "COURSE",
+      "course": "BIOL 2425"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 4,
+      "label": "Year 2 Fall — Elective (CNA / NURS 1005-1007 recommended)"
+    },
+    {
+      "kind": "COURSE",
+      "course": "CHEM 1150"
+    },
+    {
+      "kind": "COURSE",
+      "course": "CHEM 1155"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 2,
+      "label": "Year 2 Fall — Elective"
+    },
+    {
+      "kind": "COURSE",
+      "course": "FSHD 1020"
+    },
+    {
+      "kind": "ONE_OF",
+      "options": [
+        ["NURS 3900"],
+        ["BIOL 4400"]
+      ],
+      "label": "Statistics/Research gen-ed (NURS 3900 or BIOL 4400)"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "General Education — Literature/Humanities"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "General Education — American Institutions"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "Year 2 Spring — Elective"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 3005"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 3050"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 3210"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 3215"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 3320"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 3321"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 3323"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 3505"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 3650"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 3820"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 3821"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 3823"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 3750"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 4010"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 4011"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 4013"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 4300"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 4700"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 4701"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 4703"
+    },
+    {
+      "kind": "COURSE",
+      "course": "NURS 4750"
+    },
+    {
+      "kind": "ONE_OF",
+      "options": [
+        ["NURS 3300"],
+        ["NURS 3400"],
+        ["NURS 3700"],
+        ["BIOL 2060", "BIOL 2065"],
+        ["COMM 3190"],
+        ["COMM 3200"],
+        ["COMM 3230"],
+        ["FSHD 3000"],
+        ["FSHD 3120"]
+      ],
+      "label": "3000/4000-level elective (select one)"
+    }
+  ]
+}

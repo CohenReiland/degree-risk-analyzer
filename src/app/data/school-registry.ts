@@ -11,6 +11,7 @@ import { Service, computed, signal } from '@angular/core';
 import { CSUS_EEE_DATASET } from './csus-eee.dataset';
 import { NDSU_CS_BS_DATASET } from './ndsu-cs-bs.dataset';
 import type { SchoolDataset } from './school-dataset';
+import { UTAHTECH_NURSING_DATASET } from './utahtech-nursing.dataset';
 
 export const DEFAULT_SCHOOL_ID = 'ndsu-cs-bs';
 
@@ -20,7 +21,7 @@ export const DEFAULT_SCHOOL_ID = 'ndsu-cs-bs';
  *  import + array entry are added here, since an ingested Program is only ever as trustworthy as
  *  the runtime "Try auto-detect" flow it shares code with. DEFAULT_SCHOOL_ID must stay the first
  *  entry's id. */
-export const BUILT_IN_DATASETS: SchoolDataset[] = [NDSU_CS_BS_DATASET, CSUS_EEE_DATASET];
+export const BUILT_IN_DATASETS: SchoolDataset[] = [NDSU_CS_BS_DATASET, CSUS_EEE_DATASET, UTAHTECH_NURSING_DATASET];
 
 const STORAGE_KEY = 'criticalpath.schools.v1';
 const MAX_STORED_BYTES = 2 * 1024 * 1024; // ~2MB — imported schools are evicted oldest-first past this
