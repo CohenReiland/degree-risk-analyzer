@@ -1,0 +1,213 @@
+{
+  "id": "csus-ee-bs",
+  "institution": "California State University, Sacramento",
+  "name": "Electrical Engineering Major (B.S.)",
+  "catalogYear": "2024-2025",
+  "degreeType": "B.S.",
+  "minTotalCredits": 92,
+  "requirements": [
+    {
+      "kind": "COURSE",
+      "course": "CHEM 1E"
+    },
+    {
+      "kind": "COURSE",
+      "course": "ENGR 1"
+    },
+    {
+      "kind": "COURSE",
+      "course": "MATH 30"
+    },
+    {
+      "kind": "COURSE",
+      "course": "ENGR 50"
+    },
+    {
+      "kind": "COURSE",
+      "course": "MATH 31"
+    },
+    {
+      "kind": "COURSE",
+      "course": "PHYS 11A"
+    },
+    {
+      "kind": "COURSE",
+      "course": "MATH 32"
+    },
+    {
+      "kind": "COURSE",
+      "course": "PHYS 11C"
+    },
+    {
+      "kind": "COURSE",
+      "course": "ENGR 17"
+    },
+    {
+      "kind": "COURSE",
+      "course": "EEE 64"
+    },
+    {
+      "kind": "COURSE",
+      "course": "MATH 45"
+    },
+    {
+      "kind": "COURSE",
+      "course": "EEE 117"
+    },
+    {
+      "kind": "COURSE",
+      "course": "EEE 117L"
+    },
+    {
+      "kind": "COURSE",
+      "course": "EEE 161"
+    },
+    {
+      "kind": "COURSE",
+      "course": "EEE 180"
+    },
+    {
+      "kind": "COURSE",
+      "course": "ENGR 140"
+    },
+    {
+      "kind": "COURSE",
+      "course": "EEE 108"
+    },
+    {
+      "kind": "COURSE",
+      "course": "EEE 108L"
+    },
+    {
+      "kind": "COURSE",
+      "course": "EEE 141"
+    },
+    {
+      "kind": "COURSE",
+      "course": "EEE 174"
+    },
+    {
+      "kind": "COURSE",
+      "course": "EEE 184"
+    },
+    {
+      "kind": "COURSE",
+      "course": "ENGR 120"
+    },
+    {
+      "kind": "COURSE",
+      "course": "EEE 185"
+    },
+    {
+      "kind": "ONE_OF",
+      "options": [
+        [
+          "EEE 142",
+          "EEE 143"
+        ],
+        [
+          "EEE 109"
+        ]
+      ],
+      "label": "Design project series selection"
+    },
+    {
+      "kind": "ONE_OF",
+      "options": [
+        [
+          "EEE 192A",
+          "EEE 192B"
+        ],
+        [
+          "EEE 193A",
+          "EEE 193B"
+        ]
+      ],
+      "label": "Design project sequence"
+    },
+    {
+      "kind": "CHOOSE_CREDITS",
+      "credits": 13,
+      "pool": {
+        "explicit": [
+          "CPE 138", "CPE 151", "CPE 153", "CPE 166", "CPE 186", "CPE 187",
+          "EEE 109", "EEE 110", "EEE 111", "EEE 120", "EEE 166",
+          "EEE 178", "EEE 187", "EEE 188", "EEE 189",
+          "EEE 122", "EEE 162", "EEE 163", "EEE 165", "EEE 167", "EEE 181", "EEE 182", "EEE 183", "EEE 186",
+          "EEE 130", "EEE 131", "EEE 135", "EEE 136", "EEE 137", "EEE 142", "EEE 143", "EEE 144", "EEE 145", "EEE 146", "EEE 147", "EEE 148"
+        ]
+      },
+      "label": "Depth Area electives (Analog/Digital Electronics, Control Systems, Communication Engineering, Power Engineering)"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "A1 - Oral Communication"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "A2 - Written Communication"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "B2 - Life Forms"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "C1 - Arts"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "C2 - Humanities"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "C1/C2 Area C Course"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "C1/C2 - Any Upper-Division Area C Course"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 6,
+      "label": "Area D - The Individual and Society"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "Area F - Ethnic Studies"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "American Institutions: U.S. History"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "American Institutions: U.S. Constitution & CA Government"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "Writing Intensive (WI)"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "English Composition II"
+    },
+    {
+      "kind": "CREDIT_BUCKET",
+      "credits": 3,
+      "label": "Race and Ethnicity in American Society (RE)"
+    }
+  ]
+}

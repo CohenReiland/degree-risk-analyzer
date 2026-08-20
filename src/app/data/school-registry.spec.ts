@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { DEFAULT_SCHOOL_ID, SchoolRegistry } from './school-registry';
+import { BUILT_IN_DATASETS, DEFAULT_SCHOOL_ID, SchoolRegistry } from './school-registry';
 import type { SchoolDataset } from './school-dataset';
 
 const STORAGE_KEY = 'criticalpath.schools.v1';
@@ -84,6 +84,6 @@ describe('SchoolRegistry', () => {
     expect(() => freshRegistry()).not.toThrow();
 
     const registry = freshRegistry();
-    expect(registry.all().map((s) => s.id)).toEqual([DEFAULT_SCHOOL_ID]);
+    expect(registry.all().map((s) => s.id)).toEqual(BUILT_IN_DATASETS.map((s) => s.id));
   });
 });
