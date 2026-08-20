@@ -61,15 +61,21 @@ const OFFERING_OVERRIDES: Record<string, Offering> = {
 };
 
 /**
- * Prereq edges reported by a current NDSU CS student that the catalog page never spelled out, so
- * the parser had nothing to extract (`prereqRaw` is null for these — it isn't a parser miss).
+ * Prereq edges the catalog page never gave the parser enough to extract (`prereqRaw` is null for
+ * both of these — it isn't a parser miss, the source pages for these subjects didn't carry a
+ * scrapeable "Prereq:" line).
  *
- * Same provenance caveat as OFFERING_OVERRIDES: reported, not catalog-verified. Kept as a separate
- * layer rather than edited into ndsu-cs-bs.courses.parsed.json so the committed parser output stays
- * a faithful record of what the parser actually produced, and so
- * ndsu-cs-bs.dataset.spec.ts's diff against engine/testing/ndsu-fixture.ts keeps meaning what it says.
+ * STAT 368 -> STAT 367 was reported by a current NDSU CS student, not catalog-verified. STAT 367 ->
+ * MATH 166 is catalog-verified directly (catalog.ndsu.edu's STAT course descriptions page lists
+ * "Prereq: MATH 166." for STAT 367 as of 2026) — Calculus II gates Probability, one step before the
+ * already-modeled Probability-gates-Statistics pair, so missing/failing MATH 166 costs the same kind
+ * of full-year slip as the STAT 367/368 pair does. Kept as a separate layer rather than edited into
+ * ndsu-cs-bs.courses.parsed.json so the committed parser output stays a faithful record of what the
+ * parser actually produced, and so ndsu-cs-bs.dataset.spec.ts's diff against
+ * engine/testing/ndsu-fixture.ts keeps meaning what it says.
  */
 const PREREQ_OVERRIDES: Record<string, ReqNode> = {
+  'STAT 367': { kind: 'COURSE', course: 'MATH 166' },
   'STAT 368': { kind: 'COURSE', course: 'STAT 367' },
 };
 
