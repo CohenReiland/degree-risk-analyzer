@@ -77,17 +77,31 @@ const SOPHOMORE_MAJORS: TermGroup[] = [
   { term: t(2026, 'SPRING'), courses: ['CSCI 161', 'MATH 166'] },
 ];
 const SOPHOMORE_GENED = genEdCards('sophomore-on-track', [
-  { term: t(2025, 'FALL'), sizes: [3, 3, 2] },
-  { term: t(2026, 'SPRING'), sizes: [3, 3, 2] },
+  { term: t(2025, 'FALL'), sizes: [3, 3] },
+  { term: t(2026, 'SPRING'), sizes: [3, 3] },
 ]);
-// The other 23 credits of the 39-credit gen-ed requirement a real sophomore hasn't gotten to yet —
-// unlike SOPHOMORE_GENED above, these aren't in state.completed or completedPlacements below, so
-// PlannerStore treats them like any other zero-prereq course and generateSchedule() schedules them
-// into a future term itself, same as a live user's own "Add a gen-ed card" click would.
-const SOPHOMORE_GENED_REMAINING: CustomCourse[] = [4, 3, 3, 3, 3, 3, 2, 2].map((credits, i) => ({
-  id: `PRESET-GENED-sophomore-on-track-remaining-${i + 1}`,
-  credits,
-}));
+// The rest of the "happy path" story: every remaining required course through graduation, pinned to
+// the exact term a real on-track sophomore reported taking it — unlike the other two presets, this
+// one is meant to read as a fully mapped-out plan with no open questions, not a partial history plus
+// scheduler guesswork.
+const SOPHOMORE_FUTURE_MAJORS: TermGroup[] = [
+  { term: t(2026, 'FALL'), courses: ['MATH 129', 'CSCI 213'] },
+  { term: t(2027, 'SPRING'), courses: ['CSCI 222', 'CSCI 372'] },
+  { term: t(2027, 'FALL'), courses: ['STAT 367', 'CSCI 366', 'CSCI 313'] },
+  { term: t(2028, 'SPRING'), courses: ['STAT 368', 'CSCI 336', 'CSCI 374'] },
+  { term: t(2028, 'FALL'), courses: ['CSCI 489', 'CSCI 474'] },
+  { term: t(2029, 'SPRING'), courses: ['CSCI 445', 'CSCI 455', 'CSCI 467'] },
+];
+// The other 27 credits of the 39-credit gen-ed requirement, pinned alongside the majors above rather
+// than left for generateSchedule() to place — same reasoning as SOPHOMORE_FUTURE_MAJORS.
+const SOPHOMORE_GENED_REMAINING = genEdCards('sophomore-on-track-remaining', [
+  { term: t(2026, 'FALL'), sizes: [3, 3] },
+  { term: t(2027, 'SPRING'), sizes: [3, 3] },
+  { term: t(2027, 'FALL'), sizes: [3] },
+  { term: t(2028, 'SPRING'), sizes: [3] },
+  { term: t(2028, 'FALL'), sizes: [3, 3] },
+  { term: t(2029, 'SPRING'), sizes: [3] },
+]);
 
 const JUNIOR_MAJORS: TermGroup[] = [
   { term: t(2023, 'FALL'), courses: ['CSCI 160', 'MATH 165'] },
@@ -106,17 +120,37 @@ const JUNIOR_GENED = genEdCards('junior-failed-gate', [
   { term: t(2026, 'SPRING'), sizes: [3, 3] },
 ]);
 
+// Out-of-order transfer credit: the math sequence (even linear algebra) done a full year before the
+// CS core even starts — CSCI 160 doesn't land until Spring 2025 — then a recorded gap semester
+// (Spring 2026, nothing completed) right before "Now". That ordering, not a missing course, is the
+// "hidden fragility" this preset is built around.
 const TRANSFER_MAJORS: TermGroup[] = [
-  { term: t(2024, 'FALL'), courses: ['CSCI 160', 'MATH 165'] },
-  { term: t(2025, 'SPRING'), courses: ['MATH 166', 'STAT 367'] },
-  { term: t(2025, 'FALL'), courses: ['CSCI 222'] },
-  { term: t(2026, 'SPRING'), courses: ['CSCI 336'] },
+  { term: t(2024, 'SPRING'), courses: ['MATH 129', 'MATH 165'] },
+  { term: t(2024, 'FALL'), courses: ['MATH 166'] },
+  { term: t(2025, 'SPRING'), courses: ['CSCI 160'] },
+  { term: t(2025, 'FALL'), courses: ['CSCI 222', 'STAT 367'] },
 ];
 const TRANSFER_GENED = genEdCards('transfer-junior-standing', [
-  { term: t(2024, 'FALL'), sizes: [3, 3, 2] },
-  { term: t(2025, 'SPRING'), sizes: [4, 2] },
-  { term: t(2025, 'FALL'), sizes: [3, 3, 3, 4] },
-  { term: t(2026, 'SPRING'), sizes: [3, 3, 3, 3] },
+  { term: t(2024, 'SPRING'), sizes: [3, 2, 3] },
+  { term: t(2024, 'FALL'), sizes: [3, 3, 3, 3] },
+  { term: t(2025, 'SPRING'), sizes: [4, 3, 3] },
+  { term: t(2025, 'FALL'), sizes: [3, 2, 4] },
+]);
+// Every remaining required course through graduation, pinned to its own exact term — same reasoning
+// as SOPHOMORE_FUTURE_MAJORS: this preset is meant to read as a fully mapped-out plan, not a partial
+// history plus scheduler guesswork. CSCI 404 is a deliberate, real pick for part of the program's
+// 9-credit "CS Electives" requirement rather than leaving it to the scheduler's own choice of filler.
+const TRANSFER_FUTURE_MAJORS: TermGroup[] = [
+  { term: t(2026, 'FALL'), courses: ['CSCI 161', 'CSCI 374', 'CSCI 336'] },
+  // CSCI 366 needs CSCI 161 completed first (catalog: "Prereq: CSCI 161.", no concurrent-enrollment
+  // allowance) — held one term back from CSCI 161 itself rather than pinned alongside it, which the
+  // scheduler would flag as an unmet prerequisite chain.
+  { term: t(2027, 'SPRING'), courses: ['CSCI 213', 'CSCI 372', 'STAT 368', 'CSCI 366'] },
+  { term: t(2027, 'FALL'), courses: ['CSCI 474', 'CSCI 489', 'CSCI 313', 'CSCI 404'] },
+  { term: t(2028, 'SPRING'), courses: ['CSCI 445', 'CSCI 467', 'CSCI 455', 'CSCI 428'] },
+];
+const TRANSFER_GENED_REMAINING = genEdCards('transfer-junior-standing-remaining', [
+  { term: t(2026, 'FALL'), sizes: [3] },
 ]);
 
 export const NDSU_CS_BS_PRESETS: SchoolPreset[] = [
@@ -135,23 +169,21 @@ export const NDSU_CS_BS_PRESETS: SchoolPreset[] = [
         ...SOPHOMORE_GENED.customCourses.map((c) => c.id),
       ],
     },
-    // 6 class-sized completed cards (3+3+2 and 3+3+2) so each of the 2 completed terms tops out near
-    // the 16-credit cap alongside the 8 credits of major coursework, instead of one 16-credit blob —
-    // plus 8 more still-remaining cards (SOPHOMORE_GENED_REMAINING) covering the rest of the
-    // 39-credit requirement, which a real "first year done" student hasn't gotten to yet and which
-    // generateSchedule() below schedules into future terms on its own.
-    customCourses: [...SOPHOMORE_GENED.customCourses, ...SOPHOMORE_GENED_REMAINING],
+    // 4 class-sized completed cards (3+3 and 3+3) so each of the 2 completed terms lands at 14
+    // credits alongside the 8 credits of major coursework — a real freshman courseload, not a
+    // 16-credit-cap blob. Every remaining course through graduation (SOPHOMORE_FUTURE_MAJORS/
+    // SOPHOMORE_GENED_REMAINING) is pinned to its own exact term below rather than left for
+    // generateSchedule()'s greedy fill — this preset is meant to read as a fully mapped-out 4-year
+    // plan, not a partial history plus scheduler guesswork like the other two.
+    customCourses: [...SOPHOMORE_GENED.customCourses, ...SOPHOMORE_GENED_REMAINING.customCourses],
     completedPlacements: [...placeCourses(SOPHOMORE_MAJORS), ...SOPHOMORE_GENED.placements],
-    // Left alone, the scheduler crams Spring 2028 entirely with gen-ed filler before it gets to STAT
-    // 368 (eligible that same term, right after STAT 367 in Fall 2027), leaving no room and bumping
-    // it a full year to Spring 2029 — the same real bottleneck junior-failed-gate is built around,
-    // showing up by accident here. Pinning it to its actual earliest-eligible term prevents that.
-    // (Unlike CSCI 467 in the other two presets, the leftover gen-ed cards here are freely
-    // interchangeable filler, so nudging one away from the final term just lets an equal-priority one
-    // slide into the gap — there's no single course to pin for a tidier finish, and forcing one
-    // fights the scheduler rather than working with it. A lighter last term is a realistic way for a
-    // plan to taper off anyway.)
-    pinnedTerms: [['STAT 368', t(2028, 'SPRING')]],
+    // The program's "CS Electives" requirement (9 credits from any CSCI 300-499 course, see
+    // ndsu-cs-bs.program.json) isn't satisfied by anything in SOPHOMORE_FUTURE_MAJORS until Fall
+    // 2027 (once CSCI 372/366/313 add up to 9). Until then the forward scheduler fills the spare
+    // credit-cap room in Fall 2026 and Spring 2027 with a real, eligible elective of its own choosing
+    // (CSCI 305 and CSCI 403 respectively) — not fabricated filler, a genuine unmet requirement being
+    // satisfied — so those two terms land at 15/16 rather than a hand-picked 12/16.
+    pinnedTerms: [...placeCourses(SOPHOMORE_FUTURE_MAJORS), ...SOPHOMORE_GENED_REMAINING.placements],
     entryTerm: { year: 2025, term: 'FALL' },
   },
   {
@@ -193,38 +225,31 @@ export const NDSU_CS_BS_PRESETS: SchoolPreset[] = [
     state: {
       ...BASE,
       maxCreditsPerTerm: 16,
-      // Scattered credits, missing early CS core (CSCI 161/213 skipped) despite having later
-      // credits — shows how out-of-order credits create hidden fragility. 21 credits of major
-      // coursework across 4 completed terms — deliberately lighter than the other two presets, since
-      // most of a transfer's credits came from elsewhere and this app can only model one continuous
-      // on-institution history.
+      // Math sequence done well ahead of the CS core, then CSCI 161/213 still not reached despite
+      // being three semesters in — out-of-order credit that reads fine on paper but leaves real
+      // prerequisite gaps. A recorded gap semester (Spring 2026) right before "Now" too.
       completed: [
-        'CSCI 160', 'CSCI 222', 'CSCI 336', 'MATH 165', 'MATH 166', 'STAT 367',
+        'MATH 129', 'MATH 165', 'MATH 166', 'CSCI 160', 'CSCI 222', 'STAT 367',
         ...TRANSFER_GENED.customCourses.map((c) => c.id),
       ],
     },
     // 13 class-sized cards (39 credits total — the full gen-ed requirement, all already banked, same
-    // as junior-failed-gate) spread across the 4 completed terms.
-    customCourses: TRANSFER_GENED.customCourses,
+    // as junior-failed-gate) spread across the 4 completed terms. Every remaining course through
+    // graduation (TRANSFER_FUTURE_MAJORS/TRANSFER_GENED_REMAINING) is pinned to its own exact term
+    // below rather than left for generateSchedule()'s greedy fill.
+    customCourses: [...TRANSFER_GENED.customCourses, ...TRANSFER_GENED_REMAINING.customCourses],
     completedPlacements: [...placeCourses(TRANSFER_MAJORS), ...TRANSFER_GENED.placements],
-    // Same cram-fill artifact as junior-failed-gate, but here the greedy scheduler backfills a
-    // vacated slot with the next eligible course instead of leaving it empty (unlike junior, where
-    // nothing else was left eligible that early) — so a single pin isn't enough. CSCI 467 and 474
-    // have no downstream dependents and were topping off Spring 2027 to the cap while Fall 2027 sat
-    // 6 credits lighter; STAT 368 (its own prereq already satisfied historically) was the course the
-    // scheduler promoted into the gap once those two moved, which just pushed the same imbalance one
-    // term later. Pinning all three — 467/474 into Fall 2027, 368 held in Spring 2028 next to the
-    // capstone it's realistically clustered with — settles Spring 2027/Fall 2027/Spring 2028 at
-    // 12/12/6 instead of the original 15/9/6 (Fall 2026 is unaffected, staying at 16).
-    pinnedTerms: [
-      ['CSCI 467', t(2027, 'FALL')],
-      ['CSCI 474', t(2027, 'FALL')],
-      ['STAT 368', t(2028, 'SPRING')],
-    ],
-    // A short, recent entry term is realistic rather than pretending we know a longer history we
-    // don't have — Generate Schedule's backward-fill will expand entryTerm further back as needed
-    // to fit everything before startTerm.
-    entryTerm: { year: 2024, term: 'FALL' },
+    // Same "CS Electives" gap as sophomore-on-track: nothing pinned above satisfies the program's
+    // 9-credit pool on its own, so the forward scheduler fills spare credit-cap room with a real,
+    // eligible elective of its own choosing rather than leaving it blank. CSCI 428 is pinned explicitly
+    // to Spring 2028 in TRANSFER_FUTURE_MAJORS above (rather than left to the scheduler) so it doesn't
+    // land wherever the greedy fill happens to find headroom first; the Fall 2026 gen-ed card explicitly
+    // pinned there absorbs the credit-cap room CSCI 428 used to fill, leaving Fall 2026 exactly enough
+    // spare room for one scheduler-chosen elective (CSCI 425) to land at 16/16.
+    pinnedTerms: [...placeCourses(TRANSFER_FUTURE_MAJORS), ...TRANSFER_GENED_REMAINING.placements],
+    // The math-first, CS-later story needs the extra lead time — Generate Schedule's backward-fill
+    // will expand entryTerm further back still if anything doesn't fit before startTerm.
+    entryTerm: { year: 2024, term: 'SPRING' },
   },
 ];
 
