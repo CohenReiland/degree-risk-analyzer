@@ -48,4 +48,14 @@ describe('subjectsFromHtml', () => {
     const html = '<p>HIST 101 and HIST 220 and HIST 315.</p>';
     expect(subjectsFromHtml(html)).toEqual(['HIST']);
   });
+
+  it('finds a 2-digit course number (Sacramento State: "EEE 64")', () => {
+    const html = '<p>Complete EEE 64 and ENGR 50.</p>';
+    expect(subjectsFromHtml(html)).toEqual(['EEE', 'ENGR']);
+  });
+
+  it('finds a 1-digit course number (Sacramento State: "ENGR 1")', () => {
+    const html = '<p>Complete ENGR 1 and CHEM 1E.</p>';
+    expect(subjectsFromHtml(html)).toEqual(['ENGR', 'CHEM']);
+  });
 });

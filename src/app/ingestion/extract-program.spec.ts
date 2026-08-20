@@ -70,6 +70,18 @@ describe('extractProgramRowsFromHtml', () => {
     const rows = extractProgramRowsFromHtml(html);
     expect(rows).toEqual([{ kind: 'COURSE', text: 'ECE 211 Circuit Analysis I 4', options: [['ECE 211']], credits: 4 }]);
   });
+
+  it('extracts a 2-digit course code (Sacramento State: "EEE 64")', () => {
+    const html2 = '<table class="sc_courselist"><tr><td class="codecol"><a href="/search/?P=EEE%2064" class="bubblelink code">EEE 64</a></td><td>Introduction to Logic Design</td><td class="hourscol">4</td></tr></table>';
+    const rows2 = extractProgramRowsFromHtml(html2);
+    expect(rows2).toEqual([{ kind: 'COURSE', text: 'EEE 64 Introduction to Logic Design 4', options: [['EEE 64']], credits: 4 }]);
+  });
+
+  it('extracts a 1-digit course code (Sacramento State: "ENGR 1")', () => {
+    const html3 = '<table class="sc_courselist"><tr><td class="codecol"><a href="/search/?P=ENGR%201" class="bubblelink code">ENGR 1</a></td><td>Introduction to Engineering</td><td class="hourscol">1</td></tr></table>';
+    const rows3 = extractProgramRowsFromHtml(html3);
+    expect(rows3).toEqual([{ kind: 'COURSE', text: 'ENGR 1 Introduction to Engineering 1', options: [['ENGR 1']], credits: 1 }]);
+  });
 });
 
 describe('extractDegreeMetaFromHtml', () => {

@@ -180,3 +180,73 @@ export const COURSELEAF_NO_TITLE_CREDITS_SAMPLE_HTML = `
 </p><p class="courseblockextra noindent"><strong>Credit hours: </strong>3</p><p class="courseblockextra noindent"><strong>Levels: </strong>Undergraduate</p>
 </div>
 `;
+
+/**
+ * A fifth real CourseLeaf markup shape — captured live from Utah Tech University's NURS
+ * course-description page (https://catalog.utahtech.edu/courses/nurs/) on 2026-08-20, found while
+ * importing the Nursing (Pre-Licensure) BS. Otherwise NDSU's own period-delimited title shape
+ * ("Subject Number.  Title.  N Unit."), but the unit word itself is "Hour(s)" instead of "Credit(s)"
+ * — a real CourseLeaf credit-unit convention, not a typo, and singular for a 1-unit course exactly
+ * the way NDSU singularizes "1 Credit." (see the sibling single-credit test above).
+ */
+export const COURSELEAF_HOURS_CREDITS_SAMPLE_HTML = `
+<div class="courseblock">
+<p class="courseblocktitle"><strong>NURS&nbsp;1001.  FYE: Nursing.  1 Hour.</strong></p>
+<p class="courseblockdesc">
+A First Year Experience course designed to help entering freshmen and transfer students with 0-24 credits majoring in nursing adapt to college life and become integrated into Utah Tech University.<br>
+</p>
+</div>
+<div class="courseblock">
+<p class="courseblocktitle"><strong>NURS&nbsp;2010.  Health Assessment.  3 Hours.</strong></p>
+<p class="courseblockdesc">
+Prereq: NURS 1001 with a grade of "C" or better.<br>
+</p>
+</div>
+`;
+
+/**
+ * A sixth real CourseLeaf markup shape — captured live from Sacramento State's EEE
+ * course-description page (https://catalog.csus.edu/courses-a-z/eee/) on 2026-08-20, found while
+ * importing the BS in Electrical and Electronic Engineering. Two things no other sample above has:
+ * "Unit(s)" as the credit-unit word (title and credits are separate <span> children of the same
+ * <strong>, but that's transparent to htmlToText's tag-stripping), and 2-digit course numbers
+ * ("EEE 64") — every other school found so far uses 3 or 4 digits.
+ */
+export const COURSELEAF_UNITS_2DIGIT_SAMPLE_HTML = `
+<div class="courseblock">
+<p class="courseblocktitle noindent"><strong class="clearfix"><span class="title">EEE&nbsp;64.     Introduction to Logic Design. </span><span class="credits">4 Units</span>
+</strong></p>
+<p class="courseblockextra noindent"><strong><span class="prereq-label">Prerequisite(s): </span></strong>CSC 15 or CSC 25 or ENGR 50 </p>
+<p class="courseblockdesc">Covers logic gates, binary number system, conversion between number systems.<br>
+</p>
+</div>
+<div class="courseblock">
+<p class="courseblocktitle noindent"><strong class="clearfix"><span class="title">EEE&nbsp;64P.     Peer-Assisted Learning EEE 64. </span><span class="credits">1 Unit</span>
+</strong></p>
+<p class="courseblockdesc">Peer-facilitated study group for EEE 64.<br>
+</p>
+</div>
+`;
+
+/**
+ * A seventh real CourseLeaf markup shape — Sacramento State's own "Units" template (same shape as
+ * COURSELEAF_UNITS_2DIGIT_SAMPLE_HTML above) applied to two of that catalog's 1-digit course
+ * numbers, "ENGR 1" and "CHEM 1E" — found while cross-checking the EEE major's course set against
+ * its own depth-area elective lists (both are real referenced courses the 2-digit-only extractor
+ * still silently dropped). Same markup shape already verified for EEE 64/64P, so this fixture
+ * exists only to pin the digit-count widening itself, not a new template.
+ */
+export const COURSELEAF_UNITS_1DIGIT_SAMPLE_HTML = `
+<div class="courseblock">
+<p class="courseblocktitle noindent"><strong class="clearfix"><span class="title">ENGR&nbsp;1.     Introduction to Engineering. </span><span class="credits">1 Unit</span>
+</strong></p>
+<p class="courseblockdesc">Introduction to the engineering profession and design process.<br>
+</p>
+</div>
+<div class="courseblock">
+<p class="courseblocktitle noindent"><strong class="clearfix"><span class="title">CHEM&nbsp;1E.     General Chemistry for Engineering. </span><span class="credits">4 Units</span>
+</strong></p>
+<p class="courseblockdesc">Chemical principles for engineering majors.<br>
+</p>
+</div>
+`;
