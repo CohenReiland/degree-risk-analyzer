@@ -1,13 +1,13 @@
 <section class="term-plan">
-  <h2>Plan</h2>
-
-  <app-add-gen-ed-card />
-
-  <div class="generate-bar">
-    <button type="button" class="generate" (click)="generate()">Generate Schedule</button>
-    @if (store.planIsStale()) {
-      <span class="stale-note">Your plan has changed — click Generate Schedule to update the layout below.</span>
-    }
+  <div class="plan-toolbar">
+    <app-add-gen-ed-card />
+    <span class="credits-progress">{{ addedGenEdCredits() }} of ~{{ totalGenEdCredits() }} credits added</span>
+    <div class="generate-actions">
+      <button type="button" class="generate" (click)="generate()">Generate Schedule</button>
+      @if (store.planIsStale()) {
+        <span class="stale-note">Your plan has changed. Click Generate Schedule to update the layout below.</span>
+      }
+    </div>
   </div>
   @if (store.generatedPlan() === null) {
     <p class="empty-plan">Click "Generate Schedule" to lay out your remaining courses.</p>
@@ -22,7 +22,7 @@
     [cdkDropListEnterPredicate]="pastOrUnplacedPredicate"
     (cdkDropListDropped)="onDrop($event)"
   >
-    <div class="section-label">Unplaced completed courses — drag each into the term you took it</div>
+    <div class="section-label">Unplaced completed courses: drag each into the term you took it</div>
     <ul class="course-chips">
       @for (courseId of unplacedCompleted(); track courseId) {
         <li class="chip" cdkDrag [cdkDragData]="courseId">
@@ -50,7 +50,7 @@
 
   <div class="timeline">
     @if (store.completed().size === 0) {
-      <p class="empty-history">No courses completed yet — here's the full plan from scratch.</p>
+      <p class="empty-history">No courses completed yet. Here's the full plan from scratch.</p>
     } @else {
       @for (pastView of pastTermViews(); track termId(pastView.term)) {
         <div
@@ -64,9 +64,10 @@
         >
           <div class="term-head">
             <span class="term-name">{{ termLabel(pastView.term) }}</span>
+            <span class="term-credits">{{ pastView.credits }} / {{ store.maxCreditsPerTerm() }} cr</span>
           </div>
           <ul class="course-chips">
-            @for (courseId of pastView.courses; track courseId) {
+            @for (courseId of orderedCourses(pastView.courses); track courseId) {
               <li class="chip" cdkDrag [cdkDragData]="courseId">
                 <label class="chip-check">
                   <input type="checkbox" checked (change)="onToggleCompleted(courseId)" />
@@ -85,7 +86,7 @@
               </li>
             }
             @if (pastView.courses.length === 0) {
-              <li class="chip empty">nothing recorded — drag a course here</li>
+              <li class="chip empty">nothing recorded: drag a course here</li>
             }
           </ul>
         </div>
@@ -118,10 +119,12 @@
       >
         <div class="term-head">
           <span class="term-name">{{ termLabel(term.term) }}</span>
-          <span class="term-credits">{{ term.credits }} cr</span>
+          <span class="term-credits" [class.over-cap]="overCap(term.credits, false)">
+            {{ term.credits }} / {{ store.maxCreditsPerTerm() }} cr
+          </span>
         </div>
         <ul class="course-chips">
-          @for (courseId of term.courses; track courseId) {
+          @for (courseId of orderedCourses(term.courses); track courseId) {
             <li
               class="chip"
               [class]="'chip tier-' + tier(courseId)"

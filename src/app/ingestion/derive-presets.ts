@@ -76,7 +76,10 @@ export function derivePresets(program: Program, courses: Course[]): SchoolPreset
       label: 'Partway through (generated)',
       description: 'Early core courses assumed complete — a rough starting point, not researched.',
       state: {
-        completed: partwayCompleted,
+        // The gen-ed blob is banked credit, not a future requirement — list its id here too (state
+        // .completed is the sole source of truth PlannerStore.applyPreset uses to decide which
+        // customCourses are already done vs. still schedulable into a future term).
+        completed: [...partwayCompleted, 'IMPORTED-GENED-partway'],
         inProgress: [],
         trackId: program.tracks?.[0]?.id,
         startTerm,

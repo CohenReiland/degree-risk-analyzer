@@ -29,9 +29,9 @@
 
 .grad-term {
   font-family: var(--font-data);
-  font-size: clamp(3rem, 6vw, 5.5rem);
-  font-weight: 600;
-  line-height: 1.05;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
 .risk-line .band {
@@ -52,7 +52,14 @@
 .cost-of-delay {
   color: var(--muted);
   font: var(--text-caption);
+  font-style: italic;
   margin: 0;
+}
+
+.cost-figure {
+  font-family: var(--font-data);
+  font-style: normal;
+  color: var(--warn);
 }
 
 .risk-emphasis {

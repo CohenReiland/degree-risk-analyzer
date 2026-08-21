@@ -1,0 +1,9397 @@
+[
+  {
+    "id": "MATH 10",
+    "subject": "MATH",
+    "number": "10",
+    "title": "Essentials of Algebra",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 12",
+    "subject": "MATH",
+    "number": "12",
+    "title": "Algebra for STEM Courses",
+    "credits": 4,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 15H",
+    "subject": "MATH",
+    "number": "15H",
+    "title": "Honors Mathematical Reasoning",
+    "credits": 3,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Open only to Honors students."
+    },
+    "coreq": null,
+    "prereqRaw": "Open only to Honors students.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 17",
+    "subject": "MATH",
+    "number": "17",
+    "title": "An Introduction to Exploration, Conjecture, and Proof in Mathematics",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "PLACEMENT",
+          "description": "Score of 46 or higher on ALEKS PPL exam"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 10"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Score of 46 or higher on ALEKS PPL exam or MATH 10",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 24",
+    "subject": "MATH",
+    "number": "24",
+    "title": "Modern Business Mathematics",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "PLACEMENT",
+          "description": "Score of 51 or higher on ALEKS PPL exam"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 10"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Score of 51 or higher on ALEKS PPL exam or MATH 10",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 26A",
+    "subject": "MATH",
+    "number": "26A",
+    "title": "Calculus I for the Social and Life Sciences",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "PLACEMENT",
+          "description": "Score of 61 or higher on ALEKS PPL exam"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 12"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Score of 61 or higher on ALEKS PPL exam or MATH 12",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 26B",
+    "subject": "MATH",
+    "number": "26B",
+    "title": "Calculus II for the Social and Life Sciences",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 26A"
+        },
+        {
+          "kind": "PLACEMENT",
+          "description": "appropriate high school based AP credit"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 26A or appropriate high school based AP credit.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 29",
+    "subject": "MATH",
+    "number": "29",
+    "title": "Pre-Calculus Mathematics",
+    "credits": 4,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "PLACEMENT",
+          "description": "Score of 61 or higher on ALEKS PPL exam"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 12"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Score of 61 or higher on ALEKS PPL exam or MATH 12",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 29A",
+    "subject": "MATH",
+    "number": "29A",
+    "title": "Pre-Calculus Mathematics A",
+    "credits": 2,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 12"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 12",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 29B",
+    "subject": "MATH",
+    "number": "29B",
+    "title": "Pre-Calculus Mathematics B",
+    "credits": 2,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 29A"
+    },
+    "coreq": {
+      "kind": "COURSE",
+      "course": "MATH 29M"
+    },
+    "prereqRaw": "MATH 29A.",
+    "coreqRaw": "MATH 29M.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 29L",
+    "subject": "MATH",
+    "number": "29L",
+    "title": "Lab for Pre-Calculus Math A",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "MATH 29B"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "MATH 29B.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 29M",
+    "subject": "MATH",
+    "number": "29M",
+    "title": "Lab for Pre-Calculus Math B",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "MATH 29B"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "MATH 29B.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 30",
+    "subject": "MATH",
+    "number": "30",
+    "title": "Calculus I",
+    "credits": 4,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "PLACEMENT",
+          "description": "Score of 76 or higher on ALEKS PPL exam"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 29"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 29B"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Score of 76 or higher on ALEKS PPL exam or MATH 29 or MATH 29B",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 30L",
+    "subject": "MATH",
+    "number": "30L",
+    "title": "Laboratory for First Semester Calculus",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "NARRATIVE",
+      "text": "Enrollment in a designated section of MATH 30."
+    },
+    "prereqRaw": null,
+    "coreqRaw": "Enrollment in a designated section of MATH 30.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 31",
+    "subject": "MATH",
+    "number": "31",
+    "title": "Calculus II",
+    "credits": 4,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 30"
+        },
+        {
+          "kind": "PLACEMENT",
+          "description": "appropriate high school based AP credit"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 30 or appropriate high school based AP credit.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 31L",
+    "subject": "MATH",
+    "number": "31L",
+    "title": "Laboratory for Second Semester Calculus",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "NARRATIVE",
+      "text": "Enrollment in a designated section of MATH 31."
+    },
+    "prereqRaw": null,
+    "coreqRaw": "Enrollment in a designated section of MATH 31.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 32",
+    "subject": "MATH",
+    "number": "32",
+    "title": "Calculus III",
+    "credits": 4,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 31"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 31.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 35",
+    "subject": "MATH",
+    "number": "35",
+    "title": "Introduction to Linear Algebra",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 31"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 31.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 45",
+    "subject": "MATH",
+    "number": "45",
+    "title": "Differential Equations for Science and Engineering",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 31"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 31.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 64",
+    "subject": "MATH",
+    "number": "64",
+    "title": "Mathematical Programming",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 30"
+        },
+        {
+          "kind": "PLACEMENT",
+          "description": "a score of 4 or higher on the AP Calculus AB exam"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor approval"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 30 or a score of 4 or higher on the AP Calculus AB exam or instructor approval.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 96C",
+    "subject": "MATH",
+    "number": "96C",
+    "title": "Academic Strategies for Math 10 - NSM:Mathematics and Statistics",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "MATH 10"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "Math 10",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 96D",
+    "subject": "MATH",
+    "number": "96D",
+    "title": "Academic Strategies for Math 24 - NSM:Mathematics and Statistics",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "MATH 24"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "MATH 24",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 96E",
+    "subject": "MATH",
+    "number": "96E",
+    "title": "Elem Math Content Adv Viewpoin",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "MATH 96G"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "MATH 96G",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 96F",
+    "subject": "MATH",
+    "number": "96F",
+    "title": "Mathematical Programming",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 30"
+        },
+        {
+          "kind": "PLACEMENT",
+          "description": "appropriate high school based AP credit"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 30 or appropriate high school based AP credit",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 96G",
+    "subject": "MATH",
+    "number": "96G",
+    "title": "Skills for Success in Mathematics",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "MATH 96E"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "MATH 96E",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 99",
+    "subject": "MATH",
+    "number": "99",
+    "title": "Special Problems. 1 -",
+    "credits": 6,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 100",
+    "subject": "MATH",
+    "number": "100",
+    "title": "Applied Linear Algebra",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 26B"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 31"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 26B or MATH 31.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 101",
+    "subject": "MATH",
+    "number": "101",
+    "title": "Combinatorics",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 31"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 31",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 102",
+    "subject": "MATH",
+    "number": "102",
+    "title": "Number Theory",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 31"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 31.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 104",
+    "subject": "MATH",
+    "number": "104",
+    "title": "Vector Analysis",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 32"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 32.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 105A",
+    "subject": "MATH",
+    "number": "105A",
+    "title": "Advanced Mathematics for Science and Engineering I",
+    "credits": 4,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 32"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 32, MATH 45.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 105B",
+    "subject": "MATH",
+    "number": "105B",
+    "title": "Advanced Mathematics for Science and Engineering II",
+    "credits": 4,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 105A"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 105A.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 107A",
+    "subject": "MATH",
+    "number": "107A",
+    "title": "Fundamental Mathematical Concepts",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 17"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 17.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 107B",
+    "subject": "MATH",
+    "number": "107B",
+    "title": "Fundamental Mathematical Concepts",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 107A"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 107A.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 107C",
+    "subject": "MATH",
+    "number": "107C",
+    "title": "Elementary Mathematics and the Learning Process",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 17"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 107A"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 107B"
+            }
+          ]
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "CHDV 30"
+            },
+            {
+              "kind": "COURSE",
+              "course": "CHDV 35"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 17, MATH 107A or MATH 107B, and CHDV 30 or CHDV 35.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 108",
+    "subject": "MATH",
+    "number": "108",
+    "title": "Introduction to Formal Mathematics",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 31"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 35"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 31, MATH 35.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 110A",
+    "subject": "MATH",
+    "number": "110A",
+    "title": "Modern Algebra",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 108"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 108.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 110B",
+    "subject": "MATH",
+    "number": "110B",
+    "title": "Modern Algebra",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 110A"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 110A.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 117",
+    "subject": "MATH",
+    "number": "117",
+    "title": "Linear Algebra",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 110A"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 110A.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 121",
+    "subject": "MATH",
+    "number": "121",
+    "title": "College Geometry",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 31"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 32"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 35"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 31; MATH 32 or MATH 35.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 130A",
+    "subject": "MATH",
+    "number": "130A",
+    "title": "Functions of a Real Variable",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 32"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 108"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 32 and MATH 108.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 130B",
+    "subject": "MATH",
+    "number": "130B",
+    "title": "Functions of a Real Variable",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 130A"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 130A.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 134",
+    "subject": "MATH",
+    "number": "134",
+    "title": "Functions of a Complex Variable and Applications",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 32"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 32.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 144",
+    "subject": "MATH",
+    "number": "144",
+    "title": "Applied Dynamical Systems",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 32"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 64"
+            },
+            {
+              "kind": "COURSE",
+              "course": "CSC 10"
+            },
+            {
+              "kind": "COURSE",
+              "course": "CSC 15"
+            },
+            {
+              "kind": "COURSE",
+              "course": "CSC 22"
+            },
+            {
+              "kind": "COURSE",
+              "course": "CSC 25"
+            }
+          ]
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 35"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 100"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 32; MATH 45; MATH 64 (or one of CSC 10, CSC 15, CSC 22, CSC 25); and either MATH 35 or MATH 100.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 146",
+    "subject": "MATH",
+    "number": "146",
+    "title": "Partial Differential Equations",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 32"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 100"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 35"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 32 and MATH 45 and either MATH 100 or MATH 35.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 150",
+    "subject": "MATH",
+    "number": "150",
+    "title": "Introduction to Numerical Analysis",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 31"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 31",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 152",
+    "subject": "MATH",
+    "number": "152",
+    "title": "Computational Linear Algebra",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 32"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 64"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 35"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 100"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 32 and MATH 64 and either MATH 35 or MATH 100.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 161",
+    "subject": "MATH",
+    "number": "161",
+    "title": "Mathematical Logic",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 108"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 108.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 162",
+    "subject": "MATH",
+    "number": "162",
+    "title": "Set Theory",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 108"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 108.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 170",
+    "subject": "MATH",
+    "number": "170",
+    "title": "Linear Programming",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 31"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 35"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 100"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 31; MATH 35 or MATH 100.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 190",
+    "subject": "MATH",
+    "number": "190",
+    "title": "History Of Mathematics",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 31"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "upper division status in mathematics"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 31 and upper division status in mathematics.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 193",
+    "subject": "MATH",
+    "number": "193",
+    "title": "Capstone Course for the Teaching Credential Candidate",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "N_OF",
+          "n": 5,
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 102"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 110A"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 110B"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 121"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 130A"
+            },
+            {
+              "kind": "OR",
+              "children": [
+                {
+                  "kind": "COURSE",
+                  "course": "MATH 130B"
+                },
+                {
+                  "kind": "COURSE",
+                  "course": "MATH 190"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "MATH 110A or MATH 130A may be taken concurrently"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Successful completion of at least five of the following: MATH 102, MATH 110A, MATH 110B, MATH 121, MATH 130A, MATH 130B or MATH 190; MATH 110A or MATH 130A may be taken concurrently.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 196K",
+    "subject": "MATH",
+    "number": "196K",
+    "title": "Introduction to Differential Geometry",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 32"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 35"
+            },
+            {
+              "kind": "NARRATIVE",
+              "text": "instructor's permission"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 32, and MATH 35 or instructor's permission",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 198",
+    "subject": "MATH",
+    "number": "198",
+    "title": "Seminar for Mathematics Tutors",
+    "credits": 2,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Students must be working as tutors in a campus-based program"
+    },
+    "coreq": null,
+    "prereqRaw": "Students must be working as tutors in a campus-based program.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "ADMIN"
+    ]
+  },
+  {
+    "id": "MATH 199",
+    "subject": "MATH",
+    "number": "199",
+    "title": "Special Problems. 1 -",
+    "credits": 6,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 201",
+    "subject": "MATH",
+    "number": "201",
+    "title": "Combinatorics",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 110A"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 110A.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 202",
+    "subject": "MATH",
+    "number": "202",
+    "title": "Theory of Numbers",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 110A"
+        },
+        {
+          "kind": "PLACEMENT",
+          "description": "equivalent"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Math 110A or equivalent; Math 110B is recommended.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 204",
+    "subject": "MATH",
+    "number": "204",
+    "title": "Analysis of Functions of Several Variables",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 130B"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 130B.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 210B",
+    "subject": "MATH",
+    "number": "210B",
+    "title": "Algebraic Structures",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 210A"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 210A.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 217",
+    "subject": "MATH",
+    "number": "217",
+    "title": "Linear Algebra",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 110A"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "NARRATIVE",
+              "text": "graduate student status (including conditional)"
+            },
+            {
+              "kind": "NARRATIVE",
+              "text": "instructor permission"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 110A and either graduate student status (including conditional) or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 220",
+    "subject": "MATH",
+    "number": "220",
+    "title": "Topology",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 130B"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 130B.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 220A",
+    "subject": "MATH",
+    "number": "220A",
+    "title": "Topology",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 130B"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 130B.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 230A",
+    "subject": "MATH",
+    "number": "230A",
+    "title": "Real Analysis",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 130B"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 130B.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 230B",
+    "subject": "MATH",
+    "number": "230B",
+    "title": "Real Analysis",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 230A"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 230A.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 234",
+    "subject": "MATH",
+    "number": "234",
+    "title": "Complex Analysis",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 130B"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 32"
+            }
+          ]
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Math 130B and Math 32, or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 234A",
+    "subject": "MATH",
+    "number": "234A",
+    "title": "Complex Analysis",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 130B"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 105B"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 134"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 130B; MATH 105B or MATH 134 is recommended.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 241",
+    "subject": "MATH",
+    "number": "241",
+    "title": "Applied Functional Analysis",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 130B"
+            },
+            {
+              "kind": "OR",
+              "children": [
+                {
+                  "kind": "COURSE",
+                  "course": "MATH 100"
+                },
+                {
+                  "kind": "COURSE",
+                  "course": "MATH 35"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Math 130B and either Math 100 or Math 35, or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 248",
+    "subject": "MATH",
+    "number": "248",
+    "title": "Lie Theory",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 110A"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 130A"
+            }
+          ]
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "consent of instructor"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Math 110A and Math 130A, or consent of instructor.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 271",
+    "subject": "MATH",
+    "number": "271",
+    "title": "Advanced Topics in Mathematics",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 293A",
+    "subject": "MATH",
+    "number": "293A",
+    "title": "Seminar in Mathematics",
+    "credits": 1,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "NARRATIVE",
+          "text": "Graduate student status in Mathematics"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Graduate student status in Mathematics or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "ADMIN"
+    ]
+  },
+  {
+    "id": "MATH 293B",
+    "subject": "MATH",
+    "number": "293B",
+    "title": "Seminar in Teaching and Learning of Mathematics",
+    "credits": 1,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "NARRATIVE",
+          "text": "Graduate student status in Mathematics"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Graduate student status in Mathematics or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "ADMIN"
+    ]
+  },
+  {
+    "id": "MATH 293C",
+    "subject": "MATH",
+    "number": "293C",
+    "title": "Seminar in Computational Mathematics",
+    "credits": 1,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "NARRATIVE",
+          "text": "Graduate student status in Mathematics"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Graduate student status in Mathematics or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "ADMIN"
+    ]
+  },
+  {
+    "id": "MATH 293D",
+    "subject": "MATH",
+    "number": "293D",
+    "title": "Seminar in Mathematical Research and Inquiry",
+    "credits": 1,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "NARRATIVE",
+          "text": "Graduate student status in Mathematics"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Graduate student status in Mathematics or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "ADMIN"
+    ]
+  },
+  {
+    "id": "MATH 296B",
+    "subject": "MATH",
+    "number": "296B",
+    "title": "Theory of Numbers",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 110A"
+        },
+        {
+          "kind": "PLACEMENT",
+          "description": "equivalent"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Math 110A or equivalent.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 296C",
+    "subject": "MATH",
+    "number": "296C",
+    "title": "Lie Theory",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 110A"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 130A"
+            }
+          ]
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "consent of instructor"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Math 110A and Math 130A, or consent of instructor.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 299",
+    "subject": "MATH",
+    "number": "299",
+    "title": "Special Problems. 1 -",
+    "credits": 6,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "MATH 500",
+    "subject": "MATH",
+    "number": "500",
+    "title": "Culminating Experience. 1 -",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "NARRATIVE",
+          "text": "Advanced to candidacy"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "permission of the graduate coordinator"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Advanced to candidacy and permission of the graduate coordinator.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 17",
+    "subject": "ENGR",
+    "number": "17",
+    "title": "Introductory Circuit Analysis",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11C"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 11C, MATH 45; either the math or physics may be taken concurrently, but not both.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 17P",
+    "subject": "ENGR",
+    "number": "17P",
+    "title": "Peer-Assisted Learning ENGR 17",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "ENGR 17"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "ENGR 17",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 17W",
+    "subject": "ENGR",
+    "number": "17W",
+    "title": "Circuits Workshop",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "ENGR 17"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "ENGR 17.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 30",
+    "subject": "ENGR",
+    "number": "30",
+    "title": "Analytic Mechanics: Statics",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11A"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 31"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 11A and MATH 31",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 30P",
+    "subject": "ENGR",
+    "number": "30P",
+    "title": "Peer-Assisted Learning ENGR 30",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "ENGR 30"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "ENGR 30",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 45",
+    "subject": "ENGR",
+    "number": "45",
+    "title": "Engineering Materials",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CHEM 1E"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 30"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CHEM 1E and MATH 30.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 45P",
+    "subject": "ENGR",
+    "number": "45P",
+    "title": "Peer-Assisted Learning ENGR 45",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "ENGR 45"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "ENGR 45",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 45W",
+    "subject": "ENGR",
+    "number": "45W",
+    "title": "Engineering Materials Workshop",
+    "credits": 1,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 50",
+    "subject": "ENGR",
+    "number": "50",
+    "title": "Computational Methods and Applications",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 30"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11A"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Math 30 and PHYS 11A; Physics 11A may be taken concurrently",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 50P",
+    "subject": "ENGR",
+    "number": "50P",
+    "title": "Peer-Assisted Learning ENGR 50",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "ENGR 50"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "ENGR 50",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 60",
+    "subject": "ENGR",
+    "number": "60",
+    "title": "MEP Orientation and Problem Solving",
+    "credits": 2,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 70",
+    "subject": "ENGR",
+    "number": "70",
+    "title": "Engineering Mechanics",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "PHYS 11A"
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 11A.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 96A",
+    "subject": "ENGR",
+    "number": "96A",
+    "title": "Interdisciplinary Topics in Engineering",
+    "credits": 1,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 105",
+    "subject": "ENGR",
+    "number": "105",
+    "title": "Sustainable Design and Construction",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "STANDING",
+          "level": "JUNIOR"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Upper division standing or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 110",
+    "subject": "ENGR",
+    "number": "110",
+    "title": "Analytic Mechanics - Dynamics",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "ENGR 30"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 32"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 35"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 100"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Student must pass ENGR 30, MATH 45, and MATH 32 or MATH 35 or MATH 100 with a minimum grade of C- or better.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 110P",
+    "subject": "ENGR",
+    "number": "110P",
+    "title": "Peer-Assisted Learning ENGR 110",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "ENGR 110"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "ENGR 110",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 110W",
+    "subject": "ENGR",
+    "number": "110W",
+    "title": "Analytic Mechanics-Dynamics Workshop",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "ENGR 110"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "ENGR 110.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 112",
+    "subject": "ENGR",
+    "number": "112",
+    "title": "Mechanics Of Materials",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "ENGR 30"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ENGR 45"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "CE 4"
+            },
+            {
+              "kind": "COURSE",
+              "course": "ENGR 6"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "ENGR 30; ENGR 45; MATH 45; and either CE 4 or ENGR 6 (CE 4 or ENGR 6 may be taken concurrently).",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 112P",
+    "subject": "ENGR",
+    "number": "112P",
+    "title": "Peer-Assisted Learning ENGR 112",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "ENGR 112"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "ENGR 112",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 115",
+    "subject": "ENGR",
+    "number": "115",
+    "title": "Statistics For Engineers",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 31"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 31, may be taken concurrently.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 117W",
+    "subject": "ENGR",
+    "number": "117W",
+    "title": "Networks Workshop",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "EEE 117"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "EEE 117.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 120",
+    "subject": "ENGR",
+    "number": "120",
+    "title": "Probability and Random Signals",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 180"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 180; may be taken concurrently.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 124",
+    "subject": "ENGR",
+    "number": "124",
+    "title": "Thermodynamics",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CHEM 1E"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11A"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 32"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 35"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 100"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CHEM 1E, PHYS 11A, and MATH 32 or MATH 35 or MATH 100.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 124W",
+    "subject": "ENGR",
+    "number": "124W",
+    "title": "Thermodynamics Workshop",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "ENGR 124"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "ENGR 124.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 132",
+    "subject": "ENGR",
+    "number": "132",
+    "title": "Fluid Mechanics",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "ENGR 110"
+    },
+    "coreq": null,
+    "prereqRaw": "ENGR 110 (may be taken concurrently)",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 140",
+    "subject": "ENGR",
+    "number": "140",
+    "title": "Engineering Economics",
+    "credits": 2,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "ENGR 17"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ENGR 30"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "ENGR 17 or ENGR 30",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 150",
+    "subject": "ENGR",
+    "number": "150",
+    "title": "Technical Communication",
+    "credits": 3,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Recommendation based on the results of the WPG or instructor permission"
+    },
+    "coreq": null,
+    "prereqRaw": "Recommendation based on the results of the WPG or instructor permission",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 181",
+    "subject": "ENGR",
+    "number": "181",
+    "title": "Electronic Materials",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CHEM 1A"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11A"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CHEM 1A, PHYS 11A, MATH 45.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 194",
+    "subject": "ENGR",
+    "number": "194",
+    "title": "Career Development Seminar",
+    "credits": 1,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "ADMIN"
+    ]
+  },
+  {
+    "id": "ENGR 196B",
+    "subject": "ENGR",
+    "number": "196B",
+    "title": "Energy and Modern Life",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 196G",
+    "subject": "ENGR",
+    "number": "196G",
+    "title": "Advancing Leaders in STEM",
+    "credits": 1,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "ENGR 193"
+        },
+        {
+          "kind": "COURSE",
+          "course": "NSM 193"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "ENGR 193 or NSM 193.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 197",
+    "subject": "ENGR",
+    "number": "197",
+    "title": "Seminar in Peer-Assisted Learning",
+    "credits": 2,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Instructor Permission"
+    },
+    "coreq": {
+      "kind": "NARRATIVE",
+      "text": "Acceptance as PAL Facilitator"
+    },
+    "prereqRaw": "Instructor Permission",
+    "coreqRaw": "Acceptance as PAL Facilitator",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "ADMIN"
+    ]
+  },
+  {
+    "id": "ENGR 199",
+    "subject": "ENGR",
+    "number": "199",
+    "title": "Special Problems. 1 -",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 201",
+    "subject": "ENGR",
+    "number": "201",
+    "title": "Engineering Analysis I",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 45"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 45.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 202",
+    "subject": "ENGR",
+    "number": "202",
+    "title": "Engineering Analysis II",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "MATH 45"
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 45.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 203",
+    "subject": "ENGR",
+    "number": "203",
+    "title": "Engineering Statistics",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "ENGR 115"
+        },
+        {
+          "kind": "PLACEMENT",
+          "description": "equivalent"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "ENGR 115 or equivalent.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 296",
+    "subject": "ENGR",
+    "number": "296",
+    "title": "Experimental Methods for Fluids",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "ENGR 132"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 32"
+            },
+            {
+              "kind": "COURSE",
+              "course": "ENGR 202"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "ENGR 132, and either MATH 32 or ENGR 202",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 296A",
+    "subject": "ENGR",
+    "number": "296A",
+    "title": "Quality Management Systems for Engineers",
+    "credits": 3,
+    "prereq": {
+      "kind": "STANDING",
+      "level": "SENIOR"
+    },
+    "coreq": null,
+    "prereqRaw": "Graduate Standing",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 10",
+    "subject": "PHYS",
+    "number": "10",
+    "title": "Physics In Our World",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 10L",
+    "subject": "PHYS",
+    "number": "10L",
+    "title": "Physics in Our World Laboratory",
+    "credits": 1,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "PHYS 10"
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 10; may be taken concurrently.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 11A",
+    "subject": "PHYS",
+    "number": "11A",
+    "title": "General Physics: Mechanics",
+    "credits": 4,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 30"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 31"
+            }
+          ]
+        },
+        {
+          "kind": "PLACEMENT",
+          "description": "equivalent certificated high school courses"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 30, MATH 31; or equivalent certificated high school courses.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 11B",
+    "subject": "PHYS",
+    "number": "11B",
+    "title": "General Physics: Heat, Light, Sound, Modern Physics",
+    "credits": 4,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "PHYS 11C"
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 11C.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 11C",
+    "subject": "PHYS",
+    "number": "11C",
+    "title": "General Physics: Electricity and Magnetism",
+    "credits": 4,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 31"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11A"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 31, PHYS 11A.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 30",
+    "subject": "PHYS",
+    "number": "30",
+    "title": "Science and Pseudoscience",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 99",
+    "subject": "PHYS",
+    "number": "99",
+    "title": "Special Problems. 1 -",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 105",
+    "subject": "PHYS",
+    "number": "105",
+    "title": "Mathematical Methods in Physics",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 32"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "PHYS 11A"
+            },
+            {
+              "kind": "COURSE",
+              "course": "PHYS 11B"
+            },
+            {
+              "kind": "COURSE",
+              "course": "PHYS 11C"
+            },
+            {
+              "kind": "COURSE",
+              "course": "PHYS 5A"
+            },
+            {
+              "kind": "COURSE",
+              "course": "PHYS 5B"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 32; MATH 45; PHYS 11A, PHYS 11B, PHYS 11C or PHYS 5A, PHYS 5B.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 106",
+    "subject": "PHYS",
+    "number": "106",
+    "title": "Introduction to Modern Physics",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 31"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11A"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "AND",
+              "children": [
+                {
+                  "kind": "COURSE",
+                  "course": "PHYS 11B"
+                },
+                {
+                  "kind": "COURSE",
+                  "course": "PHYS 11C"
+                }
+              ]
+            },
+            {
+              "kind": "AND",
+              "children": [
+                {
+                  "kind": "COURSE",
+                  "course": "PHYS 5A"
+                },
+                {
+                  "kind": "COURSE",
+                  "course": "PHYS 5B"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 31 PHYS 11A, PHYS 11B, and PHYS 11C or PHYS 5A and PHYS 5B",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "PREREQ_AMBIGUOUS"
+    ]
+  },
+  {
+    "id": "PHYS 107",
+    "subject": "PHYS",
+    "number": "107",
+    "title": "Conceptual Physics and Scientific Inquiry",
+    "credits": 4,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "BIO 7"
+        },
+        {
+          "kind": "COURSE",
+          "course": "GEOL 8"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 17"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "BIO 7, GEOL 8, MATH 17.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 110",
+    "subject": "PHYS",
+    "number": "110",
+    "title": "Classical Mechanics",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11C"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 105"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 45, PHYS 11C, PHYS 105.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 115",
+    "subject": "PHYS",
+    "number": "115",
+    "title": "Electronics and Instrumentation",
+    "credits": 4,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11C"
+        },
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "PHYS 5B"
+            },
+            {
+              "kind": "NARRATIVE",
+              "text": "with instructor permission"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 11C or PHYS 5B with instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 116",
+    "subject": "PHYS",
+    "number": "116",
+    "title": "Advanced Electronics and Instrumentation",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "PHYS 115"
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 115.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 124",
+    "subject": "PHYS",
+    "number": "124",
+    "title": "Thermodynamics and Statistical Mechanics",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11A"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11B"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11C"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 45, PHYS 11A, PHYS 11B, PHYS 11C.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 130",
+    "subject": "PHYS",
+    "number": "130",
+    "title": "Acoustics",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11A"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11B"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11C"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 45, PHYS 11A, PHYS 11B, PHYS 11C.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 135",
+    "subject": "PHYS",
+    "number": "135",
+    "title": "Electricity And Magnetism",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11A"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11B"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11C"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 105"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 11A and PHYS 11B and PHYS 11C, PHYS 105.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 136",
+    "subject": "PHYS",
+    "number": "136",
+    "title": "Electrodynamics of Waves, Radiation,and Materials",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "PHYS 135"
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 135.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 142",
+    "subject": "PHYS",
+    "number": "142",
+    "title": "Applied Solid State Physics",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 106"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 45, PHYS 106.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 145",
+    "subject": "PHYS",
+    "number": "145",
+    "title": "Optics",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11A"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11B"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11C"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 45, PHYS 11A, PHYS 11B, PHYS 11C.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 150",
+    "subject": "PHYS",
+    "number": "150",
+    "title": "Quantum Mechanics",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 106"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 110"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 45, PHYS 106, PHYS 110.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 151",
+    "subject": "PHYS",
+    "number": "151",
+    "title": "Advanced Modern Physics",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "PHYS 150"
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 150.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 152",
+    "subject": "PHYS",
+    "number": "152",
+    "title": "Nuclear and Particle Physics",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "PHYS 106"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 45"
+            }
+          ]
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 106 and MATH 45, or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 156",
+    "subject": "PHYS",
+    "number": "156",
+    "title": "Classical and Statistical Mechanics",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "PHYS 110"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 124"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 110, PHYS 124.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 162",
+    "subject": "PHYS",
+    "number": "162",
+    "title": "Scientific Computing: Basic Methods",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 26A"
+        },
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 30"
+            },
+            {
+              "kind": "COURSE",
+              "course": "PHYS 5A"
+            }
+          ]
+        },
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 30"
+            },
+            {
+              "kind": "COURSE",
+              "course": "PHYS 11A"
+            }
+          ]
+        },
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "MATH 105A"
+            },
+            {
+              "kind": "NARRATIVE",
+              "text": "concurrently"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 26A or MATH 30 and PHYS 5A, or MATH 30 and PHYS 11A, or MATH 105A concurrently.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 163",
+    "subject": "PHYS",
+    "number": "163",
+    "title": "Scientific Computing: Modeling, Simulation, and Visualization",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "PHYS 162"
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 162.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 172",
+    "subject": "PHYS",
+    "number": "172",
+    "title": "Biological Physics",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 26A"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 30"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 26A or MATH 30.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 175",
+    "subject": "PHYS",
+    "number": "175",
+    "title": "Advanced Physics Laboratory",
+    "credits": 2,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "NARRATIVE",
+          "text": "12 units of upper division physics"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 106"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "PHYS 115"
+            },
+            {
+              "kind": "COURSE",
+              "course": "PHYS 145"
+            }
+          ]
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "satisfaction of the Advanced Writing requirement"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "12 units of upper division physics, including PHYS 106 and either PHYS 115 or PHYS 145 and a satisfaction of the Advanced Writing requirement.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 181",
+    "subject": "PHYS",
+    "number": "181",
+    "title": "Modern Physics for Everyone",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "NARRATIVE",
+          "text": "Completion of GE Area B1"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "Completion of GE Area B4"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Completion of GE Area B1 and B4.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 182",
+    "subject": "PHYS",
+    "number": "182",
+    "title": "Physics of Sports",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "NARRATIVE",
+          "text": "Completion of GE Area B1"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "Completion of GE Area B4"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Completion of GE Area B1 and B4.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 184",
+    "subject": "PHYS",
+    "number": "184",
+    "title": "Physics of Energy and the Environment",
+    "credits": 3,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Completion of GE Area B1"
+    },
+    "coreq": null,
+    "prereqRaw": "Completion of GE Area B1",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 186",
+    "subject": "PHYS",
+    "number": "186",
+    "title": "Musical Acoustics: Science and Sound",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 187",
+    "subject": "PHYS",
+    "number": "187",
+    "title": "Seeing the Light",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "NARRATIVE",
+          "text": "Completion of GE Area B1"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "Completion of GE Area B4"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Completion of GE Area B1 and B4.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 190",
+    "subject": "PHYS",
+    "number": "190",
+    "title": "Physics Seminar. 1 -",
+    "credits": 2,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "ADMIN"
+    ]
+  },
+  {
+    "id": "PHYS 191",
+    "subject": "PHYS",
+    "number": "191",
+    "title": "Senior Project. 1 -",
+    "credits": 2,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Department chair permission"
+    },
+    "coreq": null,
+    "prereqRaw": "Department chair permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 194",
+    "subject": "PHYS",
+    "number": "194",
+    "title": "Physics Related Work Experience. 6 -",
+    "credits": 12,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "STANDING",
+          "level": "SENIOR"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "Department Chair permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Upper-division status and Department Chair permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 195",
+    "subject": "PHYS",
+    "number": "195",
+    "title": "Teaching Internship. 1 -",
+    "credits": 2,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Completion of all math and physics lower division courses for the B.A."
+    },
+    "coreq": null,
+    "prereqRaw": "Completion of all math and physics lower division courses for the B.A.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 196N",
+    "subject": "PHYS",
+    "number": "196N",
+    "title": "Introduction to Nuclear and Particle Physics",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "PHYSICS 106"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Physics 106 and Math 45.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 197",
+    "subject": "PHYS",
+    "number": "197",
+    "title": "Laboratory Teaching Assistant. 1 -",
+    "credits": 2,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Completion of all physics and math lower division courses required for the B.A."
+    },
+    "coreq": null,
+    "prereqRaw": "Completion of all physics and math lower division courses required for the B.A.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 198",
+    "subject": "PHYS",
+    "number": "198",
+    "title": "Co-Curricular Activities. 1 -",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 199",
+    "subject": "PHYS",
+    "number": "199",
+    "title": "Special Problems. 1 -",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 210",
+    "subject": "PHYS",
+    "number": "210",
+    "title": "Advanced Classical Mechanics",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "PHYS 156"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 156, or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 224",
+    "subject": "PHYS",
+    "number": "224",
+    "title": "Advanced Statistical Mechanics",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "PHYS 150"
+            },
+            {
+              "kind": "COURSE",
+              "course": "PHYS 156"
+            }
+          ]
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "Instructor Permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 150 and PHYS 156, or Instructor Permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 235",
+    "subject": "PHYS",
+    "number": "235",
+    "title": "Advanced Electromagnetism",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "PHYS 136"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 136, or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 242",
+    "subject": "PHYS",
+    "number": "242",
+    "title": "Advanced Solid State Physics",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "PHYS 106"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 45"
+            }
+          ]
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 106 and MATH 45, or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 250",
+    "subject": "PHYS",
+    "number": "250",
+    "title": "Advanced Quantum Mechanics",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "PHYS 124"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 135"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 151"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 124, PHYS 135, PHYS 151, or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 252",
+    "subject": "PHYS",
+    "number": "252",
+    "title": "Nuclear and Particle Physics",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "PHYS 106"
+            },
+            {
+              "kind": "COURSE",
+              "course": "MATH 45"
+            }
+          ]
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 106 and MATH 45, or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 262",
+    "subject": "PHYS",
+    "number": "262",
+    "title": "Computational Physics",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "PHYS 105"
+            },
+            {
+              "kind": "COURSE",
+              "course": "PHYS 163"
+            }
+          ]
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 105 and PHYS 163, or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 280",
+    "subject": "PHYS",
+    "number": "280",
+    "title": "Advanced Special Topics in Physics",
+    "credits": 3,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Instructor permission"
+    },
+    "coreq": null,
+    "prereqRaw": "Instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "ADMIN"
+    ]
+  },
+  {
+    "id": "PHYS 290",
+    "subject": "PHYS",
+    "number": "290",
+    "title": "Graduate Colloquium",
+    "credits": 1,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 292",
+    "subject": "PHYS",
+    "number": "292",
+    "title": "Physics Pedagogy",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 299",
+    "subject": "PHYS",
+    "number": "299",
+    "title": "Special Problems. 1 -",
+    "credits": 6,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Approval must be obtained from a faculty member under whom the work is to be conducted"
+    },
+    "coreq": null,
+    "prereqRaw": "Approval must be obtained from a faculty member under whom the work is to be conducted.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 500",
+    "subject": "PHYS",
+    "number": "500",
+    "title": "Master's Thesis. 1 -",
+    "credits": 6,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "NARRATIVE",
+          "text": "Advancement to candidacy"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "permission of the graduate coordinator"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Advancement to candidacy and permission of the graduate coordinator.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "PHYS 504",
+    "subject": "PHYS",
+    "number": "504",
+    "title": "Master's Exam",
+    "credits": 1,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "NARRATIVE",
+          "text": "Advancement to candidacy"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "permission of the graduate coordinator"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Advancement to candidacy and permission of the graduate coordinator.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 64",
+    "subject": "EEE",
+    "number": "64",
+    "title": "Introduction to Logic Design",
+    "credits": 4,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSC 15"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSC 25"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ENGR 50"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSC 15 or CSC 25 or ENGR 50",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 64P",
+    "subject": "EEE",
+    "number": "64P",
+    "title": "Peer-Assisted Learning EEE 64",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "EEE 64"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "EEE 64 Term Typically Offered: Fall, Spring Crosslisted: CPE 64P.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 64W",
+    "subject": "EEE",
+    "number": "64W",
+    "title": "Introduction to Logic Design Workshop",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "EEE 64"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "EEE 64.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 101",
+    "subject": "EEE",
+    "number": "101",
+    "title": "Introduction to Printed Circuit Board Design",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "PHYS 11C"
+    },
+    "coreq": null,
+    "prereqRaw": "PHYS 11C",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 108",
+    "subject": "EEE",
+    "number": "108",
+    "title": "Electronics I",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 117"
+    },
+    "coreq": {
+      "kind": "COURSE",
+      "course": "EEE 108L"
+    },
+    "prereqRaw": "EEE 117.",
+    "coreqRaw": "EEE 108L.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 108L",
+    "subject": "EEE",
+    "number": "108L",
+    "title": "Electronics I Laboratory",
+    "credits": 1,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 117"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 117L"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 117, EEE 117L",
+    "coreqRaw": "EEE 108",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 109",
+    "subject": "EEE",
+    "number": "109",
+    "title": "Electronics II",
+    "credits": 4,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "EEE 108"
+            },
+            {
+              "kind": "COURSE",
+              "course": "EEE 108L"
+            },
+            {
+              "kind": "COURSE",
+              "course": "EEE 117"
+            },
+            {
+              "kind": "COURSE",
+              "course": "EEE 117L"
+            }
+          ]
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "NARRATIVE",
+              "text": "GWAR Certification before Fall 09"
+            },
+            {
+              "kind": "PLACEMENT",
+              "description": "WPJ score of 70+"
+            },
+            {
+              "kind": "OR",
+              "children": [
+                {
+                  "kind": "COURSE",
+                  "course": "ENGL 109M"
+                },
+                {
+                  "kind": "COURSE",
+                  "course": "ENGL 109W"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 108, EEE 108L, EEE 117, EEE 117L; and )GWAR Certification before Fall 09, or WPJ score of 70+, or at least a C- in ENGL 109M or ENGL 109W).",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 110",
+    "subject": "EEE",
+    "number": "110",
+    "title": "Advanced Analog Integrated Circuits",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 109"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "consent of instructor"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 109 or consent of instructor.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 111",
+    "subject": "EEE",
+    "number": "111",
+    "title": "Advanced Analog Integrated Circuits Laboratory",
+    "credits": 1,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 109"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "EEE 110"
+            },
+            {
+              "kind": "COURSE",
+              "course": "EEE 230"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 109; either EEE 110 or EEE 230.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 117",
+    "subject": "EEE",
+    "number": "117",
+    "title": "Network Analysis",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "ENGR 17"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11C"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "Corequisite(s): EEE 117L"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "ENGR 17, MATH 45, and PHYS 11C Corequisite(s): EEE 117L.",
+    "coreqRaw": "EEE 117L.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 117L",
+    "subject": "EEE",
+    "number": "117L",
+    "title": "Networks Analysis Laboratory",
+    "credits": 1,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "ENGR 17"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11C"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": "EEE 117.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 120",
+    "subject": "EEE",
+    "number": "120",
+    "title": "Electronic Instrumentation",
+    "credits": 4,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 108"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 117"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 108, EEE 117; EEE 108 may be taken concurrently.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 122",
+    "subject": "EEE",
+    "number": "122",
+    "title": "Applied Digital Signal Processing",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 117"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 180"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 117, EEE 180.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 130",
+    "subject": "EEE",
+    "number": "130",
+    "title": "Electromechanical Conversion",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 117"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 161"
+        }
+      ]
+    },
+    "coreq": {
+      "kind": "COURSE",
+      "course": "EEE 131"
+    },
+    "prereqRaw": "EEE 117 and EEE 161",
+    "coreqRaw": "EEE 131",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 131",
+    "subject": "EEE",
+    "number": "131",
+    "title": "Electromechanics Laboratory",
+    "credits": 1,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 117"
+    },
+    "coreq": {
+      "kind": "COURSE",
+      "course": "EEE 130"
+    },
+    "prereqRaw": "EEE 117.",
+    "coreqRaw": "EEE 130.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 135",
+    "subject": "EEE",
+    "number": "135",
+    "title": "Renewable Electrical Energy Sources and Grid Integration",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 141"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 130"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 141 or EEE 130.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 136",
+    "subject": "EEE",
+    "number": "136",
+    "title": "Smart Electric Power Grid",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 141"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 141",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 137",
+    "subject": "EEE",
+    "number": "137",
+    "title": "Applications of Power Electronics in Power Systems",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 141"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 141",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 141",
+    "subject": "EEE",
+    "number": "141",
+    "title": "Power System Analysis I",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 117"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 117",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 142",
+    "subject": "EEE",
+    "number": "142",
+    "title": "Power System Analysis II",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 141"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 161"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 184"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 141, EEE 161, and EEE 184 (EEE 184 may be taken concurrently).",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 143",
+    "subject": "EEE",
+    "number": "143",
+    "title": "Power System Laboratory",
+    "credits": 1,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 142"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 142 (EEE 142 maybe taken concurrently).",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 144",
+    "subject": "EEE",
+    "number": "144",
+    "title": "Electric Power Distribution",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 141"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 141.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 145",
+    "subject": "EEE",
+    "number": "145",
+    "title": "Power System Relay Protection and Laboratory",
+    "credits": 4,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 141"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 141",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 146",
+    "subject": "EEE",
+    "number": "146",
+    "title": "Power Electronics",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 108"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 108.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 147",
+    "subject": "EEE",
+    "number": "147",
+    "title": "Power System Operation and Control Laboratory",
+    "credits": 1,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 142"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 142.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 148",
+    "subject": "EEE",
+    "number": "148",
+    "title": "Power Electronics Laboratory",
+    "credits": 1,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 146"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 146; may be taken concurrently.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 161",
+    "subject": "EEE",
+    "number": "161",
+    "title": "Applied Electromagnetics",
+    "credits": 4,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "MATH 32"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        },
+        {
+          "kind": "COURSE",
+          "course": "PHYS 11C"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ENGR 17"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "MATH 32, MATH 45, PHYS 11C, and ENGR 17.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 162",
+    "subject": "EEE",
+    "number": "162",
+    "title": "Applied Wave Propagation",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 117"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 161"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 117, EEE 161.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 163",
+    "subject": "EEE",
+    "number": "163",
+    "title": "Traveling Waves Laboratory",
+    "credits": 1,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 117"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 162"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 117, EEE 162 (EEE 162 may be taken concurrently).",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 165",
+    "subject": "EEE",
+    "number": "165",
+    "title": "Introduction To Optical Engineering",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 161"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 180"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 185"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 161, EEE 180, EEE 185; EEE 185 may be taken concurrently.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 166",
+    "subject": "EEE",
+    "number": "166",
+    "title": "Physical Electronics",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 108"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "CHEM 1E"
+            },
+            {
+              "kind": "COURSE",
+              "course": "CHEM 1A"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 108 and CHEM 1E or CHEM 1A",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 167",
+    "subject": "EEE",
+    "number": "167",
+    "title": "Electro-Optical Engineering Lab",
+    "credits": 1,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 161"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 180"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 165"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 161, EEE 180, EEE 165; EEE 165 may be taken concurrently.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 174",
+    "subject": "EEE",
+    "number": "174",
+    "title": "Introduction to Microprocessors",
+    "credits": 4,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "STANDING",
+          "level": "JUNIOR"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 64"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Junior status, EEE 64.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 178",
+    "subject": "EEE",
+    "number": "178",
+    "title": "Introduction to Machine Vision",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 180"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ME 172"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor approval"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 180 or ME 172, or instructor approval.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 180",
+    "subject": "EEE",
+    "number": "180",
+    "title": "Signals & Systems",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "ENGR 17"
+        },
+        {
+          "kind": "COURSE",
+          "course": "MATH 45"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 117"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "ENGR 17, MATH 45, EEE 117; EEE 117 may be taken concurrently.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 181",
+    "subject": "EEE",
+    "number": "181",
+    "title": "Introduction to Digital Signal Processing",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 64"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 180"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 64, EEE 180.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 182",
+    "subject": "EEE",
+    "number": "182",
+    "title": "Digital Signal Processing Lab",
+    "credits": 1,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 180"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 181"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 180, EEE 181; EEE 181 may be taken concurrently.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 183",
+    "subject": "EEE",
+    "number": "183",
+    "title": "Digital and Wireless Communication System Design",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 161"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 180"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 161, EEE 180; EEE 185 may be taken concurrently.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 184",
+    "subject": "EEE",
+    "number": "184",
+    "title": "Introduction to Feedback Systems",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 180"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 180.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 185",
+    "subject": "EEE",
+    "number": "185",
+    "title": "Modern Communication Systems",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 180"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ENGR 120"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 180, ENGR 120; ENGR 120 may be taken concurrently.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 186",
+    "subject": "EEE",
+    "number": "186",
+    "title": "Communication Systems Laboratory",
+    "credits": 1,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 117"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 185"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 117, EEE 185 (EEE 185 may be taken concurrently).",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 187",
+    "subject": "EEE",
+    "number": "187",
+    "title": "Robotics",
+    "credits": 4,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "PLACEMENT",
+          "description": "EEE 180 or equivalent"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 180 or equivalent, or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 188",
+    "subject": "EEE",
+    "number": "188",
+    "title": "Digital Control System",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 180"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 180.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 189",
+    "subject": "EEE",
+    "number": "189",
+    "title": "Controls Laboratory",
+    "credits": 1,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 184"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 184 (EEE 184 may be taken concurrently).",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 192A",
+    "subject": "EEE",
+    "number": "192A",
+    "title": "Electrical Power Design Project I",
+    "credits": 2,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 141"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 142"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 143"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 141, EEE 142, EEE 143; (EEE 142 and EEE 143 may be taken concurrently).",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 192B",
+    "subject": "EEE",
+    "number": "192B",
+    "title": "Electrical Power Design Project II",
+    "credits": 2,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 142"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 143"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 192A"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 142, EEE 143, and EEE192A.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 193A",
+    "subject": "EEE",
+    "number": "193A",
+    "title": "Product Design Project I",
+    "credits": 2,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 108"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 109"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 161"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 174"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 180"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "GE Area A"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "PLACEMENT",
+              "description": "WPJ score of 70+"
+            },
+            {
+              "kind": "OR",
+              "children": [
+                {
+                  "kind": "PLACEMENT",
+                  "description": "at least a C- in ENGL 109M"
+                },
+                {
+                  "kind": "PLACEMENT",
+                  "description": "at least a C- in ENGL 109W"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 108, EEE 109, EEE 161, EEE 174, EEE 180 (EEE 109 may be taken concurrently), GE Area A and (WPJ score of 70+, or at least a C- in ENGL 109M or ENGL 109W).",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 193B",
+    "subject": "EEE",
+    "number": "193B",
+    "title": "Product Design Project II",
+    "credits": 2,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 193A"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 193A.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 194",
+    "subject": "EEE",
+    "number": "194",
+    "title": "Career Development in Electrical and Electronic Engineering",
+    "credits": 1,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 192A"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 193A"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 192A or EEE 193A, may be taken concurrently.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 195",
+    "subject": "EEE",
+    "number": "195",
+    "title": "Fieldwork in Electrical and Electronic Engineering. 1 -",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 195A",
+    "subject": "EEE",
+    "number": "195A",
+    "title": "Professional Practice. 1 -",
+    "credits": 12,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Instructor permission"
+    },
+    "coreq": null,
+    "prereqRaw": "Instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 195B",
+    "subject": "EEE",
+    "number": "195B",
+    "title": "Professional Practice. 1 -",
+    "credits": 12,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Instructor permission"
+    },
+    "coreq": null,
+    "prereqRaw": "Instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 195C",
+    "subject": "EEE",
+    "number": "195C",
+    "title": "Professional Practice. 1 -",
+    "credits": 12,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Instructor permission"
+    },
+    "coreq": null,
+    "prereqRaw": "Instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 195D",
+    "subject": "EEE",
+    "number": "195D",
+    "title": "Professional Practice. 1 -",
+    "credits": 12,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Instructor permission"
+    },
+    "coreq": null,
+    "prereqRaw": "Instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 196A",
+    "subject": "EEE",
+    "number": "196A",
+    "title": "PCB Design Fundamentals",
+    "credits": 1,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 102"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "CPE 102"
+            },
+            {
+              "kind": "COURSE",
+              "course": "EEE 108"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 102, CPE 102 or EEE 108.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "PREREQ_AMBIGUOUS"
+    ]
+  },
+  {
+    "id": "EEE 196I",
+    "subject": "EEE",
+    "number": "196I",
+    "title": "Electric Vehicle Design: Electrical and Control Concepts",
+    "credits": 3,
+    "prereq": {
+      "kind": "PLACEMENT",
+      "description": "EEE 117 or equivalent"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 117 or equivalent",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 196X",
+    "subject": "EEE",
+    "number": "196X",
+    "title": "High Voltage Substation Design",
+    "credits": 3,
+    "prereq": {
+      "kind": "PLACEMENT",
+      "description": "EEE 141 or equivalent"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 141 or equivalent.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 199",
+    "subject": "EEE",
+    "number": "199",
+    "title": "Special Problems. 1 -",
+    "credits": 3,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Instructor permission"
+    },
+    "coreq": null,
+    "prereqRaw": "Instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 211",
+    "subject": "EEE",
+    "number": "211",
+    "title": "Microwave Engineering",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 161"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "EEE 108"
+            },
+            {
+              "kind": "NARRATIVE",
+              "text": "instructor permission"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 161; EEE 108 or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 212",
+    "subject": "EEE",
+    "number": "212",
+    "title": "Modern Antenna Design",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 161"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 161.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 213",
+    "subject": "EEE",
+    "number": "213",
+    "title": "Microwave Devices and Circuits",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 162"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 162.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 214",
+    "subject": "EEE",
+    "number": "214",
+    "title": "Computer Aided Design for Microwave Circuits",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 211"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 211 or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 215",
+    "subject": "EEE",
+    "number": "215",
+    "title": "Lasers",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 180"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "EEE 161"
+            },
+            {
+              "kind": "NARRATIVE",
+              "text": "instructor permission"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 180 and EEE 161 or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "PREREQ_AMBIGUOUS"
+    ]
+  },
+  {
+    "id": "EEE 221",
+    "subject": "EEE",
+    "number": "221",
+    "title": "Machine Vision",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 222",
+    "subject": "EEE",
+    "number": "222",
+    "title": "Electronic Neural Networks",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 225",
+    "subject": "EEE",
+    "number": "225",
+    "title": "Advanced Robot Control",
+    "credits": 3,
+    "prereq": {
+      "kind": "PLACEMENT",
+      "description": "EEE 184 or equivalent"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 184 or equivalent.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 230",
+    "subject": "EEE",
+    "number": "230",
+    "title": "Analog and Mixed Signal Integrated Circuit Design",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 109"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 109 or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 231",
+    "subject": "EEE",
+    "number": "231",
+    "title": "Advanced Analog and Mixed Signal Integrated Circuit Design",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 230"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "consent of the instructor"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 230 or consent of the instructor.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 232",
+    "subject": "EEE",
+    "number": "232",
+    "title": "Key Mixed-Signal Integrated Circuit Building Blocks",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 230"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "consent of instructor"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 230 or consent of instructor.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 234",
+    "subject": "EEE",
+    "number": "234",
+    "title": "Digital Integrated Circuit Design",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 230"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 230 or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 235",
+    "subject": "EEE",
+    "number": "235",
+    "title": "Mixed-Signal IC Design Laboratory",
+    "credits": 1,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 230"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "consent of the instructor"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 230 or consent of the instructor.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 236",
+    "subject": "EEE",
+    "number": "236",
+    "title": "Advanced Semiconductor Devices",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 238",
+    "subject": "EEE",
+    "number": "238",
+    "title": "Advanced VLSI Design-For-Test I",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CPE 151"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CPE 166"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CPE 151 and CPE 166.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 239",
+    "subject": "EEE",
+    "number": "239",
+    "title": "Advanced VLSI Design-For-Test II",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 238"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 238.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 241",
+    "subject": "EEE",
+    "number": "241",
+    "title": "Linear Systems Analysis",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 180"
+        },
+        {
+          "kind": "PLACEMENT",
+          "description": "equivalent"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 180 or equivalent.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 242",
+    "subject": "EEE",
+    "number": "242",
+    "title": "Statistical Signal Processing",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "ENGR 120"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 180"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "ENGR 120, EEE 180 Term Typically Offered: Fall, Spring Note: The knowledge of ENGR 120 and EEE 180 or equivalent courses is recommended to take this course.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 243",
+    "subject": "EEE",
+    "number": "243",
+    "title": "Applied Stochastic Processes",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "ENGR 120"
+    },
+    "coreq": null,
+    "prereqRaw": "ENGR 120.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 244",
+    "subject": "EEE",
+    "number": "244",
+    "title": "Electrical Engineering Computational Methods and Applications",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 180"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 180.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 245",
+    "subject": "EEE",
+    "number": "245",
+    "title": "Advanced Digital Signal Processing",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "ENGR 50"
+            },
+            {
+              "kind": "COURSE",
+              "course": "ENGR 120"
+            },
+            {
+              "kind": "COURSE",
+              "course": "EEE 181"
+            }
+          ]
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "ENGR 50, ENGR 120, EEE 181; or instructor permission",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 246",
+    "subject": "EEE",
+    "number": "246",
+    "title": "Advanced Digital Control",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 241"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 241.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 249",
+    "subject": "EEE",
+    "number": "249",
+    "title": "Advanced Topics in Control and Systems",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 250",
+    "subject": "EEE",
+    "number": "250",
+    "title": "Modern Power Transmission Systems",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 142"
+        },
+        {
+          "kind": "PLACEMENT",
+          "description": "equivalent"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 142 or equivalent.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 251",
+    "subject": "EEE",
+    "number": "251",
+    "title": "Power System Economics and Dispatch",
+    "credits": 3,
+    "prereq": {
+      "kind": "PLACEMENT",
+      "description": "EEE 141 or equivalent"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 141 or equivalent.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 252",
+    "subject": "EEE",
+    "number": "252",
+    "title": "Power System Reliability and Planning",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 142"
+        },
+        {
+          "kind": "PLACEMENT",
+          "description": "equivalent"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 142 or equivalent.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 253",
+    "subject": "EEE",
+    "number": "253",
+    "title": "Control and Stability of Power Systems",
+    "credits": 3,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "EEE graduate standing."
+    },
+    "coreq": null,
+    "prereqRaw": "EEE graduate standing.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 254",
+    "subject": "EEE",
+    "number": "254",
+    "title": "Large Interconnected Power Systems",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 142"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 142.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 255",
+    "subject": "EEE",
+    "number": "255",
+    "title": "Future Power Systems and Smart Grids",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "EEE 141"
+            },
+            {
+              "kind": "COURSE",
+              "course": "EEE 146"
+            },
+            {
+              "kind": "COURSE",
+              "course": "EEE 180"
+            },
+            {
+              "kind": "COURSE",
+              "course": "EEE 250"
+            }
+          ]
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 141, EEE 146, EEE 180, and EEE 250 or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 256",
+    "subject": "EEE",
+    "number": "256",
+    "title": "Advanced Power Systems Protection",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 141"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "EEE 145"
+            },
+            {
+              "kind": "NARRATIVE",
+              "text": "instructor permission"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 141; EEE 145 or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 257",
+    "subject": "EEE",
+    "number": "257",
+    "title": "Wind Energy Electrical Conversion Systems",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "NARRATIVE",
+          "text": "Fully classified graduate standing in EEE"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Fully classified graduate standing in EEE or instructor permission",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 259",
+    "subject": "EEE",
+    "number": "259",
+    "title": "Advanced Topics in Power Systems",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "EEE 142"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 142.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 260",
+    "subject": "EEE",
+    "number": "260",
+    "title": "Digital Communications",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 185"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 185, or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 261",
+    "subject": "EEE",
+    "number": "261",
+    "title": "Information Theory, Coding, and Detection",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "ENGR 120"
+            },
+            {
+              "kind": "COURSE",
+              "course": "EEE 185"
+            }
+          ]
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "ENGR 120 and EEE 185; or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 262",
+    "subject": "EEE",
+    "number": "262",
+    "title": "Wireless Communications Systems",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 185"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 185 or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 264",
+    "subject": "EEE",
+    "number": "264",
+    "title": "Advanced Topics in Wireless Communications",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 262"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 262 or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 265",
+    "subject": "EEE",
+    "number": "265",
+    "title": "Optoelectronic Engineering",
+    "credits": 4,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "STANDING",
+          "level": "SENIOR"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Graduate standing or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 266",
+    "subject": "EEE",
+    "number": "266",
+    "title": "Modern Digital Communication Systems",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 260"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 260 or instructor permission",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 267",
+    "subject": "EEE",
+    "number": "267",
+    "title": "Fiber Optic Communications",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 185"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 185 or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 268",
+    "subject": "EEE",
+    "number": "268",
+    "title": "Telecommunication Networks",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 185"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 185 or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 270",
+    "subject": "EEE",
+    "number": "270",
+    "title": "Advanced Topics in Logic Design",
+    "credits": 4,
+    "prereq": {
+      "kind": "STANDING",
+      "level": "SENIOR"
+    },
+    "coreq": null,
+    "prereqRaw": "EEE Graduate Student Standing.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 272",
+    "subject": "EEE",
+    "number": "272",
+    "title": "High Speed Digital System Design",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 161"
+        },
+        {
+          "kind": "STANDING",
+          "level": "SENIOR"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 161, fully classified graduate standing and instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 273",
+    "subject": "EEE",
+    "number": "273",
+    "title": "Hierarchical Digital Design Methodology",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 64"
+        },
+        {
+          "kind": "PLACEMENT",
+          "description": "equivalent"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 64 or equivalent.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 274",
+    "subject": "EEE",
+    "number": "274",
+    "title": "Advanced Timing Analysis",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 273"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSC 273"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CPE 273"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 273, CSC 273, CPE 273 or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 280",
+    "subject": "EEE",
+    "number": "280",
+    "title": "Advanced Computer Architecture",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSC 205"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSC 205 or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 285",
+    "subject": "EEE",
+    "number": "285",
+    "title": "Micro-Computer System Design I",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 174"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CPE 185"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 174 or CPE 185.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 286",
+    "subject": "EEE",
+    "number": "286",
+    "title": "Microcomputer System Design II",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 285"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CPE 186"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 285 or CPE 186.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 296C",
+    "subject": "EEE",
+    "number": "296C",
+    "title": "Transients in Power Systems",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 130"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 141"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 130 and EEE 141",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 296N",
+    "subject": "EEE",
+    "number": "296N",
+    "title": "Radio Frequency Integrated Circuit Design",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 230"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "consent of the instructor"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 230 or consent of the instructor.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 296T",
+    "subject": "EEE",
+    "number": "296T",
+    "title": "Digital Speech Processing",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 181"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 181 or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 299",
+    "subject": "EEE",
+    "number": "299",
+    "title": "Special Problems. 1 -",
+    "credits": 3,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Instructor permission"
+    },
+    "coreq": null,
+    "prereqRaw": "Instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "EEE 500",
+    "subject": "EEE",
+    "number": "500",
+    "title": "Culminating Experience",
+    "credits": 5,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "NARRATIVE",
+          "text": "Advanced to candidacy"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "approval of the graduate coordinator"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Advanced to candidacy and approval of the graduate coordinator.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 64",
+    "subject": "CPE",
+    "number": "64",
+    "title": "Introduction to Logic Design",
+    "credits": 4,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSC 15"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSC 25"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ENGR 50"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSC 15 or CSC 25 or ENGR 50.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 64P",
+    "subject": "CPE",
+    "number": "64P",
+    "title": "Peer-Assisted Learning CPE 64",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "CPE 64"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "CPE 64.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 64W",
+    "subject": "CPE",
+    "number": "64W",
+    "title": "Introduction to Logic Design Workshop",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "CPE 64"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "CPE 64.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 138",
+    "subject": "CPE",
+    "number": "138",
+    "title": "Computer Networking Fundamentals",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSC 35"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSC 60"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSC 130"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSC 35, CSC 60, CSC 130.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 142",
+    "subject": "CPE",
+    "number": "142",
+    "title": "Advanced Computer Organization",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSC 137"
+        },
+        {
+          "kind": "AND",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "CPE 166"
+            },
+            {
+              "kind": "COURSE",
+              "course": "CPE 185"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSC 137 or CPE 166 and CPE 185.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "PREREQ_AMBIGUOUS"
+    ]
+  },
+  {
+    "id": "CPE 144",
+    "subject": "CPE",
+    "number": "144",
+    "title": "Dsp Architecture Design",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CPE 142"
+    },
+    "coreq": null,
+    "prereqRaw": "CPE 142.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 151",
+    "subject": "CPE",
+    "number": "151",
+    "title": "CMOS and Digital VLSI Design",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CPE 64"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 108"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CPE 64 and EEE 108.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 153",
+    "subject": "CPE",
+    "number": "153",
+    "title": "Vlsi Design",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CPE 151"
+    },
+    "coreq": null,
+    "prereqRaw": "CPE 151.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 159",
+    "subject": "CPE",
+    "number": "159",
+    "title": "Operating System Pragmatics",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "CSC 139"
+    },
+    "coreq": null,
+    "prereqRaw": "CSC 139.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 166",
+    "subject": "CPE",
+    "number": "166",
+    "title": "Advanced Logic Design",
+    "credits": 4,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CPE 64"
+        },
+        {
+          "kind": "COURSE",
+          "course": "ENGR 17"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CPE 64, ENGR 17.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 185",
+    "subject": "CPE",
+    "number": "185",
+    "title": "Computer Interfacing",
+    "credits": 4,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CPE 64"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSC 35"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSC 60"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CPE 64, CSC 35 and CSC 60.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 186",
+    "subject": "CPE",
+    "number": "186",
+    "title": "Computer Hardware System Design",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CPE 185"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 174"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CPE 185 or EEE 174.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 187",
+    "subject": "CPE",
+    "number": "187",
+    "title": "Embedded Systems Design",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CPE 185"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 174"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CPE 185 or EEE 174.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 190",
+    "subject": "CPE",
+    "number": "190",
+    "title": "Senior Design Project I",
+    "credits": 2,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CPE 166"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CPE 187"
+        },
+        {
+          "kind": "COURSE",
+          "course": "EEE 108"
+        }
+      ]
+    },
+    "coreq": {
+      "kind": "COURSE",
+      "course": "CPE 142"
+    },
+    "prereqRaw": "CPE 166, CPE 187, EEE 108",
+    "coreqRaw": "CPE 142",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 191",
+    "subject": "CPE",
+    "number": "191",
+    "title": "Senior Design Project II",
+    "credits": 2,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CPE 190"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "NARRATIVE",
+              "text": "GWAR Certification before Fall 09"
+            },
+            {
+              "kind": "PLACEMENT",
+              "description": "WPJ score of 70+"
+            },
+            {
+              "kind": "OR",
+              "children": [
+                {
+                  "kind": "PLACEMENT",
+                  "description": "at least a C- in ENGL 109M"
+                },
+                {
+                  "kind": "PLACEMENT",
+                  "description": "at least a C- in ENGL 109W"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CPE 190, and (GWAR Certification before Fall 09, or WPJ score of 70+, or at least a C- in ENGL 109M or ENGL 109W).",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 195",
+    "subject": "CPE",
+    "number": "195",
+    "title": "Fieldwork in Computer Engineering. 1 -",
+    "credits": 15,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Petition approval by Program Coordinator"
+    },
+    "coreq": null,
+    "prereqRaw": "Petition approval by Program Coordinator.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 195A",
+    "subject": "CPE",
+    "number": "195A",
+    "title": "Professional Practice. 1 -",
+    "credits": 12,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Instructor permission"
+    },
+    "coreq": null,
+    "prereqRaw": "Instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 195B",
+    "subject": "CPE",
+    "number": "195B",
+    "title": "Professional Practice. 1 -",
+    "credits": 12,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Instructor permission"
+    },
+    "coreq": null,
+    "prereqRaw": "Instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 195C",
+    "subject": "CPE",
+    "number": "195C",
+    "title": "Professional Practice. 1 -",
+    "credits": 12,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Instructor permission"
+    },
+    "coreq": null,
+    "prereqRaw": "Instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 199",
+    "subject": "CPE",
+    "number": "199",
+    "title": "Special Problems. 1 -",
+    "credits": 3,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Instructor permission"
+    },
+    "coreq": null,
+    "prereqRaw": "Instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 273",
+    "subject": "CPE",
+    "number": "273",
+    "title": "Hierarchical Digital Design Methodology",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSC 205"
+        },
+        {
+          "kind": "OR",
+          "children": [
+            {
+              "kind": "COURSE",
+              "course": "EEE 285"
+            },
+            {
+              "kind": "NARRATIVE",
+              "text": "equivalents of EEE 285"
+            }
+          ]
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSC 205, EEE 285 or their equivalents.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 274",
+    "subject": "CPE",
+    "number": "274",
+    "title": "Advanced Timing Analysis",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 273"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CSC 273"
+        },
+        {
+          "kind": "COURSE",
+          "course": "CPE 273"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 273, CSC 273, CPE 273 or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 280",
+    "subject": "CPE",
+    "number": "280",
+    "title": "Advanced Computer Architecture",
+    "credits": 3,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "CSC 205"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "fully classified graduate status"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "CSC 205, fully classified graduate status.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 296T",
+    "subject": "CPE",
+    "number": "296T",
+    "title": "Digital Speech Processing",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "COURSE",
+          "course": "EEE 181"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "EEE 181 or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 299",
+    "subject": "CPE",
+    "number": "299",
+    "title": "Special Problems. 1 -",
+    "credits": 3,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Instructor permission"
+    },
+    "coreq": null,
+    "prereqRaw": "Instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CPE 500",
+    "subject": "CPE",
+    "number": "500",
+    "title": "Culminating Experience",
+    "credits": 5,
+    "prereq": {
+      "kind": "AND",
+      "children": [
+        {
+          "kind": "NARRATIVE",
+          "text": "Advanced to candidacy"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "graduate coordinator's permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Advanced to candidacy and graduate coordinator's permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "CHEM 1E",
+    "subject": "CHEM",
+    "number": "1E",
+    "title": "General Chemistry for Engineering",
+    "credits": 4,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": [
+      "STUB"
+    ]
+  },
+  {
+    "id": "ENGR 1",
+    "subject": "ENGR",
+    "number": "1",
+    "title": "Introduction to Engineering",
+    "credits": 1,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "NARRATIVE",
+          "text": "Engineering major status"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Engineering major status or instructor permission",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 1A",
+    "subject": "ENGR",
+    "number": "1A",
+    "title": "Fundamentals of Engineering",
+    "credits": 3,
+    "prereq": {
+      "kind": "OR",
+      "children": [
+        {
+          "kind": "NARRATIVE",
+          "text": "Algebra and trigonometry"
+        },
+        {
+          "kind": "NARRATIVE",
+          "text": "instructor permission"
+        }
+      ]
+    },
+    "coreq": null,
+    "prereqRaw": "Algebra and trigonometry or instructor permission.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 2",
+    "subject": "ENGR",
+    "number": "2",
+    "title": "Robotics Explorations",
+    "credits": 3,
+    "prereq": {
+      "kind": "NARRATIVE",
+      "text": "Algebra and Trigonometry"
+    },
+    "coreq": null,
+    "prereqRaw": "Algebra and Trigonometry.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 6",
+    "subject": "ENGR",
+    "number": "6",
+    "title": "Engineering Graphics and CADD (Computer Aided Drafting and Design)",
+    "credits": 3,
+    "prereq": null,
+    "coreq": null,
+    "prereqRaw": null,
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 6W",
+    "subject": "ENGR",
+    "number": "6W",
+    "title": "Engineering Graphics and CADD Workshop",
+    "credits": 1,
+    "prereq": null,
+    "coreq": {
+      "kind": "COURSE",
+      "course": "ENGR 6"
+    },
+    "prereqRaw": null,
+    "coreqRaw": "ENGR 6.",
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  },
+  {
+    "id": "ENGR 7",
+    "subject": "ENGR",
+    "number": "7",
+    "title": "3-D CAD Solid Modeling",
+    "credits": 3,
+    "prereq": {
+      "kind": "COURSE",
+      "course": "ENGR 6"
+    },
+    "coreq": null,
+    "prereqRaw": "ENGR 4 or ENGR 6.",
+    "coreqRaw": null,
+    "offering": {
+      "terms": [
+        "FALL",
+        "SPRING"
+      ],
+      "source": "DEFAULT_ASSUMED",
+      "confidence": "LOW"
+    },
+    "flags": []
+  }
+]

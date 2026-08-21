@@ -55,11 +55,12 @@ const CLASS_RE = /class="([^"]*)"/;
 // emits the raw byte (NDSU's Computer Engineering major) — the entity-only version of this regex
 // matched zero course codes on that page.
 // Course numbers aren't always 3 digits — University of Idaho's curriculum pages use 4-digit
-// numbers ("CS 1120"), found during multi-school requirements-first validation; the 3-digit-only
-// version matched zero rows on that school's page (extractProgramRowsFromHtml silently returning
-// empty, same failure mode as an unsupported table shape). Matches extract-courses.ts's
-// TITLE_RE_PARENS, which already tolerates both digit counts for course-description pages.
-const CODE_RE = /class="bubblelink code"[^>]*>([A-Z]{2,5})(?:&nbsp;|\s)+(\d{3,4}[A-Z]?)</gi;
+// numbers ("CS 1120"), and Sacramento State's use 2-digit numbers ("EEE 64"), both found during
+// multi-school requirements-first validation; a narrower digit count matched zero rows on those
+// schools' pages (extractProgramRowsFromHtml silently returning empty, same failure mode as an
+// unsupported table shape). Matches extract-courses.ts's TITLE_RE_PARENS, which already tolerates
+// the same digit-count range for course-description pages.
+const CODE_RE = /class="bubblelink code"[^>]*>([A-Z]{2,5})(?:&nbsp;|\s)+(\d{1,4}[A-Z]?)</gi;
 const HOURS_RE = /class="hourscol"[^>]*>([^<]*)</i;
 const COMMENT_RE = /class="courselistcomment[^"]*"[^>]*>([^<]*)</i;
 const PRE_RE = /<pre>([\s\S]*?)<\/pre>/gi;

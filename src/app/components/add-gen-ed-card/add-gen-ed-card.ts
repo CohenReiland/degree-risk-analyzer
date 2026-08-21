@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 
 import { PlannerStore } from '../../planner-store';
 
@@ -10,11 +10,6 @@ import { PlannerStore } from '../../planner-store';
 })
 export class AddGenEdCard {
   protected readonly store = inject(PlannerStore);
-  protected readonly total = computed(() => this.store.ctx().totalGenEdCredits);
-  protected readonly addedCredits = computed(() =>
-    this.store.customCourses().reduce((sum, c) => sum + c.credits, 0),
-  );
-
   protected readonly creditInput = signal(3);
 
   protected onCreditInputChange(event: Event): void {

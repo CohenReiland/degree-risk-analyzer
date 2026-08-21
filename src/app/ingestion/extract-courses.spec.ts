@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import {
   COURSELEAF_ALT_TEMPLATE_SAMPLE_HTML,
+  COURSELEAF_HOURS_CREDITS_SAMPLE_HTML,
   COURSELEAF_NO_TITLE_CREDITS_SAMPLE_HTML,
   COURSELEAF_PARENS_CREDITS_SAMPLE_HTML,
   COURSELEAF_SAMPLE_HTML,
+  COURSELEAF_UNITS_1DIGIT_SAMPLE_HTML,
+  COURSELEAF_UNITS_2DIGIT_SAMPLE_HTML,
 } from './testing/courseleaf-sample';
 import { extractCoursesFromHtml } from './extract-courses';
 
@@ -164,5 +167,52 @@ describe('extractCoursesFromHtml against a fourth real CourseLeaf template (cred
 
   it('finds a Prerequisites paragraph that appears before courseblockdesc, not just after', () => {
     expect(byId('CS 1103')?.prereqRaw).toBe('MATH 1513 or higher, each with a grade of "C" or better.');
+  });
+});
+
+describe('extractCoursesFromHtml against a fifth real CourseLeaf template ("Hours" instead of "Credits")', () => {
+  const courses = extractCoursesFromHtml(COURSELEAF_HOURS_CREDITS_SAMPLE_HTML);
+  const byId = (id: string) => courses.find((c) => c.id === id);
+
+  it('parses a singular "1 Hour." unit the same way NDSU singularizes "1 Credit."', () => {
+    expect(byId('NURS 1001')).toMatchObject({ title: 'FYE: Nursing', credits: 1 });
+  });
+
+  it('parses a plural "3 Hours." unit', () => {
+    expect(byId('NURS 2010')).toMatchObject({ title: 'Health Assessment', credits: 3 });
+  });
+
+  it('still finds the prereq under the "Hours" title shape', () => {
+    expect(byId('NURS 2010')?.prereqRaw).toBe('NURS 1001 with a grade of "C" or better.');
+  });
+});
+
+describe('extractCoursesFromHtml against a sixth real CourseLeaf template ("Units" and 2-digit numbers)', () => {
+  const courses = extractCoursesFromHtml(COURSELEAF_UNITS_2DIGIT_SAMPLE_HTML);
+  const byId = (id: string) => courses.find((c) => c.id === id);
+
+  it('parses a 2-digit course number with "Units" as the credit word', () => {
+    expect(byId('EEE 64')).toMatchObject({ title: 'Introduction to Logic Design', credits: 4 });
+  });
+
+  it('parses a singular "1 Unit" the same way NDSU singularizes "1 Credit."', () => {
+    expect(byId('EEE 64P')).toMatchObject({ title: 'Peer-Assisted Learning EEE 64', credits: 1 });
+  });
+
+  it('finds the prereq when title and credits live in separate sibling spans', () => {
+    expect(byId('EEE 64')?.prereqRaw).toBe('CSC 15 or CSC 25 or ENGR 50');
+  });
+});
+
+describe('extractCoursesFromHtml against a seventh real CourseLeaf template (1-digit numbers)', () => {
+  const courses = extractCoursesFromHtml(COURSELEAF_UNITS_1DIGIT_SAMPLE_HTML);
+  const byId = (id: string) => courses.find((c) => c.id === id);
+
+  it('parses a 1-digit course number ("ENGR 1")', () => {
+    expect(byId('ENGR 1')).toMatchObject({ title: 'Introduction to Engineering', credits: 1 });
+  });
+
+  it('parses a 1-digit course number with a trailing letter ("CHEM 1E")', () => {
+    expect(byId('CHEM 1E')).toMatchObject({ title: 'General Chemistry for Engineering', credits: 4 });
   });
 });

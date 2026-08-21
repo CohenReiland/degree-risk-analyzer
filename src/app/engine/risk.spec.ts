@@ -202,12 +202,12 @@ describe('collectAssumptionNotes / CourseRisk.assumedPrereqNote', () => {
 
   it('returns a one-element array for a single PLACEMENT node', () => {
     const notes = collectAssumptionNotes({ kind: 'PLACEMENT', description: 'MATH 105 or higher' });
-    expect(notes).toEqual(['assumed satisfied — placement requirement "MATH 105 or higher".']);
+    expect(notes).toEqual(['assumed satisfied: placement requirement "MATH 105 or higher".']);
   });
 
   it('returns a one-element array for a single NARRATIVE node', () => {
     const notes = collectAssumptionNotes({ kind: 'NARRATIVE', text: 'Programming skill in another language' });
-    expect(notes).toEqual(['assumed satisfied — narrative requirement "Programming skill in another language".']);
+    expect(notes).toEqual(['assumed satisfied: narrative requirement "Programming skill in another language".']);
   });
 
   it('returns [] for COURSE/STANDING/CREDITS nodes', () => {
@@ -218,7 +218,7 @@ describe('collectAssumptionNotes / CourseRisk.assumedPrereqNote', () => {
 
   it('recurses through AND/OR/N_OF and only surfaces the PLACEMENT/NARRATIVE leaves', () => {
     const tree: ReqNode = { kind: 'AND', children: [courseNode('A'), { kind: 'PLACEMENT', description: 'placed' }] };
-    expect(collectAssumptionNotes(tree)).toEqual(['assumed satisfied — placement requirement "placed".']);
+    expect(collectAssumptionNotes(tree)).toEqual(['assumed satisfied: placement requirement "placed".']);
   });
 
   it('collects every assumption in a tree, not just the first', () => {
@@ -230,8 +230,8 @@ describe('collectAssumptionNotes / CourseRisk.assumedPrereqNote', () => {
       ],
     };
     expect(collectAssumptionNotes(tree)).toEqual([
-      'assumed satisfied — placement requirement "placed".',
-      'assumed satisfied — narrative requirement "narrated".',
+      'assumed satisfied: placement requirement "placed".',
+      'assumed satisfied: narrative requirement "narrated".',
     ]);
   });
 
@@ -305,7 +305,7 @@ describe('collectAssumptionNotes / CourseRisk.assumedPrereqNote', () => {
     };
     const ctx = buildSchedulingContext(program, [a]);
     const report = generateRiskReport(makeState(), ctx);
-    expect(report.warnings).toContain('A: assumed satisfied — placement requirement "MATH 105 or higher".');
+    expect(report.warnings).toContain('A: assumed satisfied: placement requirement "MATH 105 or higher".');
   });
 });
 

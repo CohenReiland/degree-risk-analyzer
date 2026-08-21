@@ -50,6 +50,6 @@ export class App {
 
   protected async sharePlan(): Promise<void> {
     await navigator.clipboard.writeText(window.location.href);
-    this.store.showToastMessage('Link copied — encodes your plan. No account needed.');
+    this.store.showToastMessage('Link copied. It encodes your plan, no account needed.');
   }
 }

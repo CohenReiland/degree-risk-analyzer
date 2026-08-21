@@ -10,8 +10,9 @@ import type { ExtractedRequirementRow } from './extract-program';
 import { stripTags } from './extract-program';
 
 function subjectOf(courseId: string): string | null {
-  // 3 or 4 digits — some schools (e.g. University of Idaho) number courses "CS 1120", not "CSCI 160".
-  const match = /^([A-Z]{2,5})\s+\d{3,4}[A-Z]?$/.exec(courseId.trim());
+  // 2 to 4 digits — some schools number courses "CS 1120" (Idaho, 4 digits) or "EEE 64" (Sacramento
+  // State, 2 digits), not just NDSU's own 3-digit "CSCI 160".
+  const match = /^([A-Z]{2,5})\s+\d{1,4}[A-Z]?$/.exec(courseId.trim());
   return match ? match[1] : null;
 }
 
@@ -39,7 +40,7 @@ export function subjectsFromRows(rows: ExtractedRequirementRow[]): string[] {
  */
 export function subjectsFromHtml(html: string): string[] {
   const text = stripTags(html);
-  const codeRe = /\b([A-Z]{2,5})\s+(\d{3,4}[A-Z]?)\b/g;
+  const codeRe = /\b([A-Z]{2,5})\s+(\d{1,4}[A-Z]?)\b/g;
   const subjects: string[] = [];
   let match: RegExpExecArray | null;
   while ((match = codeRe.exec(text))) subjects.push(match[1]);

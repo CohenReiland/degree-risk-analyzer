@@ -14,7 +14,8 @@
   </div>
   @if (store.costOfDelay(); as cost) {
     <p class="cost-of-delay">
-      Slipping on your riskiest course could cost you {{ cost | currency: 'USD' : 'symbol' : '1.0-0' }}.
+      Slipping on your riskiest course could cost you
+      <span class="cost-figure">{{ cost | currency: 'USD' : 'symbol' : '1.0-0' }}</span>.
     </p>
   }
   <p class="subline">
@@ -22,7 +23,7 @@
       Every degree requirement is satisfied. Congratulations.
     } @else if (zeroSlackCount() === 0) {
       {{ termsToGraduate() }} semester{{ termsToGraduate() === 1 ? '' : 's' }} remaining · Every remaining course has
-      room to slip a semester — nothing to worry about right now.
+      room to slip a semester, so there's nothing to worry about right now.
     } @else {
       {{ termsToGraduate() }} semester{{ termsToGraduate() === 1 ? '' : 's' }} remaining ·
       <span class="risk-emphasis"

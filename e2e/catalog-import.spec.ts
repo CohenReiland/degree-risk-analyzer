@@ -39,7 +39,7 @@ test('importing a school end to end: URL -> build requirements -> switches activ
   await page.getByRole('button', { name: 'Add a school from its catalog URL…' }).click();
 
   await expect(page.getByRole('dialog', { name: 'Add a school' })).toBeVisible();
-  await page.getByRole('button', { name: 'Or start from a course catalog instead' }).click();
+  await page.getByRole('button', { name: 'Start from Course Catalog' }).click();
   await page.getByPlaceholder('https://catalog.yourschool.edu/course-catalog/descriptions/csci/').fill(
     'https://catalog.example.edu/course-catalog/descriptions/csci/',
   );
@@ -53,7 +53,7 @@ test('importing a school end to end: URL -> build requirements -> switches activ
   await expect(buildButton).toBeEnabled();
   await buildButton.click();
 
-  await expect(page.getByText('Example University — Computer Science (B.S.)')).toBeVisible();
+  await expect(page.getByText('Example University, Computer Science (B.S.)')).toBeVisible();
   await page.getByRole('button', { name: 'Import this school' }).click();
 
   await expect(page.getByRole('dialog', { name: 'Add a school' })).not.toBeVisible();
@@ -73,7 +73,7 @@ test('rejects a non-CourseLeaf URL inline without touching the network', async (
   await page.goto('/');
   await page.getByRole('button', { name: /NDSU Computer Science/ }).click();
   await page.getByRole('button', { name: 'Add a school from its catalog URL…' }).click();
-  await page.getByRole('button', { name: 'Or start from a course catalog instead' }).click();
+  await page.getByRole('button', { name: 'Start from Course Catalog' }).click();
 
   await page.getByPlaceholder('https://catalog.yourschool.edu/course-catalog/descriptions/csci/').fill('https://example.com/not-a-catalog');
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -120,7 +120,7 @@ test('auto-detect falls back to the raw-HTML path when the requirements page has
   await page.getByRole('button', { name: 'Add a school from its catalog URL…' }).click();
 
   await expect(page.getByRole('dialog', { name: 'Add a school' })).toBeVisible();
-  await page.getByRole('button', { name: 'Or start from a course catalog instead' }).click();
+  await page.getByRole('button', { name: 'Start from Course Catalog' }).click();
   await page.getByPlaceholder('https://catalog.yourschool.edu/course-catalog/descriptions/csci/').fill(
     'https://catalog.example.edu/course-catalog/descriptions/csci/',
   );
@@ -131,7 +131,7 @@ test('auto-detect falls back to the raw-HTML path when the requirements page has
   await page.getByPlaceholder('https://catalog.yourschool.edu/curriculum/undergraduate/your-program/').fill(curriculumUrl);
   await page.getByRole('button', { name: 'Try auto-detect' }).click();
 
-  await expect(page.getByText('Example University — Computer Science (B.S.)')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Example University, Computer Science (B.S.)')).toBeVisible({ timeout: 15_000 });
 
   // Proves the raw-HTML fallback fired (an `html` field), not the deterministic-rows path.
   expect(parseProgramPayload).toHaveProperty('html');
@@ -177,7 +177,7 @@ test('multi-subject import: adding a second subject lets auto-detect validate a 
   await page.getByRole('button', { name: 'Add a school from its catalog URL…' }).click();
 
   await expect(page.getByRole('dialog', { name: 'Add a school' })).toBeVisible();
-  await page.getByRole('button', { name: 'Or start from a course catalog instead' }).click();
+  await page.getByRole('button', { name: 'Start from Course Catalog' }).click();
   await page.getByPlaceholder('https://catalog.yourschool.edu/course-catalog/descriptions/csci/').fill(
     'https://catalog.example.edu/course-catalog/descriptions/csci/',
   );
@@ -194,7 +194,7 @@ test('multi-subject import: adding a second subject lets auto-detect validate a 
   await page.getByPlaceholder('https://catalog.yourschool.edu/curriculum/undergraduate/your-program/').fill(curriculumUrl);
   await page.getByRole('button', { name: 'Try auto-detect' }).click();
 
-  await expect(page.getByText('Example University — Computer Science (B.S.)')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Example University, Computer Science (B.S.)')).toBeVisible({ timeout: 15_000 });
 
   expect(errors, `console errors:\n${errors.join('\n')}`).toEqual([]);
 });
@@ -210,7 +210,7 @@ test('add-subject rejects a URL from a different domain inline, without a networ
   await page.goto('/');
   await page.getByRole('button', { name: /NDSU Computer Science/ }).click();
   await page.getByRole('button', { name: 'Add a school from its catalog URL…' }).click();
-  await page.getByRole('button', { name: 'Or start from a course catalog instead' }).click();
+  await page.getByRole('button', { name: 'Start from Course Catalog' }).click();
   await page.getByPlaceholder('https://catalog.yourschool.edu/course-catalog/descriptions/csci/').fill(
     'https://catalog.example.edu/course-catalog/descriptions/csci/',
   );
@@ -291,7 +291,7 @@ An introduction to statistical methods, including estimation and hypothesis test
   await page.getByRole('button', { name: 'Continue' }).click();
 
   await expect(page.getByText(/courses found under CSCI, MATH, STAT\./)).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText('Example University — Computer Science (B.S.)')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Example University, Computer Science (B.S.)')).toBeVisible({ timeout: 20_000 });
 
   await page.getByRole('button', { name: 'Import this school' }).click();
 
@@ -382,7 +382,7 @@ An introduction to statistical methods, including estimation and hypothesis test
   // The stale banner is gone and the dialog jumped straight to REVIEW on its own — no manual
   // picker work, no "Try auto-detect" click needed.
   await expect(page.getByText(/Couldn't automatically import/)).not.toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText('Example University — Computer Science (B.S.)')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Example University, Computer Science (B.S.)')).toBeVisible({ timeout: 20_000 });
 
   expect(errors, `console errors:\n${errors.join('\n')}`).toEqual([]);
 });

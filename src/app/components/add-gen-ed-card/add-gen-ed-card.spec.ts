@@ -25,11 +25,6 @@ describe('AddGenEdCard', () => {
     expect(component).toBeTruthy();
   });
 
-  it('renders "N of ~TOTAL credits added"', () => {
-    const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain(`of ~${store.ctx().totalGenEdCredits} credits added`);
-  });
-
   it('clicking Add calls addCustomGenEdCard with the current credit input value', () => {
     const spy = vi.spyOn(store, 'addCustomGenEdCard');
     const input = fixture.nativeElement.querySelector('input[type="number"]') as HTMLInputElement;

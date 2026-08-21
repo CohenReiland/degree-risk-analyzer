@@ -2,7 +2,7 @@
   <h2>Keystone courses</h2>
 
   @if (totalRemaining() === 0) {
-    <p class="all-done">No courses left with a delay cost to worry about — you've cleared every requirement.</p>
+    <p class="all-done">No courses left with a delay cost to worry about. You've cleared every requirement.</p>
   }
 
   <ul class="cards">
@@ -38,7 +38,7 @@
             }
           </ul>
           <button type="button" class="edit-offering" (click)="editOffering($event, risk.course)">
-            edit offering terms
+            Edit Offering Terms
           </button>
         }
       </li>

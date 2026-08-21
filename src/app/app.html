@@ -1,9 +1,11 @@
 <div class="app-shell">
   <header class="page-header">
-    <span class="wordmark">Critical Path</span>
+    <span class="brand">
+      <img class="logo" src="logo.svg" alt="" width="28" height="28" />
+      <span class="wordmark">Critical Path</span>
+    </span>
     <app-school-switcher />
     <button type="button" class="share-btn" (click)="sharePlan()">Share this plan</button>
-    <button type="button" class="help-btn" title="About Critical Path" aria-label="About Critical Path">?</button>
   </header>
   <app-risk-header />
   <app-plan-warnings />

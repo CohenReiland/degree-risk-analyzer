@@ -26,7 +26,7 @@ describe('CourseBadge', () => {
   });
 
   it('renders the assumed-prereq pill with the note as its title when set', async () => {
-    const note = 'assumed satisfied — placement requirement "MATH 105 or higher".';
+    const note = 'assumed satisfied: placement requirement "MATH 105 or higher".';
     fixture.componentRef.setInput('assumedPrereqNote', note);
     await fixture.whenStable();
 
@@ -38,7 +38,7 @@ describe('CourseBadge', () => {
 
   it('renders the confidence and assumed-prereq pills independently, both at once', async () => {
     fixture.componentRef.setInput('confidence', 'LOW');
-    fixture.componentRef.setInput('assumedPrereqNote', 'assumed satisfied — narrative requirement "..." .');
+    fixture.componentRef.setInput('assumedPrereqNote', 'assumed satisfied: narrative requirement "..." .');
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('.confidence')).not.toBeNull();

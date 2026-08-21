@@ -20,7 +20,9 @@
 }
 
 .confidence-high {
-  color: var(--muted);
+  color: var(--stable);
+  background: var(--stable-dim);
+  border-color: transparent;
 }
 
 .confidence-reported,

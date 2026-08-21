@@ -120,9 +120,13 @@ Three buttons, always visible near the top. These are the demo, so write them as
 
 | Preset | Completed | Why it exists |
 | --- | --- | --- |
-| **Sophomore, on track** | 160, 161, 213, 222, MATH 165/166 | The happy path. Low risk. Baseline. |
-| **Junior who failed a gate course** | Everything but CSCI 313 | Shows the +2 semester blowup. **This is the video's centerpiece.** |
+| **Sophomore, first year done** | 160, 161, MATH 165/166 | The happy path. Low risk. Baseline. |
+| **Junior held up by a stats course** | Everything but STAT 367/368 (and what they gate — CSCI 445/455/489) | Shows the +2 semester blowup. **This is the video's centerpiece.** |
 | **Transfer, junior standing** | Scattered credits, missing early CS core | Shows how out-of-order credits create hidden fragility |
+
+Rebuilt against real NDSU offering data reported by a current student (`docs/10-offering-strategy.md`)
+rather than the design-doc guess this table originally described — CSCI 313 actually runs both
+terms, so the real gate course is STAT 367 (fall only), which STAT 368 (spring only) requires.
 
 Preset 2 is the one to open the video with, because the delta between it and preset 1 tells the
 entire story without narration.

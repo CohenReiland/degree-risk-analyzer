@@ -3,9 +3,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { DEFAULT_SCHOOL_ID, SchoolRegistry } from './data/school-registry';
 import { advance, buildSchedulingContext, customCourseToCourse, termKey } from './engine/scheduler';
+import { backfillCompletedTerms } from './engine/historical-fill';
 import { generateRiskReport } from './engine/risk';
 import { computeXrayRanking } from './engine/graph';
-import type { Course, CourseId, CustomCourse, Offering, PlanResult, RiskReport, StudentState, Term, TermRef } from './engine/types';
+import type { Course, CourseId, CustomCourse, Offering, PlannedTerm, PlanResult, RiskReport, StudentState, Term, TermRef } from './engine/types';
 
 type OfferingPresetId = 'OPTIMISTIC' | 'REALISTIC';
 
@@ -49,6 +50,18 @@ function dropKey<T>(map: Map<CourseId, T>, id: CourseId): Map<CourseId, T> {
   const next = new Map(map);
   next.delete(id);
   return next;
+}
+
+/** Backfill is deterministic, so re-running it from a clean slate reproduces the same result when
+ *  nothing was manually overridden — used to decide whether resetSchedule() actually changed
+ *  anything a student would notice, as opposed to just re-deriving the same placements. */
+function termAssignmentsEqual(a: Map<CourseId, TermRef>, b: Map<CourseId, TermRef>): boolean {
+  if (a.size !== b.size) return false;
+  for (const [id, term] of a) {
+    const other = b.get(id);
+    if (!other || termKey(other) !== termKey(term)) return false;
+  }
+  return true;
 }
 
 @Service()
@@ -187,12 +200,66 @@ export class PlannerStore {
     return true;
   }
 
-  /** Snapshots the current live baseline into generatedPlan — the only thing that advances the
-   *  Plan tab's frozen layout. Called explicitly by the button, and internally by direct placement
-   *  actions (pin/drag) so those still show up immediately; NOT by completion or offering-term
-   *  edits, which must leave the layout stale until this is called again. */
+  /** Snapshots the current live baseline into generatedPlan. Called explicitly by the button, and
+   *  internally by applyPreset()/loadFromUrl() (loading a whole new state, not a single edit).
+   *  Direct placement actions (pin/drag) go through moveCourseInPlan() instead — a full recompute
+   *  here would reshuffle every course in the plan, not just the one the user placed. Completion or
+   *  offering-term edits don't call this either; they leave the layout stale until it's called again.
+   *
+   *  Also backward-fills any completed course that doesn't already have a manual
+   *  completedTermAssignments entry into a past-term slot (engine/historical-fill.ts), expanding
+   *  entryTerm backward if everything doesn't fit before startTerm. Existing manual placements are
+   *  never moved. This is what makes the button actually populate the Plan tab's history for a
+   *  student who already has completed courses, instead of leaving them all in the Unplaced tray. */
   generateSchedule(): void {
     this.generatedPlan.set(this.report().baseline);
+
+    const toPlace = [...this.completed()].filter((id) => !this.completedTermAssignments().has(id));
+    if (toPlace.length > 0) {
+      const result = backfillCompletedTerms(
+        toPlace,
+        this.completedTermAssignments(),
+        this.entryTerm(),
+        this.startTerm(),
+        this.maxCreditsPerTerm(),
+        this.willTakeSummer(),
+        this.ctx().fullGraph,
+      );
+      this.completedTermAssignments.set(result.assignments);
+      if (termKey(result.entryTerm) !== termKey(this.entryTerm())) this.entryTerm.set(result.entryTerm);
+    }
+  }
+
+  /** The Generate Schedule button's action: a full reset. Clears every manual override — future
+   *  pins and historical term corrections alike — then rebuilds both halves of the Plan tab from
+   *  scratch via generateSchedule(). Distinct from generateSchedule() itself, which internal
+   *  callers (applyPreset/loadFromUrl) use to refresh the snapshot without undoing what they just
+   *  set. Deliberately doesn't null activePreset — it's already null
+   *  whenever a pin exists, and completedTermAssignments changes never touch it either, so nulling
+   *  it here would wrongly deselect a preset on a first, no-op click.
+   *
+   *  "Clean" means back to the active preset's own hand-authored completedPlacements when one is
+   *  selected, not the generic backfill guess — otherwise this button would silently blow away a
+   *  preset's real semester pacing (e.g. CSCI 160 before CSCI 161) in favor of historical-fill.ts's
+   *  depth-only heuristic the moment a user re-clicked it. Only a from-scratch session (no active
+   *  preset) falls through to that heuristic, same as before. */
+  resetSchedule(): void {
+    const preset = this.dataset().presets.find((p) => p.id === this.activePreset());
+    const prevPins = this.pinnedTerms();
+    const prevAssignments = this.completedTermAssignments();
+    this.pinnedTerms.set(new Map(preset?.pinnedTerms ?? []));
+    this.completedTermAssignments.set(new Map(preset?.completedPlacements ?? []));
+    this.generateSchedule();
+    // Backfill is deterministic, so if the rebuilt pins/past-term assignments come out identical
+    // to what was already there, this click was a true no-op — stay silent rather than toasting on
+    // every press of the button (including the very first press right after loading a preset that
+    // itself ships pins, which used to always toast under the old any-pin-exists check).
+    if (
+      !termAssignmentsEqual(prevPins, this.pinnedTerms()) ||
+      !termAssignmentsEqual(prevAssignments, this.completedTermAssignments())
+    ) {
+      this.showToastMessage('Cleared your manual placements and rebuilt a clean plan.');
+    }
   }
 
   toggleCompleted(id: CourseId): void {
@@ -228,10 +295,16 @@ export class PlannerStore {
     this.entryTerm.set(preset.entryTerm);
     this.offeringOverrides.set(new Map());
     this.activeOfferingPreset.set(null);
-    this.pinnedTerms.set(new Map());
-    this.completedTermAssignments.set(new Map());
+    this.pinnedTerms.set(new Map(preset.pinnedTerms ?? []));
+    this.completedTermAssignments.set(new Map(preset.completedPlacements ?? []));
+    // preset.state.completed is the sole source of truth for which customCourses (gen-ed cards) are
+    // already banked vs. still owed — unlike a live user's own "Add" card (always starts un-banked),
+    // a preset can ship a mix: some gen-ed already done (listed here and in completedPlacements) and
+    // some still remaining, which generateSchedule() below picks up like any other zero-prereq course
+    // and schedules into a future term. Don't reintroduce a blanket "every customCourse is completed"
+    // update here — that was the actual bug this comment now documents, since it made it impossible
+    // for a preset to represent gen-ed still owed.
     this.customCourses.set(preset.customCourses);
-    this.completed.update((set) => new Set([...set, ...preset.customCourses.map((c) => c.id)]));
     this.activePreset.set(presetId);
     this.generateSchedule();
   }
@@ -340,13 +413,42 @@ export class PlannerStore {
   setPinnedTerm(id: CourseId, term: TermRef): void {
     this.pinnedTerms.update((m) => new Map(m).set(id, term));
     this.activePreset.set(null); // this changes engine output, unlike the historical bookkeeping below
-    this.generateSchedule(); // direct placement action — reflects immediately, unlike completion/offering edits
+    this.moveCourseInPlan(id, term); // move just this course — a full recompute would reshuffle everyone
   }
 
   unpinTerm(id: CourseId): void {
     this.pinnedTerms.update((m) => dropKey(m, id));
     this.activePreset.set(null);
-    this.generateSchedule();
+    // Leave the chip where it visually sits — without a real recompute there's no "natural" term to
+    // snap it back to, and moveCourseInPlan needs a destination it doesn't have here. planIsStale
+    // (report().baseline now differs, pin gone) surfaces the Generate Schedule prompt instead.
+  }
+
+  /** Moves a single course to a specific term inside the frozen generatedPlan snapshot, without
+   *  re-running the scheduler. A drag/pin should only move the course the user actually dragged —
+   *  generateSchedule() reruns the whole greedy scheduler and can reshuffle every other course's
+   *  placement too, which made building a plan by hand impossible. The rest of the layout only
+   *  catches up to the new pin when the user explicitly clicks Generate Schedule (planIsStale tracks
+   *  the divergence in the meantime). */
+  private moveCourseInPlan(id: CourseId, target: TermRef): void {
+    const plan = this.generatedPlan();
+    if (!plan) return;
+    const credits = this.courses().find((c) => c.id === id)?.credits ?? 0;
+
+    let terms = plan.terms.map((t) =>
+      t.courses.includes(id) ? { ...t, courses: t.courses.filter((c) => c !== id), credits: t.credits - credits } : t,
+    );
+    const targetIndex = terms.findIndex((t) => termKey(t.term) === termKey(target));
+    if (targetIndex >= 0) {
+      terms = terms.map((t, i) =>
+        i === targetIndex ? { ...t, courses: [...t.courses, id], credits: t.credits + credits } : t,
+      );
+    } else {
+      const newTerm: PlannedTerm = { term: target, courses: [id], credits };
+      const insertAt = terms.findIndex((t) => termKey(t.term) > termKey(target));
+      terms = insertAt === -1 ? [...terms, newTerm] : [...terms.slice(0, insertAt), newTerm, ...terms.slice(insertAt)];
+    }
+    this.generatedPlan.set({ ...plan, terms });
   }
 
   setEntryTerm(term: TermRef): void {

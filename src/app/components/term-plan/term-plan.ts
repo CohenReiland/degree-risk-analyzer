@@ -13,6 +13,7 @@ const TERM_LABEL: Record<Term, string> = { FALL: 'Fall', SPRING: 'Spring', SUMME
 interface PastTermView {
   term: TermRef;
   courses: CourseId[];
+  credits: number;
 }
 
 type DropTarget = TermRef | 'unplaced';
@@ -27,6 +28,10 @@ export class TermPlan {
   protected readonly store = inject(PlannerStore);
 
   protected readonly terms = computed(() => this.store.generatedPlan()?.terms ?? []);
+  protected readonly totalGenEdCredits = computed(() => this.store.ctx().totalGenEdCredits);
+  protected readonly addedGenEdCredits = computed(() =>
+    this.store.customCourses().reduce((sum, c) => sum + c.credits, 0),
+  );
   private readonly slackByCourse = computed(() => new Map(this.store.report().courses.map((c) => [c.course, c.slackTerms])));
   private readonly unschedulableIds = computed(() => new Set(this.store.generatedPlan()?.unschedulable ?? []));
 
@@ -43,12 +48,13 @@ export class TermPlan {
   });
 
   protected readonly pastTermViews = computed<PastTermView[]>(() =>
-    this.store.pastTerms().map((term) => ({
-      term,
-      courses: [...this.store.completedTermAssignments().entries()]
+    this.store.pastTerms().map((term) => {
+      const courses = [...this.store.completedTermAssignments().entries()]
         .filter(([, t]) => termKey(t) === termKey(term))
-        .map(([id]) => id),
-    })),
+        .map(([id]) => id);
+      const credits = courses.reduce((sum, id) => sum + (this.courseLookup().get(id)?.credits ?? 0), 0);
+      return { term, courses, credits };
+    }),
   );
 
   protected readonly unplacedCompleted = computed(() => {
@@ -68,8 +74,24 @@ export class TermPlan {
     return `${TERM_LABEL[term.term]} ${term.year}`;
   }
 
+  /** Past terms are historical record — a student can genuinely have taken more than today's
+   *  maxCreditsPerTerm setting in a given semester, so this only flags future/generated terms,
+   *  where credits over the cap indicate a real pin-driven overload rather than just history. */
+  protected overCap(credits: number, isPast: boolean): boolean {
+    return !isPast && credits > this.store.maxCreditsPerTerm();
+  }
+
   protected termId(term: TermRef): string {
     return `term-${term.year}-${term.term}`;
+  }
+
+  /** Gen-ed cards sink to the bottom of a term's chip list, real (catalog) courses stay on top in
+   *  their existing relative order — so the key major-requirement courses read first at a glance
+   *  regardless of the order the underlying data happens to store them in. */
+  protected orderedCourses(courses: CourseId[]): CourseId[] {
+    const real = courses.filter((id) => !this.isCustom(id));
+    const genEd = courses.filter((id) => this.isCustom(id));
+    return [...real, ...genEd];
   }
 
   /** Identity function used only to force every cdkDropList's [cdkDropListData] binding to the
@@ -109,7 +131,7 @@ export class TermPlan {
   }
 
   protected generate(): void {
-    this.store.generateSchedule();
+    this.store.resetSchedule();
   }
 
   /** Custom gen-ed cards have no meaningful offering terms to inspect (always offered every term,

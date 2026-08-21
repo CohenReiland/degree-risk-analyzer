@@ -40,15 +40,19 @@ const EXTRA_BLOCK_RE = /<p class="courseblockextra(?:\s[^"]*)?">([\s\S]*?)<\/p>/
 // Title line format also varies: NDSU's is period-delimited ("CSCI 105. Title. 3 Credits."),
 // Colorado Mesa's has no periods at all ("CSCI 100 Title 3 Credits") — the periods after the course
 // number and the title are made optional to cover both; the non-greedy title group still resolves
-// unambiguously since the digits-then-"Credits" anchor at the end only matches once.
-const TITLE_RE = /^([A-Z]{2,5})\s+(\d{3,4}[A-Z]?)\.?\s+(.+?)\.?\s+(\d+)(?:-(\d+))?\s+Credits?\.?$/;
+// unambiguously since the digits-then-unit-word anchor at the end only matches once. Utah Tech uses
+// the same period-delimited shape but "Hour(s)" as its unit word instead of "Credit(s)" ("NURS 1001.
+// FYE: Nursing. 1 Hour."), and Sacramento State uses "Unit(s)" ("EEE 64. Introduction to Logic
+// Design. 4 Units") — real CourseLeaf credit-unit conventions, not typos. Course numbers aren't
+// always 3-4 digits either — Sacramento State's are 2 ("EEE 64").
+const TITLE_RE = /^([A-Z]{2,5})\s+(\d{1,4}[A-Z]?)\.?\s+(.+?)\.?\s+(\d+)(?:-(\d+))?\s+(?:Credits?|Hours?|Units?)\.?$/;
 // A third real shape (University of Idaho): credits parenthesized and lowercase at the end
 // ("CS 1120 Computer Science I (4 credits)"), sometimes with a repeatability flag right after the
 // course number ("CS 2040 (s) Special Topics (1-16 credits, max 99)") and a trailing note inside the
 // parens. Tried only when TITLE_RE doesn't match, so it can't misfire against the period-delimited
 // or no-period formats above.
 const TITLE_RE_PARENS =
-  /^([A-Z]{2,5})\s+(\d{3,4}[A-Z]?)\s+(?:\([a-z]\)\s+)?(.+?)\s+\((\d+)(?:-(\d+))?\s+credits?(?:,.*)?\)$/i;
+  /^([A-Z]{2,5})\s+(\d{1,4}[A-Z]?)\s+(?:\([a-z]\)\s+)?(.+?)\s+\((\d+)(?:-(\d+))?\s+credits?(?:,.*)?\)$/i;
 // A fourth real shape (Oklahoma State): the course code is its own link inside the title paragraph
 // ("<a ...>CS 1003</a> Computer Proficiency"), and — unlike every other shape found so far — the
 // title line carries no credit figure at all; credits instead live in a separate "Credit hours: N"
@@ -57,11 +61,23 @@ const TITLE_RE_PARENS =
 // shapes above fail to match, since it has no distinguishing anchor of its own (no "Credits" word, no
 // parens) — false-positiving here would just mean a course lands without credits, caught below by
 // the extraText fallback finding nothing either and the course being dropped.
-const TITLE_RE_NO_CREDITS = /^([A-Z]{2,5})\s+(\d{3,4}[A-Z]?)\s+(.+)$/;
+const TITLE_RE_NO_CREDITS = /^([A-Z]{2,5})\s+(\d{1,4}[A-Z]?)\s+(.+)$/;
 const CREDIT_HOURS_RE = /Credit hours:\s*(\d+)(?:-(\d+))?/i;
 
-const PREREQ_RE = /\bPrereq(?:uisite)?s?:\s*(.+?\.)(?:\s|$)/;
-const COREQ_RE = /\bCoreq(?:uisite)?s?:\s*(.+?\.)(?:\s|$)/;
+// Sacramento State labels these "Prerequisite(s):"/"Corequisite(s):" (literal parens around the
+// plural), not "Prerequisites:" — the (?:\(s\))? tolerates that alongside the plain "s?" plural.
+const PREREQ_RE = /\bPrereq(?:uisite)?(?:\(s\))?s?:\s*(.+?\.)(?:\s|$)/;
+const COREQ_RE = /\bCoreq(?:uisite)?(?:\(s\))?s?:\s*(.+?\.)(?:\s|$)/;
+// Fallback for when a school's own Prereq/Coreq courseblockextra paragraph has no terminating
+// period at all (Sacramento State: "Prerequisite(s): CSC 15 or CSC 25 or ENGR 50", full stop, no
+// period) — PREREQ_RE/COREQ_RE above need a period to know where the clause ends when scanning the
+// full joined desc+extra text, and without one they'd either fail to match or run on into whatever
+// paragraph happens to follow. Tried only per-paragraph, after the primary attempt against the
+// joined text comes up empty, so a real period-terminated match elsewhere is never overridden — a
+// single isolated paragraph has an unambiguous end (the paragraph boundary itself) even with no
+// period, so this can safely capture to the end of the string instead of requiring one.
+const PREREQ_RE_PARAGRAPH = /^Prereq(?:uisite)?(?:\(s\))?s?:\s*(.+)$/;
+const COREQ_RE_PARAGRAPH = /^Coreq(?:uisite)?(?:\(s\))?s?:\s*(.+)$/;
 const CROSS_LISTED_RE = /\bCross-listed with\s+([^.]+)\./i;
 const DUAL_LISTING_RE = /\bDual-listing:\s*([^.]+)\./i;
 
@@ -88,7 +104,15 @@ function splitCourseList(text: string): string[] {
   return text
     .split(/,|\band\b/i)
     .map((part) => part.trim().replace(/\s+/g, ' '))
-    .filter((part) => /^[A-Z]{2,5}\s+\d{3,4}[A-Z]?$/.test(part));
+    .filter((part) => /^[A-Z]{2,5}\s+\d{1,4}[A-Z]?$/.test(part));
+}
+
+function firstMatch(paragraphs: string[], re: RegExp): RegExpExecArray | null {
+  for (const p of paragraphs) {
+    const m = re.exec(p);
+    if (m) return m;
+  }
+  return null;
 }
 
 function extractOne(blockHtml: string): ExtractedCourse | null {
@@ -102,7 +126,8 @@ function extractOne(blockHtml: string): ExtractedCourse | null {
 
   const [, subject, number, title, titleCreditsLow, titleCreditsHigh] = parsed;
 
-  const extraText = [...blockHtml.matchAll(EXTRA_BLOCK_RE)].map((m) => htmlToText(m[1])).join(' ');
+  const extraParagraphs = [...blockHtml.matchAll(EXTRA_BLOCK_RE)].map((m) => htmlToText(m[1]));
+  const extraText = extraParagraphs.join(' ');
   const descText = [descMatch ? htmlToText(descMatch[1]) : '', extraText].filter(Boolean).join(' ');
 
   let credits: number;
@@ -120,8 +145,9 @@ function extractOne(blockHtml: string): ExtractedCourse | null {
     creditsMax = creditHoursMatch[2] ? Number(creditHoursMatch[2]) : undefined;
   }
 
-  const prereqMatch = PREREQ_RE.exec(descText);
-  const coreqMatch = COREQ_RE.exec(descText);
+  const prereqMatch =
+    PREREQ_RE.exec(descText) ?? firstMatch(extraParagraphs, PREREQ_RE_PARAGRAPH);
+  const coreqMatch = COREQ_RE.exec(descText) ?? firstMatch(extraParagraphs, COREQ_RE_PARAGRAPH);
   const crossListedMatch = CROSS_LISTED_RE.exec(descText);
   const dualListingMatch = DUAL_LISTING_RE.exec(descText);
 

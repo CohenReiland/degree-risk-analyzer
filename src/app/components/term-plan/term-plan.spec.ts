@@ -58,12 +58,18 @@ describe('TermPlan', () => {
     expect(futureIndices.every((i) => i > dividerIndex)).toBe(true);
   });
 
-  it('the Unplaced tray lists exactly the completed-but-unassigned courses', () => {
-    expect(internal.unplacedCompleted()).toEqual([...store.completed()].sort());
+  it('the Unplaced tray lists exactly the completed courses without a completedTermAssignments entry', () => {
+    // generateSchedule() (run internally by applyPreset on construction) now backward-fills most
+    // or all completed courses into a past-term slot — the tray only holds genuine leftovers.
+    const assigned = store.completedTermAssignments();
+    const expectedUnplaced = [...store.completed()].filter((id) => !assigned.has(id)).sort();
+    expect(internal.unplacedCompleted()).toEqual(expectedUnplaced);
 
     const [firstCompleted] = [...store.completed()];
-    store.assignCompletedToTerm(firstCompleted, { year: 2025, term: 'FALL' });
+    store.unassignCompleted(firstCompleted); // force it into the tray regardless of prior state
+    expect(internal.unplacedCompleted()).toContain(firstCompleted);
 
+    store.assignCompletedToTerm(firstCompleted, { year: 2025, term: 'FALL' });
     expect(internal.unplacedCompleted()).not.toContain(firstCompleted);
   });
 
@@ -94,13 +100,13 @@ describe('TermPlan', () => {
   });
 
   it('onDrop dispatches to setPinnedTerm for a not-yet-completed course dropped on a future-term slot', () => {
-    expect(store.completed().has('CSCI 313')).toBe(false); // not completed in the default preset
+    expect(store.completed().has('STAT 367')).toBe(false); // not completed in the default preset
     const spy = vi.spyOn(store, 'setPinnedTerm');
     const target: TermRef = { year: 2027, term: 'SPRING' };
 
-    internal.onDrop(fakeDrop('CSCI 313', target));
+    internal.onDrop(fakeDrop('STAT 367', target));
 
-    expect(spy).toHaveBeenCalledWith('CSCI 313', target);
+    expect(spy).toHaveBeenCalledWith('STAT 367', target);
   });
 
   it('pastOrUnplacedPredicate/futurePredicate correctly split by completion status', () => {
@@ -108,13 +114,20 @@ describe('TermPlan', () => {
     expect(internal.pastOrUnplacedPredicate(fakeDrag(completedId))).toBe(true);
     expect(internal.futurePredicate(fakeDrag(completedId))).toBe(false);
 
-    expect(internal.pastOrUnplacedPredicate(fakeDrag('CSCI 313'))).toBe(false);
-    expect(internal.futurePredicate(fakeDrag('CSCI 313'))).toBe(true);
+    expect(internal.pastOrUnplacedPredicate(fakeDrag('STAT 367'))).toBe(false);
+    expect(internal.futurePredicate(fakeDrag('STAT 367'))).toBe(true);
   });
 
-  it('renders the pin-warnings banner from store.generatedPlan().pinWarnings', () => {
+  it('renders the pin-warnings banner from store.generatedPlan().pinWarnings once Generate Schedule picks up the pin', () => {
     // A pin the course isn't offered in produces a real pinWarnings entry (see scheduler.spec.ts).
     store.setPinnedTerm('CSCI 445', { year: 2026, term: 'FALL' }); // CSCI 445 is spring-only
+    fixture.detectChanges();
+
+    // The warning comes from a full recompute, not the local single-course move a pin/drag performs —
+    // it doesn't show until the user explicitly regenerates.
+    expect(fixture.nativeElement.querySelector('.pin-warnings')).toBeNull();
+
+    store.generateSchedule();
     fixture.detectChanges();
 
     const banner = fixture.nativeElement.querySelector('.pin-warnings');
@@ -192,14 +205,20 @@ describe('TermPlan', () => {
     expect(internal.terms()).not.toBe(before);
   });
 
-  it('dragging a chip updates the grid immediately, without a separate generate() call', () => {
+  it('dragging a chip moves just that chip in the grid immediately, without regenerating the rest of the plan', () => {
     fixture.detectChanges();
-    expect(store.completed().has('CSCI 313')).toBe(false); // not completed in the default preset
+    expect(store.completed().has('STAT 367')).toBe(false); // not completed in the default preset
+    const target: TermRef = { year: 2027, term: 'SPRING' };
 
-    internal.onDrop(fakeDrop('CSCI 313', { year: 2027, term: 'SPRING' }));
+    internal.onDrop(fakeDrop('STAT 367', target));
 
-    expect(store.planIsStale()).toBe(false);
+    // The grid reflects the moved chip right away, without a separate generate() call...
     expect(internal.terms()).toBe(store.generatedPlan()!.terms);
+    const newTerm = store.generatedPlan()!.terms.find((t: { courses: CourseId[] }) => t.courses.includes('STAT 367'))!.term;
+    expect(newTerm).toEqual(target);
+    // ...but a full recompute, which would reshuffle every other course too, waits for an explicit
+    // Generate Schedule click — dragging one course shouldn't move anyone else's plan.
+    expect(store.planIsStale()).toBe(true);
   });
 
   it('inspect opens the offering-editor panel for a real course, but is a no-op for a custom gen-ed card', () => {
@@ -224,9 +243,38 @@ describe('TermPlan', () => {
     expect(customEvent.stopPropagation).toHaveBeenCalled();
   });
 
-  it('the Generate Schedule button calls store.generateSchedule', () => {
-    const spy = vi.spyOn(store, 'generateSchedule');
+  it('the Generate Schedule button calls store.resetSchedule', () => {
+    const spy = vi.spyOn(store, 'resetSchedule');
     internal.generate();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('pastTermViews sums each term\'s completed-course credits', () => {
+    store.setEntryTerm({ year: 2025, term: 'FALL' });
+    const target: TermRef = { year: 2025, term: 'FALL' };
+    for (const id of store.completed()) store.assignCompletedToTerm(id, target);
+
+    const view = internal.pastTermViews().find((v: { term: TermRef }) => v.term.year === 2025 && v.term.term === 'FALL');
+    const expected = [...store.completed()].reduce((sum, id) => sum + (store.courses().find((c) => c.id === id)?.credits ?? 0), 0);
+    expect(view.credits).toBe(expected);
+  });
+
+  it('overCap flags a future term over the max but never a past term', () => {
+    store.setMaxCreditsPerTerm(3);
+    expect(internal.overCap(6, false)).toBe(true); // future, over cap
+    expect(internal.overCap(3, false)).toBe(false); // future, at cap
+    expect(internal.overCap(6, true)).toBe(false); // past — historical record, never flagged
+  });
+
+  it('renders "planned / max" credits for both a future term and a past term', () => {
+    store.setEntryTerm({ year: 2025, term: 'FALL' });
+    store.generateSchedule();
+    fixture.detectChanges();
+
+    const heads = fixture.nativeElement.querySelectorAll('.term-credits');
+    expect(heads.length).toBeGreaterThan(0);
+    for (const head of heads) {
+      expect(head.textContent).toMatch(/\d+ \/ \d+ cr/);
+    }
   });
 });
