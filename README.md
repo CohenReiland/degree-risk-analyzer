@@ -6,8 +6,8 @@
 
 Critical Path reads a university course catalog and builds the prerequisite graph. Then it answers a question no degree-audit tool answers: if I fail or drop this course, how much longer does college take?
 
-- **Live demo:** _add deployed URL here_
-- **Demo video:** _add video link here_
+- **Live demo:** [Critical Path Link](https://degree-risk-analyzer.vercel.app/)
+- **Demo video:** [Critical Path Demo Video](https://youtu.be/sB8hjD7eZcA)
 
 ---
 
