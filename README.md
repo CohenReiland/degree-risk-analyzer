@@ -1,6 +1,6 @@
 # Critical Path: Degree Risk Analyzer
 
-**Stellic Pathfinders Challenge 2026 submission | Category: Degree Planning & Discovery**
+**Stellic Pathfinders Challenge 2026 | Honorable Mention | Category: Degree Planning & Discovery**
 
 > Every degree planner tells you what to take next. None of them tell you where you're fragile.
 
